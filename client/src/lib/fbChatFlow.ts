@@ -1,5 +1,6 @@
 // /fb chat-flow A/B (v1_fb_chat_flow_2026) — client side.
 import type { ChatState } from '@/types/chat'
+import { currentLocale } from '@/lib/locale'
 
 /**
  * Ask the server which chat this /fb visitor gets. The server assigns on the visitor
@@ -15,6 +16,11 @@ import type { ChatState } from '@/types/chat'
 async function fetchChatFlow(url: string): Promise<'a' | 'b'> {
   const override = new URLSearchParams(window.location.search).get('chatflow')
   if (override === 'a' || override === 'b') return override
+  // French (and any non-English) sits OUT the A/B: always flow A, never enrolled or
+  // counted — the experiment measures English/US traffic only, and a French buyer
+  // always gets the fully-translated traditional flow. The winning variant is
+  // translated for French later (team decision, 2026-11-30).
+  if (currentLocale() !== 'en') return 'a'
   try {
     const r = await fetch(url)
     if (!r.ok) return 'a'
