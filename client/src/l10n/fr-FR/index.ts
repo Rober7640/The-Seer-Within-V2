@@ -8,5 +8,21 @@ import { CATALOG } from "@shared/l10n/fr-FR/catalog";
 import { DATA } from "@shared/l10n/fr-FR/data";
 import { JSX_TEXT } from "@shared/l10n/fr-FR/jsx";
 import { buildBundle } from "../bundle";
+import RefundPageFr from "./RefundPageFr";
+import TermsPageFr from "./TermsPageFr";
+import PrivacyPageFr from "./PrivacyPageFr";
 
-export default buildBundle({ catalog: CATALOG, data: DATA, jsx: JSX_TEXT, lang: FR_FR });
+// Whole-page French legal replacements — served to fr-FR visitors via the
+// localizedPage("legal.*") keys wired in App.tsx (French law changes what these
+// pages must say, so they are replaced, not string-translated).
+export default buildBundle({
+  catalog: CATALOG,
+  data: {
+    ...DATA,
+    "legal.refund": RefundPageFr,
+    "legal.terms": TermsPageFr,
+    "legal.privacy": PrivacyPageFr,
+  },
+  jsx: JSX_TEXT,
+  lang: FR_FR,
+});
