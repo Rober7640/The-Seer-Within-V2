@@ -999,6 +999,9 @@ interface Fulfil {
   gclid?: string;
   noemail: boolean;
   initiator: 'cit' | 'mit';
+  /** The ORDER's currency (uppercased, e.g. "EUR"), from the charged transaction —
+   *  so the upsell's FB + Trackdesk reporting matches what was charged. */
+  currency: string;
   /** Given on the card page; the 1-click path collects it afterwards, as Stripe's does. */
   shipping?: ShippingInput;
 }
@@ -1027,7 +1030,7 @@ async function fulfilUpsell(f: Fulfil, deps: PaiLiveDeps): Promise<void> {
       clickId: f.trackdeskClickId,
       conversionType: spec.step,
       amount: spec.cents / 100,
-      currency: requestCurrency().toUpperCase(),
+      currency: f.currency,
       externalId: `${f.orderId}_${spec.step}`,
       customerId: f.email || '',
     });
@@ -1057,7 +1060,7 @@ async function fulfilUpsell(f: Fulfil, deps: PaiLiveDeps): Promise<void> {
     product: spec.product,
     funnel: f.funnel,
     amountCents: spec.cents,
-    currency: requestCurrency().toUpperCase(),
+    currency: f.currency,
     email: f.email,
     firstName: f.firstName,
   }).catch(() => { /* logged inside */ });
@@ -1237,6 +1240,7 @@ async function chargeUpsellMit(body: UpsellBody, spec: UpsellSpec, deps: PaiLive
         spec,
         orderId,
         txnId: settled.id,
+        currency: (settled.currency ?? 'usd').toUpperCase(),
         email,
         firstName,
         funnel: body.funnel,
@@ -1452,6 +1456,7 @@ async function finishCardUpsell(
       spec,
       orderId,
       txnId: settled.id,
+      currency: (settled.currency ?? 'usd').toUpperCase(),
       email: convo.email,
       firstName: convo.firstName || undefined,
       funnel,

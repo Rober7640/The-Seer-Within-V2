@@ -383,6 +383,7 @@ export async function firePaiFbPurchase(
     transactionId: string;
     mainTransactionId: string;
     amountCents: number;
+    currency?: string;
     email: string;
     firstName: string;
   },
@@ -394,6 +395,7 @@ export async function firePaiFbPurchase(
     product: args.product,
     funnel: PAI_POSTHOG_FUNNEL,
     amountCents: args.amountCents,
+    currency: args.currency,
     email: args.email,
     firstName: args.firstName,
   }).catch(() => null);
@@ -939,6 +941,7 @@ async function finalizeMain(ctx: MainContext, settled: PaiTransaction): Promise<
       transactionId: settled.id,
       mainTransactionId: settled.id,
       amountCents: totalCents,
+      currency: (settled.currency ?? 'usd').toUpperCase(),
       email,
       firstName,
     });
@@ -1398,6 +1401,7 @@ async function runUpsell(req: Request, opts: UpsellOpts): Promise<UpsellReply> {
       transactionId: settled.id,
       mainTransactionId,
       amountCents: cents,
+      currency: (settled.currency ?? 'usd').toUpperCase(),
       email,
       firstName,
     });
