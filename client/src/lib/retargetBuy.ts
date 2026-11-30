@@ -5,6 +5,7 @@
 import { currentFunnel, funnelPath, getPostHogFunnel, skipEmail } from './funnel'
 import { track, getDistinctId } from './posthog'
 import { trackInitiateCheckout, getTrackdeskClickId } from './facebook'
+import { purchaseCurrency } from './locale'
 import { trackGAdsCheckout, getGclid } from './gtm'
 import { tarotEventProps } from './tarotAttribution'
 import { submitV1Checkout } from './v1Checkout'
@@ -39,7 +40,7 @@ export async function submitRetargetCheckout(o: RetargetBuyOptions): Promise<voi
     price_cents: price * 100,
     name_prefilled: o.namePrefilled,
   })
-  trackInitiateCheckout(price, 'USD')
+  trackInitiateCheckout(price, purchaseCurrency())
   trackGAdsCheckout(price)
   track('checkout_initiated', {
     funnel: getPostHogFunnel() ?? 'tarot',
