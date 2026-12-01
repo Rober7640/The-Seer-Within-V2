@@ -1479,6 +1479,19 @@ export async function registerRoutes(
         // French order → Stripe hosted page renders in French; undefined for
         // English leaves Stripe's own detection exactly as today.
         locale: requestStripeLocale(),
+        // French reading = digital content: express consent to immediate delivery +
+        // waiver of the 14-day withdrawal right, shown at the pay step (Code de la
+        // consommation L221-28 13°). English orders carry no custom_text (unchanged).
+        ...(requestLocale() === "fr-FR"
+          ? {
+              custom_text: {
+                submit: {
+                  message:
+                    "En confirmant votre commande, vous demandez la mise à disposition immédiate de votre étude et reconnaissez perdre votre droit de rétractation de 14 jours.",
+                },
+              },
+            }
+          : {}),
         line_items: [
           {
             price_data: {

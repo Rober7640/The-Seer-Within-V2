@@ -216,6 +216,9 @@ export function PaiCardForm(props: {
   onBootFailed?: (err: unknown) => void;
   /** Step tracking (lib/checkoutSteps.ts): which checkout this form is on. */
   track?: CheckoutStepContext;
+  /** Shown just above the pay button — e.g. the French digital-content / withdrawal
+   *  consent on the main checkout. Absent = nothing rendered (every other checkout). */
+  consentNotice?: string;
 }) {
   const { config, amountCents, askPhone = false, askShipping = false } = props;
   const formRef = useRef<HTMLFormElement>(null);
@@ -659,6 +662,10 @@ export function PaiCardForm(props: {
           {error}
         </div>
       )}
+
+      {props.consentNotice ? (
+        <p className="text-xs leading-snug text-white/55" data-testid="pai-consent-notice">{props.consentNotice}</p>
+      ) : null}
 
       <button
         type="submit"

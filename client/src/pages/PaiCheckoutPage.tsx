@@ -30,6 +30,7 @@ import {
   type CheckoutStepContext,
 } from '@/lib/checkoutSteps';
 import { t } from "@/lib/i18n";
+import { currentLocale } from "@/lib/locale";
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
@@ -253,6 +254,9 @@ export default function PaiCheckoutPage() {
                 config={config}
                 amountCents={order.totalCents}
                 submitLabel={t("Pay {money}", { money: money(order.totalCents) })}
+                consentNotice={currentLocale() === 'fr-FR'
+                  ? "En confirmant, vous demandez la mise à disposition immédiate de votre étude et reconnaissez perdre votre droit de rétractation de 14 jours."
+                  : undefined}
                 askPhone
                 defaultName={order.firstName}
                 busy={busy}
