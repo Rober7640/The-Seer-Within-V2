@@ -195,7 +195,7 @@ import {
 } from "./lib/aweber";
 import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
-import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries } from "./lib/locale";
+import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
 import { resolveLocale, type LocaleCode } from "@shared/locales";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
@@ -400,12 +400,18 @@ function isFbFunnel(funnel: FunnelId): boolean {
 // instrument's word on its own receipt: it cannot change a price, a product, a list,
 // or anyone else's order.
 function fbSuffix(funnel: FunnelId, readDevice?: unknown): string {
+  // The funnel tag (" - FB"/" - TAROT"/" - PALM"/device), then the ORDER's language
+  // tag (" - FR") so a French line item reads "Energy Clearing Ritual - FB - FR" in
+  // the dashboard. English resolves to "" — byte-identical to the name shipped today.
+  // Every customer-facing product name ends with this call, so wiring it here covers
+  // the main line, the bump, and both upsells' fallback/1-click names in one place.
   const def = funnelDefForParam(funnel);
-  if (!def) return "";
-  if (def.param === "v1-read" && isReadDevice(readDevice)) {
-    return deviceProductSuffix(readDevice);
-  }
-  return def.productSuffix;
+  const funnelPart = !def
+    ? ""
+    : def.param === "v1-read" && isReadDevice(readDevice)
+      ? deviceProductSuffix(readDevice)
+      : def.productSuffix;
+  return funnelPart + localeProductSuffix();
 }
 
 // The /fb-read instrument recorded on the ORIGINAL main-purchase session, for the
