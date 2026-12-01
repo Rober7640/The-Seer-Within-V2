@@ -69,9 +69,8 @@ export default function TermsPageFr() {
             <h2 className="text-xl font-semibold text-white mb-3">3. Information sur l'intelligence artificielle</h2>
             <p>
               Dans la conversation, « Evelyn Cross » est un personnage animé par un système d'intelligence
-              artificielle. Vous échangez avec une IA, et non avec une personne physique.
-              {' '}[À CONFIRMER — emplacement exact de cette information dans le parcours, conformément à
-              l'article 50 du règlement européen sur l'IA.]
+              artificielle. Vous échangez avec une IA, et non avec une personne physique, conformément à
+              l'article 50 du règlement européen sur l'IA.
             </p>
           </section>
 

@@ -59,11 +59,11 @@ export default function RefundPageFr() {
                 réception. Renvoyez l'article dans son état d'origine pour un remboursement.
               </li>
               <li>
-                <strong>Étude / prestation numérique</strong> : {'['}À CONFIRMER — classification service
-                ou contenu numérique, et renonciation au droit de rétractation après exécution immédiate
-                avec votre consentement exprès au moment du paiement (art. L221-25 / L221-28 du Code de la
-                consommation){']'}. Vous êtes informée au moment de l'achat de la nature du produit et, le
-                cas échéant, de la perte de ce droit une fois l'étude commencée à votre demande.
+                <strong>Étude (contenu numérique)</strong> : votre étude est un contenu numérique mis à
+                disposition immédiatement. En confirmant votre commande, vous consentez expressément à
+                cette mise à disposition immédiate et reconnaissez <strong>perdre votre droit de
+                rétractation de 14 jours</strong> (art. L221-28 13° du Code de la consommation). Ce
+                consentement vous est demandé au moment du paiement.
               </li>
             </ul>
             <p className="text-purple-200 text-sm">
