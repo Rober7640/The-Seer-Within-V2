@@ -7,11 +7,26 @@ import {
   QuickReply,
   personalizeMessages,
   personalizeMessage,
-  detectU2Q1Intent,
-  detectU2Q2Intent,
-  detectU2Q3Intent,
 } from "@/lib/upsell2Messages";
-import * as UPSELL2_MESSAGES from "@/lib/upsell2Messages";
+// Questions 1, 2 and 3, their buttons, their AFTER branches and the typed-answer matching
+// come from the resolved copy, falling back to V1's shared constants when the copy sets none
+// (V1, the retarget copy and every backend offer). Only the /fb Upsell 2 copy test's arm B
+// (v1_fb_u2_copy_2026) asks its own.
+import {
+  upsell2Question1,
+  upsell2Question2,
+  upsell2Question3,
+  upsell2Intent,
+} from "@/lib/upsellCopy/questions";
+// The buy step, the two AI fallback lines and the reading request read the copy too, with
+// today's text and today's request body as the defaults (lib/upsellCopy/upsell2Fields.ts).
+import {
+  buyStepLines,
+  upsell2ReadingBody,
+  UPSELL2_ACCEPT_BUBBLE,
+  UPSELL2_PERSONALIZE_FALLBACK,
+  UPSELL2_REVEAL_FALLBACK,
+} from "@/lib/upsellCopy/upsell2Fields";
 import {
   upsell2Copy,
   displayName,
@@ -25,10 +40,6 @@ import { track as trackPH } from "@/lib/posthog";
 import { tarotEventProps } from "@/lib/tarotAttribution";
 import { laneEventProps } from "@/lib/laneAttribution";
 import { getTrackdeskClickId } from "@/lib/facebook";
-import { t, pick } from "@/lib/i18n";
-
-// l10n: the copy constants above are read through the locale's data twin (English = the module itself).
-const upsell2Msgs = () => pick("upsell2.messages", UPSELL2_MESSAGES);
 
 // Fire the Trackdesk upsell-2 affiliate conversion from the browser. Backup to
 // the server-side fire in /api/upsell2/charge — same externalId so Trackdesk
@@ -207,16 +218,9 @@ export function useUpsell2Chat({
         const response = await fetch("/api/upsell2/reading", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            type,
-            userData: {
-              firstName: userData.firstName,
-              bucket: userData.bucket,
-              concern: userData.concern,
-              personName: userData.personName,
-            },
-            concern: userData.concern,
-          }),
+          // The /fb Upsell 2 copy test's arm B asks for its own prompt pair. Unset (every
+          // other buyer) ⇒ no `copy` key at all, so the body is byte-identical to today's.
+          body: upsell2ReadingBody(type, userData, copy.aiPrompts),
         });
         const data = await response.json();
         return data.messages || [];
@@ -225,7 +229,7 @@ export function useUpsell2Chat({
         return [];
       }
     },
-    [userData],
+    [userData, copy],
   );
 
   const processStage = useCallback(
@@ -277,7 +281,7 @@ export function useUpsell2Chat({
             } else {
               await sendBotMessage(
                 pMsg(
-                  t("I see something beyond the block, {firstName}... something trying to reach you."),
+                  copy.revealFallback ?? UPSELL2_REVEAL_FALLBACK,
                 ),
               );
             }
@@ -292,15 +296,15 @@ export function useUpsell2Chat({
           break;
 
         case "QUESTION_1":
-          await sendBotMessage(pMsg(upsell2Msgs().UPSELL2_QUESTION_1));
-          setQuickReplies(upsell2Msgs().UPSELL2_QUESTION_1_REPLIES);
+          await sendBotMessage(pMsg(upsell2Question1(copy).question));
+          setQuickReplies(upsell2Question1(copy).replies);
           setShowQuickReplies(true);
           setInputEnabled(true);
           setStage("WAITING_Q1");
           break;
 
         case "AFTER_Q1": {
-          const after1 = copy.AFTER_Q1 ?? upsell2Msgs().UPSELL2_AFTER_Q1;
+          const after1 = upsell2Question1(copy).after;
           const q1Response = after1[responseKey || "default"] || after1.default;
           await sendBotMessages(p(q1Response));
           advance("AFTER_Q1");
@@ -321,15 +325,15 @@ export function useUpsell2Chat({
           break;
 
         case "QUESTION_2":
-          await sendBotMessage(pMsg(upsell2Msgs().UPSELL2_QUESTION_2));
-          setQuickReplies(upsell2Msgs().UPSELL2_QUESTION_2_REPLIES);
+          await sendBotMessage(pMsg(upsell2Question2(copy).question));
+          setQuickReplies(upsell2Question2(copy).replies);
           setShowQuickReplies(true);
           setInputEnabled(true);
           setStage("WAITING_Q2");
           break;
 
         case "AFTER_Q2": {
-          const after2 = copy.AFTER_Q2 ?? upsell2Msgs().UPSELL2_AFTER_Q2;
+          const after2 = upsell2Question2(copy).after;
           const q2Response = after2[responseKey || "default"] || after2.default;
           await sendBotMessages(p(q2Response));
           advance("AFTER_Q2");
@@ -349,7 +353,7 @@ export function useUpsell2Chat({
             } else {
               await sendBotMessage(
                 pMsg(
-                  t("The stones that speak loudest to your energy are calling, {firstName}."),
+                  copy.personalizeFallback ?? UPSELL2_PERSONALIZE_FALLBACK,
                 ),
               );
             }
@@ -372,15 +376,15 @@ export function useUpsell2Chat({
           break;
 
         case "QUESTION_3":
-          await sendBotMessage(pMsg(upsell2Msgs().UPSELL2_QUESTION_3));
-          setQuickReplies(upsell2Msgs().UPSELL2_QUESTION_3_REPLIES);
+          await sendBotMessage(pMsg(upsell2Question3(copy).question));
+          setQuickReplies(upsell2Question3(copy).replies);
           setShowQuickReplies(true);
           setInputEnabled(true);
           setStage("WAITING_Q3");
           break;
 
         case "AFTER_Q3": {
-          const after3 = copy.AFTER_Q3 ?? upsell2Msgs().UPSELL2_AFTER_Q3;
+          const after3 = upsell2Question3(copy).after;
           const q3Response = after3[responseKey || "default"] || after3.default;
           await sendBotMessages(p(q3Response));
           advance("AFTER_Q3");
@@ -444,17 +448,17 @@ export function useUpsell2Chat({
       resetUI();
 
       if (stage === "WAITING_Q1") {
-        const intent = detectU2Q1Intent(input);
+        const intent = upsell2Intent(copy, 1)(input);
         await processStage("AFTER_Q1", intent);
       } else if (stage === "WAITING_Q2") {
-        const intent = detectU2Q2Intent(input);
+        const intent = upsell2Intent(copy, 2)(input);
         await processStage("AFTER_Q2", intent);
       } else if (stage === "WAITING_Q3") {
-        const intent = detectU2Q3Intent(input);
+        const intent = upsell2Intent(copy, 3)(input);
         await processStage("AFTER_Q3", intent);
       }
     },
-    [stage, addUserMessage, resetUI, processStage],
+    [stage, copy, addUserMessage, resetUI, processStage],
   );
 
   // The CONTINUE tap — see useUpsellChat. Asks nothing, branches nowhere.
@@ -479,7 +483,7 @@ export function useUpsell2Chat({
 
     setShowCTA(false);
     setIsProcessing(true);
-    addUserMessage(t("Yes, I want the Manifestation Bracelet"));
+    addUserMessage(copy.acceptLabel ?? UPSELL2_ACCEPT_BUBBLE);
 
     // Tab-scoped tarot attribution, gated on the funnel so a palm/fb upsell in the
     // same tab can never pick up tarot properties. No-op for every other funnel.
@@ -558,11 +562,13 @@ export function useUpsell2Chat({
               }),
             }).catch(() => {});
           }
-          await sendBotMessages(p(copy.SUCCESS_HAS_SHIPPING));
+          // $47 accept: arm B of the /fb Upsell 2 copy test adds one bubble after bubble 1
+          // (copy.fullPriceSuccessExtra). Unset ⇒ the very same lines as before.
+          await sendBotMessages(p(buyStepLines(copy.SUCCESS_HAS_SHIPPING, copy, "full")));
           setIsProcessing(false);
           await processStage("COMPLETE");
         } else {
-          await sendBotMessages(p(copy.SUCCESS_NEEDS_SHIPPING));
+          await sendBotMessages(p(buyStepLines(copy.SUCCESS_NEEDS_SHIPPING, copy, "full")));
           setIsProcessing(false);
           setShowShippingForm(true);
           setStage("SHIPPING");
@@ -578,7 +584,7 @@ export function useUpsell2Chat({
           step: "upsell2",
           product: "be_bracelet",
         });
-        await sendBotMessage(t("Let me set up a secure payment page for you..."));
+        await sendBotMessage("Let me set up a secure payment page for you...");
         const fallbackResponse = await fetch("/api/backend/upsell/fallback-checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -589,7 +595,7 @@ export function useUpsell2Chat({
           window.location.href = url;
         } else {
           await sendBotMessage(
-            t("That didn't go through, dear. Give it a moment and try once more."),
+            "That didn't go through, dear. Give it a moment and try once more.",
           );
           setIsProcessing(false);
           setShowCTA(true);
@@ -609,7 +615,7 @@ export function useUpsell2Chat({
           ...(tarot ?? {}),
         });
 
-        await sendBotMessage(t("Let me set up a secure payment page for you..."));
+        await sendBotMessage("Let me set up a secure payment page for you...");
 
         const fallbackResponse = await fetch("/api/upsell2/fallback-checkout", {
           method: "POST",
@@ -632,7 +638,7 @@ export function useUpsell2Chat({
       }
     } catch (error) {
       console.error("Upsell2 error:", error);
-      await sendBotMessage(t("Something went wrong. Let me try another way..."));
+      await sendBotMessage("Something went wrong. Let me try another way...");
       setIsProcessing(false);
       setShowCTA(true);
     }
@@ -654,10 +660,10 @@ export function useUpsell2Chat({
     setShowCTA(false);
 
     if (objectionCount === 0) {
-      addUserMessage(t("Not right now"));
+      addUserMessage("Not right now");
       await processStage("OBJECTION_1");
     } else {
-      addUserMessage(t("No thanks"));
+      addUserMessage("No thanks");
       const tarot = getPostHogFunnel() === "tarot" ? tarotEventProps() : undefined;
       trackPH("upsell_declined", {
         funnel: offer ? backendOfferFunnel(offer) : (getPostHogFunnel() ?? "unknown"),
@@ -678,7 +684,7 @@ export function useUpsell2Chat({
 
     setShowDownsellCTA(false);
     setIsProcessing(true);
-    addUserMessage(t("Yes, send me the bracelet for $30"));
+    addUserMessage("Yes, send me the bracelet for $30");
 
     // The $30 downsell accept previously fired NOTHING — the buyer vanished from the
     // client funnel and only reappeared on the server-side purchase_completed, so the
@@ -752,11 +758,13 @@ export function useUpsell2Chat({
               }),
             }).catch(() => {});
           }
-          await sendBotMessages(p(copy.SUCCESS_HAS_SHIPPING));
+          // $30 accept: never arm B's extra "I'll set it tonight" bubble (the downsell
+          // bracelet is not set to her wish tonight). Same lines as before for every copy.
+          await sendBotMessages(p(buyStepLines(copy.SUCCESS_HAS_SHIPPING, copy, "downsell")));
           setIsProcessing(false);
           await processStage("COMPLETE");
         } else {
-          await sendBotMessages(p(copy.SUCCESS_NEEDS_SHIPPING));
+          await sendBotMessages(p(buyStepLines(copy.SUCCESS_NEEDS_SHIPPING, copy, "downsell")));
           setIsProcessing(false);
           setShowShippingForm(true);
           setStage("SHIPPING");
@@ -772,7 +780,7 @@ export function useUpsell2Chat({
           product: "be_bracelet",
           price_tier: "downsell",
         });
-        await sendBotMessage(t("Let me set up a secure payment page for you..."));
+        await sendBotMessage("Let me set up a secure payment page for you...");
         const fallbackResponse = await fetch("/api/backend/upsell/fallback-checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -783,7 +791,7 @@ export function useUpsell2Chat({
           window.location.href = url;
         } else {
           await sendBotMessage(
-            t("That didn't go through, dear. Give it a moment and try once more."),
+            "That didn't go through, dear. Give it a moment and try once more.",
           );
           setIsProcessing(false);
           setShowCTA(true);
@@ -800,7 +808,7 @@ export function useUpsell2Chat({
           ...(tarot ?? {}),
         });
 
-        await sendBotMessage(t("Let me set up a secure payment page for you..."));
+        await sendBotMessage("Let me set up a secure payment page for you...");
 
         const fallbackResponse = await fetch("/api/upsell2/fallback-checkout", {
           method: "POST",
@@ -823,7 +831,7 @@ export function useUpsell2Chat({
       }
     } catch (error) {
       console.error("Upsell2 downsell error:", error);
-      await sendBotMessage(t("Something went wrong. Let me try another way..."));
+      await sendBotMessage("Something went wrong. Let me try another way...");
       setIsProcessing(false);
       setShowDownsellCTA(true);
     }
@@ -843,7 +851,7 @@ export function useUpsell2Chat({
 
   const handleDownsellDecline = useCallback(async () => {
     setShowDownsellCTA(false);
-    addUserMessage(t("No thanks"));
+    addUserMessage("No thanks");
     // Final refusal of the funnel's last offer — the terminal node. Also previously
     // untracked, so the funnel just ended with no event.
     const tarot = getPostHogFunnel() === "tarot" ? tarotEventProps() : undefined;
@@ -886,7 +894,7 @@ export function useUpsell2Chat({
         await processStage("COMPLETE");
       } catch (error) {
         console.error("Shipping error:", error);
-        await sendBotMessage(t("Address saved. We'll confirm details via email."));
+        await sendBotMessage("Address saved. We'll confirm details via email.");
         setIsComplete(true);
       }
     },
@@ -908,6 +916,8 @@ export function useUpsell2Chat({
 
   return {
     messages,
+    // undefined ⇒ Upsell2CTA renders today's button text.
+    acceptLabel: copy.acceptLabel,
     downsellDeclineLabel: copy.downsellDeclineLabel,
     downsellReassurance: copy.downsellReassurance,
     showContinue,
