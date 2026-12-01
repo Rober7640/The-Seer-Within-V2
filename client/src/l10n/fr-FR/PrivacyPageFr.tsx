@@ -117,9 +117,9 @@ export default function PrivacyPageFr() {
             <h2 className="text-xl font-semibold text-white mb-3">8. Cookies et traceurs</h2>
             <p>
               Nous utilisons des cookies et traceurs de mesure d'audience et de publicité (dont le pixel
-              Facebook) uniquement avec votre consentement, recueilli via notre bandeau. Refuser est aussi
-              simple qu'accepter, et vous pouvez modifier votre choix à tout moment. [À FOURNIR — lien ou
-              mécanisme de gestion des préférences cookies.]
+              Facebook) uniquement avec votre consentement, recueilli via notre bandeau de consentement.
+              Refuser est aussi simple qu'accepter, et vous pouvez modifier votre choix à tout moment via
+              ce bandeau.
             </p>
           </section>
 
