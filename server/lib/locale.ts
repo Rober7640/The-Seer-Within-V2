@@ -46,6 +46,18 @@ export function requestCurrency(locale: LocaleCode = requestLocale()): "usd" | "
 }
 
 /**
+ * The language tag appended to a Stripe line-item NAME so a non-English order is
+ * recognisable in the dashboard — a French order reads
+ * "Energy Clearing Ritual - FB - FR" instead of being indistinguishable from an
+ * English one. Comes AFTER the funnel suffix (" - FB"/" - TAROT"), never touches
+ * `metadata.product`, so n8n still routes on locale. English = "" (byte-identical
+ * to today); the value is each locale's `suffix.product`.
+ */
+export function localeProductSuffix(locale: LocaleCode = requestLocale()): string {
+  return localeDef(locale).suffix.product;
+}
+
+/**
  * The Stripe Checkout `locale` for this order. undefined for English leaves
  * Stripe's own auto-detection exactly as today; a French order renders in French.
  */
