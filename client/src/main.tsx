@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import * as Sentry from "@sentry/react";
 import App from "./App";
-import { initPostHog, registerUTMs } from "./lib/posthog";
+import { initPostHog, registerUTMs, registerLocale } from "./lib/posthog";
 import { captureLocale, settleLocale } from "./lib/locale";
 import { localeServesPath, localeCoversPage } from "./l10n/coverage";
 import { loadLocale } from "./lib/i18n";
@@ -53,7 +53,13 @@ if (locale === "en") {
     .then((loaded) => {
       const ok = loaded && localeCoversPage(locale, window.location.pathname, window.location.search);
       settleLocale(ok ? locale : "en");
-      if (ok) document.documentElement.lang = localeDef(locale).htmlLang;
+      if (ok) {
+        document.documentElement.lang = localeDef(locale).htmlLang;
+        // Tag every PostHog event with the visit's locale so French stays separate
+        // from English in reports. Only on a settled non-English visit → English is
+        // analytically unchanged.
+        registerLocale(locale);
+      }
     })
     .catch((err) => { console.error("[locale] bundle failed to load", err); settleLocale("en"); })
     .finally(mount);
