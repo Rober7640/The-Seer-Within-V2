@@ -193,6 +193,10 @@ export async function resolveGateway(args: {
     if (!ready.ready) return STRIPE(`payments.ai not ready: ${ready.reason}`);
     if (!orderSecret()) return STRIPE('no order-signing secret');
     if (args.noemail) return STRIPE('no-optin arm');
+    // Translated funnels (Mexican Spanish, French) pay through Stripe only, never
+    // Payments.AI, and never join the gateway test (Joel, 2026-12-02). Checked before
+    // the test buyer list so no non-English order can ever reach Payments.AI.
+    if (requestLocale() !== 'en') return STRIPE('non-English locale (Stripe only)');
     const email = typeof args.email === 'string' ? args.email.trim().toLowerCase() : '';
     if (!email) return STRIPE('no email');
     if (!paiEligibleLander(args.funnel, args.hook)) return STRIPE('lander not eligible');

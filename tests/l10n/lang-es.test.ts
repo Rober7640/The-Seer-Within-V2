@@ -52,10 +52,12 @@ describe("es-US locale", () => {
     expect(d.suffix).toEqual({ product: " - ES", aweber: "-es" });
     expect(d.htmlLang).toBe("es");
   });
-  it("serves /fb only", () => {
+  // Lewis 2026-12-02: the legal pages are translated too (faithful Spanish, same US law).
+  it("serves /fb and the three legal pages, nothing else", () => {
     expect(localeServesPath(ES, "/fb")).toBe(true);
     expect(localeServesPath(ES, "/fb-tarot")).toBe(false);
-    expect(localeServesPath(ES, "/privacy")).toBe(false);
+    for (const p of ["/privacy", "/terms", "/refund"]) expect(localeServesPath(ES, p), p).toBe(true);
+    expect(localeServesPath(ES, "/login")).toBe(false);
   });
   it("marks a Spanish order es-US on Stripe metadata", () => {
     expect(withLocale(ES, () => localeMetadata())).toEqual({ locale: "es-US" });
@@ -2437,9 +2439,12 @@ describe("client: intent, upsell replies, names (Spanish session)", () => {
 });
 
 describe("ES market — the US SMS opt-in", () => {
-  it("shows for a Spanish session: she is in the US", async () => {
+  // Lewis 2026-12-02: no SMS for the Mexican Spanish funnel. She is in the US market,
+  // but the texts and the consent wording are English only, so she never sees it.
+  it("never shows for a Spanish session (English still does)", async () => {
     const { showsSmsConsent } = await import("../../server/lib/smsConsent");
     const READ_ONLY = new Set(["v1-read"]);
-    expect(withLocale(ES, () => showsSmsConsent("v1-read", "tea", READ_ONLY))).toBe(true);
+    expect(withLocale(ES, () => showsSmsConsent("v1-read", "tea", READ_ONLY))).toBe(false);
+    expect(withLocale("en", () => showsSmsConsent("v1-read", "tea", READ_ONLY))).toBe(true);
   });
 });

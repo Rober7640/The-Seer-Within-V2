@@ -804,7 +804,7 @@ export function useConversation() {
         updateState({
           state: 'FUTURE_PACING',
           inputEnabled: true,
-          inputPlaceholder: 'Tell me what you want...',
+          inputPlaceholder: t('Tell me what you want...'),
           inputType: 'text',
         })
       } else {
@@ -1509,7 +1509,7 @@ export function useConversation() {
         messages = Array.isArray(data?.messages) ? data.messages : []
       } catch (e) {
         console.error(`${action} failed — recovering:`, e)
-        await sendBotMessages(["Forgive me, dear — the connection wavered for a breath. Tell me again?"])
+        await sendBotMessages([t("Forgive me, dear — the connection wavered for a breath. Tell me again?")])
         updateState({ inputEnabled: true })
         return
       }
@@ -1697,7 +1697,7 @@ export function useConversation() {
     if (currentChat.userData.chatFlow === 'b') {
       await runFbBStep('fbB2', { ...currentChat.userData, desires: sanitized }, sanitized, currentChat, {
         state: 'CRISIS_REVEAL',
-        inputPlaceholder: 'Where did this start...',
+        inputPlaceholder: t('Where did this start...'),
       })
       return
     }
@@ -1875,7 +1875,7 @@ export function useConversation() {
     if (currentChat.userData.chatFlow === 'b') {
       await runFbBStep('fbB3', { ...currentChat.userData, blockSource: sanitized }, sanitized, currentChat, {
         state: 'CRISIS_COST',
-        inputPlaceholder: 'Type your answer...',
+        inputPlaceholder: t('Type your answer...'),
       })
       return
     }

@@ -8,6 +8,7 @@
 // typography (fixable by applyLocaleTypography, reported as info).
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { foldText } from "../../shared/lang/fold";
 import { applyLocaleTypography } from "../../shared/typography";
 import type { LocaleCode } from "../../shared/locales";
@@ -94,7 +95,7 @@ export function loadPack(locale: string) {
   };
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname;
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const [segFile, trFile] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
   const li = process.argv.indexOf("--locale");

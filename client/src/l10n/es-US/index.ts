@@ -9,5 +9,23 @@ import { CATALOG } from "@shared/l10n/es-US/catalog";
 import { DATA } from "@shared/l10n/es-US/data";
 import { JSX_TEXT } from "@shared/l10n/es-US/jsx";
 import { buildBundle } from "../bundle";
+import { FLOW_B_ES_CATALOG } from "./flowBCopy";
+import RefundPageEs from "./RefundPageEs";
+import TermsPageEs from "./TermsPageEs";
+import PrivacyPageEs from "./PrivacyPageEs";
 
-export default buildBundle({ catalog: CATALOG, data: DATA, jsx: JSX_TEXT, lang: ES_US });
+// Whole-page Spanish legal pages, served to es-US visitors via the localizedPage("legal.*")
+// keys wired in App.tsx. Unlike French these are FAITHFUL translations (same US market,
+// same law), built by scripts/l10n/build-legal-pages.mts from the English pages.
+export default buildBundle({
+  // Flow-B lines re-keyed by the French work (2026-12-02), merged on top — see flowBCopy.ts.
+  catalog: { ...CATALOG, ...FLOW_B_ES_CATALOG },
+  data: {
+    ...DATA,
+    "legal.refund": RefundPageEs,
+    "legal.terms": TermsPageEs,
+    "legal.privacy": PrivacyPageEs,
+  },
+  jsx: JSX_TEXT,
+  lang: ES_US,
+});

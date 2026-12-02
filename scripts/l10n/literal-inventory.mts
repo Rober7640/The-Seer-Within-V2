@@ -19,6 +19,7 @@
 import ts from "typescript";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { isCopyText, inNonCopyPosition, alreadyTranslated, normalizeKey, richInnerTexts, jsxRunText, NON_COPY_FILES } from "./copyFilter.mts";
 
 const ROOT = process.cwd();
@@ -239,7 +240,7 @@ function compare(beforePath: string, afterPath: string): number {
 
 export { collectScope };
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname;
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 const args = isMain ? process.argv.slice(2) : ["--imported"];
 if (args[0] === "--imported") {
   // imported by another script (extract.mts): scope helpers only

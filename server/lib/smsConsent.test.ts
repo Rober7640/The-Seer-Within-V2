@@ -104,3 +104,22 @@ describe('SMS consent — reading the answer back', () => {
   });
 
 });
+
+// Lewis 2026-12-02: no SMS for the Mexican Spanish funnel. es-US is a US-market locale, so
+// the market check alone would let it through; the texts and consent are English only.
+describe('SMS consent — English sessions only', () => {
+  const inLocale = async <T,>(code: string, fn: () => T): Promise<T> => {
+    const { localeMiddleware } = await import('./locale');
+    return new Promise<T>((resolve) =>
+      localeMiddleware({ headers: { cookie: `seer_locale=${code}` } } as never, {} as never, () => resolve(fn())),
+    );
+  };
+  const ON = parseSmsConsentFunnels('v1-fb,v1-tarot');
+  it('Mexican Spanish (US market) and French never see the question; English still does', async () => {
+    for (const code of ['es-US', 'fr-FR']) {
+      expect(await inLocale(code, () => showsSmsConsent('v1-fb', undefined, ON)), code).toBe(false);
+    }
+    expect(await inLocale('en', () => showsSmsConsent('v1-fb', undefined, ON))).toBe(true);
+    expect(showsSmsConsent('v1-fb', undefined, ON)).toBe(true);
+  });
+});

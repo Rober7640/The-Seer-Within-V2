@@ -96,6 +96,9 @@ export function showsSmsConsent(
   // The SMS program is a US number under US rules (TCPA wording, carrier rates).
   // A session in another market never sees it. English sessions are US: unchanged.
   if (localeDef(requestLocale()).market.country !== "US") return false;
+  // The texts and the consent wording are English only, so a translated session never
+  // sees the question even in the US market (Mexican Spanish: no SMS, Lewis 2026-12-02).
+  if (requestLocale() !== "en") return false;
   if (!collectsPhoneAtCheckout(funnel)) return false;
   if (funnel === "v1-read" && !(readDevice && SMS_CONSENT_READ_DEVICES.has(readDevice))) return false;
   return enabled.has(funnel ?? "root");

@@ -35,10 +35,11 @@ async function fetchChatFlow(url: string, enrolledLocales: readonly string[] = [
 export async function fetchAssignedFbChatFlow(lane?: string): Promise<'a' | 'b'> {
   // Pass the belief lane so the server tags the exposure with it (results can then
   // split plain /fb vs each lane). The server re-validates against the registry.
-  // English + French enrol on /fb (each in its OWN server-side experiment).
+  // English, French and Mexican Spanish enrol on /fb (each in its OWN server-side
+  // experiment).
   return fetchChatFlow(
     lane ? `/api/fb/chat-flow?lane=${encodeURIComponent(lane)}` : '/api/fb/chat-flow',
-    ['en', 'fr-FR'],
+    ['en', 'fr-FR', 'es-US'],
   )
 }
 

@@ -221,6 +221,31 @@ describe('resolveGateway — Stripe and NOT enrolled unless everything holds', (
     process.env.PAI_LIVE_ENABLED = '1';
     delete process.env.PAI_TEST_BUYERS;
   });
+
+  // Joel 2026-12-02: the translated funnels pay through Stripe only. A test buyer is the
+  // strongest case: in English she is sent to Payments.AI with no experiment at all, so
+  // if she is Stripe in Spanish/French, nobody can be.
+  it('a non-English session (Mexican Spanish, French) is ALWAYS Stripe, not enrolled — even a test buyer', async () => {
+    const { localeMiddleware } = await import('./locale');
+    const inLocale = <T,>(code: string, fn: () => Promise<T>) =>
+      new Promise<T>((resolve, reject) =>
+        localeMiddleware({ headers: { cookie: `seer_locale=${code}` } } as never, {} as never, () => {
+          fn().then(resolve, reject);
+        }),
+      );
+    process.env.PAI_TEST_BUYERS = 'tester@example.com';
+    const args = { email: 'tester@example.com', funnel: 'v1-fb' as const };
+    for (const code of ['es-US', 'fr-FR']) {
+      const d = await inLocale(code, () => live.resolveGateway(args));
+      assert.equal(d.gateway, 'stripe', code);
+      assert.equal(d.enrolled, false, code);
+      assert.match(d.reason ?? '', /non-English|french funnel: stripe only/, code);
+    }
+    // English is untouched: the same test buyer still goes to Payments.AI.
+    assert.equal((await inLocale('en', () => live.resolveGateway(args))).gateway, 'paymentsai');
+    assert.equal((await live.resolveGateway(args)).gateway, 'paymentsai');
+    delete process.env.PAI_TEST_BUYERS;
+  });
 });
 
 describe('test buyers — 10 cents a step, nobody else', () => {
