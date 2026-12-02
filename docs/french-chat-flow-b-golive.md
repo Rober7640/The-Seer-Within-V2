@@ -6,7 +6,7 @@ Joel's `translations-dev` or Lewis's Spanish branch):
 - Flow B's scripted candle/number/topic lines are locale-aware (English until French copy lands).
 - French `/fb` visitors enrol in the chat-flow A/B; every other locale + the home funnel are unchanged.
 - French enrols in its **own** experiment `v1_fb_chat_flow_fr_2026`; the live English `v1_fb_chat_flow_2026` is never read or re-weighted.
-- Payments.AI wallet sheet charges in EUR for French orders.
+- **French is Stripe-only** (Joel, 2026-12-02): it never rides the Stripe-vs-Payments.AI split and is never enrolled in `v1_gateway_split_2026`. So the Payments.AI / FramePay checkout form never shows for a French buyer — the earlier FramePay EUR-wallet fix and the FramePay card-field language question are **moot for France**.
 
 ## 1. Create the French experiment (deploy-dark)
 
@@ -38,16 +38,10 @@ English candle lines), or hold the start until the copy is in? Recommend: hold.
 ## 3. Verify on the dev preview host
 
 - `?chatflow=b` on the French `/fb` → flow B renders (French once copy lands; English fallback until then).
-- A French order's Payments.AI wallet sheet shows **EUR**; an English order still shows USD.
-- The English `/fb` test is untouched (its own key, its own split).
+- A French buyer always goes to **Stripe** checkout (never the Payments.AI card form); Stripe's own page renders in French (`locale: "fr"`) with EUR.
+- The English `/fb` chat-flow test and the gateway split are untouched (French is in neither).
 
 ## 4. Start + hand to Rubie
 
 Set `v1_fb_chat_flow_fr_2026` status = **running** (A=20 / B=80). Then Rubie's $100/day French
 campaigns can begin.
-
-## Open question for PAI
-FramePay card-FIELD language (the card number/expiry/CVV iframe text + validation) is still
-FramePay's default — we pass no language to `initialize()`. Ask PAI whether `initialize()` accepts
-a `language`/`locale` param; if so, pass the French locale. (The page copy + wallet currency are
-already French/EUR.)
