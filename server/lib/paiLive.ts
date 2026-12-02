@@ -47,6 +47,7 @@ import {
   addUpsellSubscriber,
   addUpsell2Subscriber,
 } from './aweber';
+import { requestCurrency, localeMetadata, requestLocale } from './locale';
 import {
   db,
   updateStripeData,
@@ -184,6 +185,10 @@ export async function resolveGateway(args: {
   noemail?: boolean;
 }): Promise<GatewayDecision> {
   try {
+    // France uses Stripe ONLY (Joel, 2026-12-02): it never rides the Stripe-vs-PAI
+    // split and is never enrolled in that experiment. Checked FIRST so a French order
+    // never reaches assign() — no exposure, no PAI. Every other locale is unaffected.
+    if (requestLocale() === 'fr-FR') return STRIPE('french funnel: stripe only');
     const ready = paiLiveReady();
     if (!ready.ready) return STRIPE(`payments.ai not ready: ${ready.reason}`);
     if (!orderSecret()) return STRIPE('no order-signing secret');
@@ -411,6 +416,9 @@ export function mainMetadata(order: PaiOrder): Record<string, string> {
           bumpAmount: String(order.bumpCents),
         }
       : {}),
+    // The order's language for n8n's router. Empty for an English order
+    // (localeMetadata), captured from the request at charge time.
+    ...localeMetadata(),
   };
 }
 
@@ -508,6 +516,9 @@ async function chargeMainOnce(input: MainChargeInput, deps: PaiLiveDeps): Promis
     {
       customerId: cust.data.id,
       amountCents: total,
+      // New order → charge in the visitor's market currency (EUR for France).
+      // English = "USD", the same value charge() already defaults to (byte-identical).
+      currency: requestCurrency().toUpperCase(),
       metadata: mainMetadata(order),
       idempotencyKey: idemKey('main'),
       token: input.cardToken,
@@ -790,6 +801,7 @@ async function fulfilMain(order: PaiOrder, settled: PaiTransaction, x: BuyerExtr
     type: order.type,
     funnel: funnel,
     amountCents: total,
+    currency: requestCurrency().toUpperCase(),
     email: order.email,
     firstName: order.firstName,
   }).catch(() => { /* logged inside */ });
@@ -810,6 +822,7 @@ async function fulfilMain(order: PaiOrder, settled: PaiTransaction, x: BuyerExtr
       clickId: order.trackdeskClickId,
       conversionType: 'sale',
       amount: total / 100,
+      currency: requestCurrency().toUpperCase(),
       externalId: txn,
       customerId: order.email,
     });
@@ -990,6 +1003,9 @@ interface Fulfil {
   gclid?: string;
   noemail: boolean;
   initiator: 'cit' | 'mit';
+  /** The ORDER's currency (uppercased, e.g. "EUR"), from the charged transaction —
+   *  so the upsell's FB + Trackdesk reporting matches what was charged. */
+  currency: string;
   /** Given on the card page; the 1-click path collects it afterwards, as Stripe's does. */
   shipping?: ShippingInput;
 }
@@ -1018,6 +1034,7 @@ async function fulfilUpsell(f: Fulfil, deps: PaiLiveDeps): Promise<void> {
       clickId: f.trackdeskClickId,
       conversionType: spec.step,
       amount: spec.cents / 100,
+      currency: f.currency,
       externalId: `${f.orderId}_${spec.step}`,
       customerId: f.email || '',
     });
@@ -1047,6 +1064,7 @@ async function fulfilUpsell(f: Fulfil, deps: PaiLiveDeps): Promise<void> {
     product: spec.product,
     funnel: f.funnel,
     amountCents: spec.cents,
+    currency: f.currency,
     email: f.email,
     firstName: f.firstName,
   }).catch(() => { /* logged inside */ });
@@ -1146,6 +1164,9 @@ function upsellMetadata(
     ...(mainMd.gclid ? { gclid: mainMd.gclid } : {}),
     ...srcMetadata(mainMd.src),
     ...(mainMd.noemail === '1' ? { noemail: '1' } : {}),
+    // Inherit the order's language from the main order so the upsell reading
+    // routes to the French flow too. Absent on English orders.
+    ...(mainMd.locale ? { locale: mainMd.locale } : {}),
   };
 }
 
@@ -1192,6 +1213,9 @@ async function chargeUpsellMit(body: UpsellBody, spec: UpsellSpec, deps: PaiLive
       {
         customerId: convo.stripeCustomerId,
         amountCents: spec.cents,
+        // Off-session: charge in the ORIGINAL order's currency (from the retrieved
+        // transaction), never the request locale — stale-cookie safe.
+        currency: guard.tx?.currency ?? 'USD',
         idempotencyKey: idemKey(spec.step),
         paymentInstrumentId: convo.stripePaymentMethodId,
         isMerchantInitiated: true,
@@ -1220,6 +1244,7 @@ async function chargeUpsellMit(body: UpsellBody, spec: UpsellSpec, deps: PaiLive
         spec,
         orderId,
         txnId: settled.id,
+        currency: (settled.currency ?? 'usd').toUpperCase(),
         email,
         firstName,
         funnel: body.funnel,
@@ -1323,6 +1348,8 @@ export async function payUpsellWithCard(
       {
         customerId: convo.stripeCustomerId!,
         amountCents: spec.cents,
+        // Charge in the ORIGINAL order's currency (from the retrieved transaction).
+        currency: guard.tx?.currency ?? 'USD',
         idempotencyKey: idemKey(`${args.step}-card`),
         token: args.cardToken,
         isMerchantInitiated: false,
@@ -1433,6 +1460,7 @@ async function finishCardUpsell(
       spec,
       orderId,
       txnId: settled.id,
+      currency: (settled.currency ?? 'usd').toUpperCase(),
       email: convo.email,
       firstName: convo.firstName || undefined,
       funnel,

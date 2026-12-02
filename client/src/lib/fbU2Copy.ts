@@ -17,6 +17,7 @@
 import type { Upsell2Copy } from "@/lib/upsellCopy/types";
 import { fbU2MagnetCopy, isMagnetBucket } from "@/lib/upsellCopy/fbU2Magnet";
 import { currentFunnel } from "@/lib/funnel";
+import { currentLocale } from "@/lib/locale";
 import { createTimeoutSignal } from "@/lib/timeoutSignal";
 
 export interface FbU2Arm {
@@ -33,6 +34,8 @@ export const FB_U2_COPY_TIMEOUT_MS = 2000;
 
 /** Only /fb's own Upsell 2 page takes part. /fb2, /fb-palm, /fb-tarot, / and the rest never ask. */
 export function isFbU2CopyRoute(pathname?: string): boolean {
+  // French (and any non-English) sits OUT the copy test — always today's upsell copy.
+  if (currentLocale() !== "en") return false;
   return currentFunnel(pathname) === "v1-fb";
 }
 

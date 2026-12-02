@@ -86,6 +86,20 @@ export function registerUTMs() {
   }
 }
 
+/**
+ * Register the visitor's locale (e.g. "en", "fr-FR") as a super-property so every
+ * subsequent event carries it — keeping the French funnel filterable/separate from
+ * English in PostHog. Call once per full page load, after the locale is captured.
+ */
+export function registerLocale(locale: string) {
+  if (!initialized) return;
+  try {
+    posthog.register({ locale });
+  } catch {
+    // silent — analytics must never break the app
+  }
+}
+
 export function getDistinctId(): string | undefined {
   if (!initialized) return undefined;
   try {
