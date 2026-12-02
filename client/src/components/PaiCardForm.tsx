@@ -19,8 +19,10 @@ import {
   type CheckoutStepContext,
 } from '@/lib/checkoutSteps';
 import { t } from "@/lib/i18n";
+import { purchaseCurrency } from "@/lib/locale";
 import { countryLabel } from "@/lib/countryName";
 import { tx } from "@/lib/rich";
+import { WALLET_LABEL, walletTransactionData } from "./paiWallet";
 
 const FRAMEPAY_SRC = 'https://framepay.payments.ai/framepay.js';
 
@@ -93,8 +95,11 @@ function bootFramepay(cfg: PaiFormConfig, amountCents: number): Promise<void> {
         ...(cfg.websiteId ? { websiteId: cfg.websiteId } : {}),
         // `label` is what Apple Pay / Google Pay show on their pay sheet. FramePay
         // only asks Payments.AI which wallets are switched on when a websiteId is
-        // set — without one this stays card-only, exactly as before.
-        transactionData: { currency: 'USD', amount: amountCents / 100, label: WALLET_LABEL },
+        // set — without one this stays card-only, exactly as before. Currency is the
+        // ORDER's currency (EUR for France) so the sheet matches the real charge; was
+        // hardcoded 'USD'. The card fields' own language is still FramePay's default —
+        // open question to PAI whether initialize() accepts a language/locale param.
+        transactionData: walletTransactionData(amountCents, purchaseCurrency()),
         // Text inside FramePay's iframe. FramePay drops any key outside its style
         // schema (base/focus/valid/invalid), so a typo here fails quietly.
         style: CARD_TEXT_STYLE,
@@ -157,7 +162,7 @@ const CARD_TEXT_STYLE = {
   invalid: { color: '#b91c1c' },
 };
 
-const WALLET_LABEL = 'The Seer Within';
+;
 
 /** Card-form rules for the phone box, shared by the card and wallet paths — and with
  *  the server (shared/phone.ts): a plain US number gets its +1, so it is accepted. */
