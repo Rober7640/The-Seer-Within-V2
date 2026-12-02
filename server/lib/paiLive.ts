@@ -47,7 +47,7 @@ import {
   addUpsellSubscriber,
   addUpsell2Subscriber,
 } from './aweber';
-import { requestCurrency, localeMetadata } from './locale';
+import { requestCurrency, localeMetadata, requestLocale } from './locale';
 import {
   db,
   updateStripeData,
@@ -184,6 +184,10 @@ export async function resolveGateway(args: {
   noemail?: boolean;
 }): Promise<GatewayDecision> {
   try {
+    // France uses Stripe ONLY (Joel, 2026-12-02): it never rides the Stripe-vs-PAI
+    // split and is never enrolled in that experiment. Checked FIRST so a French order
+    // never reaches assign() — no exposure, no PAI. Every other locale is unaffected.
+    if (requestLocale() === 'fr-FR') return STRIPE('french funnel: stripe only');
     const ready = paiLiveReady();
     if (!ready.ready) return STRIPE(`payments.ai not ready: ${ready.reason}`);
     if (!orderSecret()) return STRIPE('no order-signing secret');
