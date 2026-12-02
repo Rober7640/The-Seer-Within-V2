@@ -22,7 +22,7 @@ import { t } from "@/lib/i18n";
 import { purchaseCurrency } from "@/lib/locale";
 import { countryLabel } from "@/lib/countryName";
 import { tx } from "@/lib/rich";
-import { WALLET_LABEL, walletTransactionData } from "./paiWallet";
+import { walletTransactionData } from "./paiWallet";
 
 const FRAMEPAY_SRC = 'https://framepay.payments.ai/framepay.js';
 
@@ -161,8 +161,6 @@ const CARD_TEXT_STYLE = {
   },
   invalid: { color: '#b91c1c' },
 };
-
-;
 
 /** Card-form rules for the phone box, shared by the card and wallet paths — and with
  *  the server (shared/phone.ts): a plain US number gets its +1, so it is accepted. */
