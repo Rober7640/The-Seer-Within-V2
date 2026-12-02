@@ -444,5 +444,16 @@ export const DATA: Readonly<Record<string, unknown>> = {
    "1": "También vas a recibir una guía de manifestación: un ritual de 3 minutos para activar la pulsera todas las mañanas. Es sencillo. Pero quienes vienen a consultarme me dicen que es el momento más poderoso de su día.",
    "2": "La mayoría empieza a notar cambios durante la primera semana. Al principio son cosas pequeñas: una sensación, una coincidencia, una conversación que llega en un momento que parece demasiado oportuno. Luego, cosas más grandes."
   }
+ },
+ "chat.fbB.numberLines": {
+  "1": "Las del 1 van al frente. Tú siempre has sido la que resuelve todo sola… aun cuando quisieras no tener que hacerlo.",
+  "2": "Las del 2 sienten todo lo que pasa en un lugar antes de que alguien hable. Le das a la gente una ternura que casi nunca te regresan.",
+  "3": "Las del 3 llenan de luz cualquier lugar… y luego llegan a casa y se preguntan por qué todavía se siente vacía.",
+  "4": "Las del 4 son las firmes. Todos se apoyan en ti. Nadie te pregunta cuánto te cuesta seguir de pie.",
+  "5": "Las del 5 nacieron inquietas. Sigues buscando una vida que se sienta tuya… y se te sigue escapando de las manos.",
+  "6": "Las del 6 sostienen a todos los demás… y en silencio esperan que alguien las sostenga a ellas.",
+  "7": "Las del 7 ven a la gente tal como es. Siempre has sabido cosas que no podías explicar… y casi todo te lo has guardado.",
+  "8": "Las del 8 están hechas para cargar peso. Has trabajado más que la mayoría por lo que debió llegarte más fácil.",
+  "9": "Las del 9 dan y dan. Has acompañado con amor a personas en cosas que a otras las habrían quebrado… y estás cansada."
  }
 };

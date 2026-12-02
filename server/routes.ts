@@ -193,6 +193,7 @@ import {
   addSoulmateUpsell2Subscriber,
   tagSoulmateDeclinedUpsell,
 } from "./lib/aweber";
+import { localizedAweberList } from "./lib/aweberLocale";
 import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
 import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
@@ -1854,21 +1855,23 @@ export async function registerRoutes(
   app.get("/api/fb/chat-flow", async (req: Request, res: Response) => {
     try {
       const visitorId = ensureVisitorId(req, res);
-      // France enrols in its OWN experiment (fbChatFlowKeyForLocale); every other
-      // locale resolves the live English key, unchanged. The client only lets en +
-      // fr-FR reach here on /fb, so this is en→English / fr-FR→French in practice.
-      const key = fbChatFlowKeyForLocale(requestLocale());
+      // Each language enrols in its OWN experiment (fbChatFlowKeyForLocale): English →
+      // the live English key, French → v1_fb_chat_flow_fr_2026, Mexican Spanish →
+      // v1_fb_chat_flow_es_2026. The client only lets en / fr-FR / es-US reach here on /fb.
+      const locale = requestLocale();
+      const key = fbChatFlowKeyForLocale(locale);
       const a = await resolveFbChatFlow(visitorId, key);
       if (a.enrolled && a.variant) {
         // Tag the exposure with the belief lane (if any) so the results can split plain
         // /fb vs each lane (manifest / astrology / …). CLOSED CHECK via getLane: an
         // absent, unknown or forged ?lane= records no lane, so plain /fb stays `undefined`
-        // and only a registered lane is ever written.
-        const laneId = typeof req.query.lane === "string" ? req.query.lane : undefined;
+        // and only a registered lane is ever written. Lanes are English-only.
+        const laneId = locale === "en" && typeof req.query.lane === "string" ? req.query.lane : undefined;
         const lane = getLane(laneId);
         await logExposure(key, visitorId, a.variant, "fb_chat_opener", {
           funnel: "v1-fb",
           ...(lane && { lane: lane.id }),
+          ...(locale !== "en" && { locale }),
         });
       }
       return res.json({ flow: a.b ? "b" : "a" });
@@ -2067,7 +2070,13 @@ export async function registerRoutes(
       // per-funnel default, a cutover is verifiable from the logs alone: resolve the id
       // once, log it, pass the same value on. `default` means no split and no
       // per-funnel override matched — the shared AWEBER_LIST_ID.
-      const leadListId = aweberLeadListId(funnel, bucket, tarotLander?.hook);
+      // A translated lead goes to her language's own lead list (AWEBER_LIST_ID_ES for
+      // Mexican Spanish, AWEBER_LIST_ID_FRNCH for French) once that env var is set. An
+      // explicit listId skips addSubscriberToList's own locale routing, so it is applied
+      // here. Unset, or English: the list resolved above, exactly as before.
+      const leadListId =
+        localizedAweberList(aweberLeadListId(funnel, bucket, tarotLander?.hook) ?? "", "AWEBER_LIST_ID", requestLocale()) ||
+        undefined;
       logger.info("Lead list resolved:", {
         funnel,
         bucket: bucket ?? null,

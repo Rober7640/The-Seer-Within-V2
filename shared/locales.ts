@@ -98,7 +98,8 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
   },
   // Mexican Spanish for Mexican and Mexican-American women living in the US: the
   // English funnel's market (dollars, same prices, US law, 988), Spanish copy.
-  // Only /fb at first; the legal pages are not translated yet, so they stay English.
+  // Only /fb at first. The legal pages are faithful Spanish translations of the English
+  // ones (same US law), client/src/l10n/es-US/*PageEs.tsx (Lewis 2026-12-02).
   "es-US": {
     code: "es-US",
     param: "es",
@@ -108,7 +109,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     register: "tú",
     market: { country: "US", currency: "usd", stripeLocale: "es-419", intl: "es-US", hotlineCountry: "US" },
     suffix: { product: " - ES", aweber: "-es" },
-    serves: { funnels: ["fb"], paths: [] },
+    serves: { funnels: ["fb"], paths: ["/privacy", "/terms", "/refund"] },
     live: false,
   },
 };

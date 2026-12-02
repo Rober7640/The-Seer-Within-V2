@@ -2119,14 +2119,6 @@ export const V1_FB_CHAT_FLOW_EXPERIMENT_KEY = 'v1_fb_chat_flow_2026';
 // the route selects the key with fbChatFlowKeyForLocale(requestLocale()).
 export const V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY = 'v1_fb_chat_flow_fr_2026';
 
-/**
- * The /fb chat-flow experiment key for a request's locale: France → its own key,
- * every other locale → the live English key (untouched). Pure; takes the locale
- * string so it needs no locale-module import.
- */
-export function fbChatFlowKeyForLocale(locale: string): string {
-  return locale === 'fr-FR' ? V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY : V1_FB_CHAT_FLOW_EXPERIMENT_KEY;
-}
 
 /**
  * Which chat flow should this /fb visitor get?
@@ -2143,6 +2135,25 @@ export async function resolveFbChatFlow(
   const a = await assign(key, visitorId, { funnel: 'v1-fb' });
   if (!a) return { b: false, variant: null, enrolled: false };
   return { b: a.applied && a.payload?.flow === 'b', variant: a.variant, enrolled: a.enrolled };
+}
+
+// ── /fb CHAT FLOW, MEXICAN SPANISH (es-US) — its OWN test ────────────────────────
+// Joel 2026-12-02: the Mexican Spanish /fb runs the same A (interview) vs B (reading)
+// test, at 20/80. Lewis 2026-12-02: a SEPARATE key so Spanish never mixes into the
+// English read (exposures are unique(experiment_key, subject_id)), no belief lanes
+// (resolveLane is English-only), 80% B from the first day.
+// Same cookie, same payloads ({} / {flow:'b'}), same tally (tallyV1MainByVisitor).
+export const V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY = 'v1_fb_chat_flow_es_2026';
+
+/**
+ * The /fb chat-flow experiment key for a request's locale: France → its own key,
+ * Mexican Spanish → its own key, every other locale → the live English key
+ * (untouched). Pure; takes the locale string so it needs no locale-module import.
+ */
+export function fbChatFlowKeyForLocale(locale: string): string {
+  if (locale === 'fr-FR') return V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY;
+  if (locale === 'es-US') return V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY;
+  return V1_FB_CHAT_FLOW_EXPERIMENT_KEY;
 }
 
 /**
