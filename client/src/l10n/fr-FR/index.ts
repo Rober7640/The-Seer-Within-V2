@@ -8,6 +8,7 @@ import { CATALOG } from "@shared/l10n/fr-FR/catalog";
 import { DATA } from "@shared/l10n/fr-FR/data";
 import { JSX_TEXT } from "@shared/l10n/fr-FR/jsx";
 import { buildBundle } from "../bundle";
+import { FLOW_B_FR_CATALOG } from "./flowBCopy";
 import RefundPageFr from "./RefundPageFr";
 import TermsPageFr from "./TermsPageFr";
 import PrivacyPageFr from "./PrivacyPageFr";
@@ -16,7 +17,9 @@ import PrivacyPageFr from "./PrivacyPageFr";
 // localizedPage("legal.*") keys wired in App.tsx (French law changes what these
 // pages must say, so they are replaced, not string-translated).
 export default buildBundle({
-  catalog: CATALOG,
+  // Flow-B candle lines merged in here (not in the generated catalog.ts) until the
+  // next funnel-localize run folds them in natively — see flowBCopy.ts.
+  catalog: { ...CATALOG, ...FLOW_B_FR_CATALOG },
   data: {
     ...DATA,
     "legal.refund": RefundPageFr,
