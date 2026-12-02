@@ -13,14 +13,15 @@ import { currentLocale } from '@/lib/locale'
  * Preview: `?chatflow=b` (or `=a`) forces the arm for a walk-through WITHOUT calling
  * the server, so a preview is never counted in the test.
  */
-async function fetchChatFlow(url: string): Promise<'a' | 'b'> {
+async function fetchChatFlow(url: string, enrolledLocales: readonly string[] = ['en']): Promise<'a' | 'b'> {
   const override = new URLSearchParams(window.location.search).get('chatflow')
   if (override === 'a' || override === 'b') return override
-  // French (and any non-English) sits OUT the A/B: always flow A, never enrolled or
-  // counted — the experiment measures English/US traffic only, and a French buyer
-  // always gets the fully-translated traditional flow. The winning variant is
-  // translated for French later (team decision, 2026-11-30).
-  if (currentLocale() !== 'en') return 'a'
+  // Only the locales this funnel runs the test on reach the server; everyone else
+  // gets flow A, never enrolled or counted. English always enrols. French enrols on
+  // /fb ONLY (its own server-side experiment, 20/80 — Joel 2026-12-02); the server
+  // picks the French experiment key from the request locale. The home funnel stays
+  // English-only. Any other locale still sits out entirely.
+  if (!enrolledLocales.includes(currentLocale())) return 'a'
   try {
     const r = await fetch(url)
     if (!r.ok) return 'a'
@@ -34,7 +35,11 @@ async function fetchChatFlow(url: string): Promise<'a' | 'b'> {
 export async function fetchAssignedFbChatFlow(lane?: string): Promise<'a' | 'b'> {
   // Pass the belief lane so the server tags the exposure with it (results can then
   // split plain /fb vs each lane). The server re-validates against the registry.
-  return fetchChatFlow(lane ? `/api/fb/chat-flow?lane=${encodeURIComponent(lane)}` : '/api/fb/chat-flow')
+  // English + French enrol on /fb (each in its OWN server-side experiment).
+  return fetchChatFlow(
+    lane ? `/api/fb/chat-flow?lane=${encodeURIComponent(lane)}` : '/api/fb/chat-flow',
+    ['en', 'fr-FR'],
+  )
 }
 
 /**
