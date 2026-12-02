@@ -2113,6 +2113,21 @@ export async function resolveV1CloseDepth(
 // ask for lane traffic, whose opener and deep-flow directive are their own.
 export const V1_FB_CHAT_FLOW_EXPERIMENT_KEY = 'v1_fb_chat_flow_2026';
 
+// France runs the SAME /fb chat-flow A/B as its OWN experiment (separate key, its
+// own 20/80 weights) so the live English test is never read or re-weighted by French
+// traffic (Joel, 2026-12-02). The client only lets fr-FR reach the server on /fb;
+// the route selects the key with fbChatFlowKeyForLocale(requestLocale()).
+export const V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY = 'v1_fb_chat_flow_fr_2026';
+
+/**
+ * The /fb chat-flow experiment key for a request's locale: France → its own key,
+ * every other locale → the live English key (untouched). Pure; takes the locale
+ * string so it needs no locale-module import.
+ */
+export function fbChatFlowKeyForLocale(locale: string): string {
+  return locale === 'fr-FR' ? V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY : V1_FB_CHAT_FLOW_EXPERIMENT_KEY;
+}
+
 /**
  * Which chat flow should this /fb visitor get?
  *
