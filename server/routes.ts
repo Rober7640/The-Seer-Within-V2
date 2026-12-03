@@ -193,12 +193,11 @@ import {
   addSoulmateUpsell2Subscriber,
   tagSoulmateDeclinedUpsell,
 } from "./lib/aweber";
-import { localizedAweberList } from "./lib/aweberLocale";
 import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
 import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
 import { localizedAweberList } from "./lib/aweberLocale";
-import { customerProductName } from "./lib/checkoutProductCopy";
+import { customerProductName, customerLineDescription } from "./lib/checkoutProductCopy";
 import { resolveLocale, type LocaleCode } from "@shared/locales";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
@@ -1530,7 +1529,8 @@ export async function registerRoutes(
                 // this only shows on the checkout page, where English under a French name is fine.
                 // Unchanged for every order except a retarget order with no name, which would
                 // otherwise read "Personalized reading for undefined".
-                description: checkoutLineDescription(firstName, src),
+                // Spanish order: Spanish line (Lewis 2026-12-03); every other locale unchanged.
+                description: customerLineDescription(checkoutLineDescription(firstName, src), requestLocale()),
               },
               unit_amount: priceAmount,
             },
@@ -2070,13 +2070,9 @@ export async function registerRoutes(
       // per-funnel default, a cutover is verifiable from the logs alone: resolve the id
       // once, log it, pass the same value on. `default` means no split and no
       // per-funnel override matched — the shared AWEBER_LIST_ID.
-      // A translated lead goes to her language's own lead list (AWEBER_LIST_ID_ES for
-      // Mexican Spanish, AWEBER_LIST_ID_FRNCH for French) once that env var is set. An
-      // explicit listId skips addSubscriberToList's own locale routing, so it is applied
-      // here. Unset, or English: the list resolved above, exactly as before.
-      const leadListId =
-        localizedAweberList(aweberLeadListId(funnel, bucket, tarotLander?.hook) ?? "", "AWEBER_LIST_ID", requestLocale()) ||
-        undefined;
+      // aweberLeadListId already sends a translated lead to her language's own free list
+      // (AWEBER_LIST_ID_ES / _FRNCH) when that env var is set (Mayur, 2026-12-03).
+      const leadListId = aweberLeadListId(funnel, bucket, tarotLander?.hook);
       logger.info("Lead list resolved:", {
         funnel,
         bucket: bucket ?? null,
@@ -3446,7 +3442,7 @@ export async function registerRoutes(
                     upsell1NameFor(inheritReadDevice),
                     inheritLocale,
                   ),
-                  description: "Charged black lava protection talisman",
+                  description: customerLineDescription("Charged black lava protection talisman", inheritLocale),
                 },
                 unit_amount: upsell1Cents,
               },
@@ -4293,8 +4289,10 @@ export async function registerRoutes(
                 currency: inheritCurrency,
                 product_data: {
                   name: customerProductName("Manifestation Bracelet", productName, inheritLocale),
-                  description:
+                  description: customerLineDescription(
                     "Eight-stone manifestation bracelet attuned to your energy",
+                    inheritLocale,
+                  ),
                 },
                 unit_amount: amount,
               },
