@@ -197,7 +197,7 @@ import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
 import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
 import { localizedAweberList } from "./lib/aweberLocale";
-import { customerProductName, customerLineDescription } from "./lib/checkoutProductCopy";
+import { customerProductName } from "./lib/checkoutProductCopy";
 import { resolveLocale, type LocaleCode } from "@shared/locales";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
@@ -1525,9 +1525,11 @@ export async function registerRoutes(
                 // Customer sees a clean localized name; the funnel+language tag stays on
                 // payment_intent_data.description below (the dashboard column), unchanged.
                 name: customerProductName("Energy Clearing Ritual", productName, requestLocale()),
-                // Unchanged for every order except a retarget order with no name,
-                // which would otherwise read "Personalized reading for undefined".
-                description: customerLineDescription(firstName, src, requestLocale()),
+                // Description stays English (Mike's call 2026-12-03): no receipts are emailed, so
+                // this only shows on the checkout page, where English under a French name is fine.
+                // Unchanged for every order except a retarget order with no name, which would
+                // otherwise read "Personalized reading for undefined".
+                description: checkoutLineDescription(firstName, src),
               },
               unit_amount: priceAmount,
             },
@@ -3177,14 +3179,10 @@ export async function registerRoutes(
         payment_method: paymentMethodId,
         off_session: true,
         confirm: true,
-        // A 1-click PI's description is BOTH the customer's receipt line and the dashboard row.
-        // French buyer → clean French name (Mike's call 2026-12-03); English → the funnel-tagged
-        // name, byte-identical. Funnel/language attribution stays in metadata below regardless.
-        description: customerProductName(
-          isFbFunnel(funnel) ? "Protection Ritual + Volcanic Stone" : "Volcanic Stone (aka Black Lava)",
-          upsell1NameFor(readDeviceFromSession(session)),
-          resolveLocale(session.metadata?.locale),
-        ),
+        // Dashboard-only: Stripe emails no receipts (account "Successful payments" off), so this
+        // never reaches a customer. Keep it the English funnel-tagged name so every upsell row in
+        // the payments list stays identifiable at a glance; the buyer's French is on the page.
+        description: upsell1NameFor(readDeviceFromSession(session)),
         metadata: {
           product: "protection_ritual",
           originalSession: checkoutSessionId,
@@ -3439,10 +3437,7 @@ export async function registerRoutes(
                     upsell1NameFor(inheritReadDevice),
                     inheritLocale,
                   ),
-                  description:
-                    inheritLocale === "fr-FR"
-                      ? "Talisman de protection en lave noire chargée"
-                      : "Charged black lava protection talisman",
+                  description: "Charged black lava protection talisman",
                 },
                 unit_amount: upsell1Cents,
               },
@@ -3945,9 +3940,8 @@ export async function registerRoutes(
         payment_method: paymentMethodId,
         off_session: true,
         confirm: true,
-        // 1-click PI description = customer receipt + dashboard row. French buyer → clean French
-        // name; English → the funnel-tagged name, byte-identical. See the upsell-1 note.
-        description: customerProductName("Manifestation Bracelet", productName, resolveLocale(session.metadata?.locale)),
+        // Dashboard-only (no receipts emitted) — keep the English funnel-tagged name. See upsell-1.
+        description: productName,
         metadata: {
           product: "manifestation_bracelet",
           type,
@@ -4291,9 +4285,7 @@ export async function registerRoutes(
                 product_data: {
                   name: customerProductName("Manifestation Bracelet", productName, inheritLocale),
                   description:
-                    inheritLocale === "fr-FR"
-                      ? "Bracelet de manifestation à huit pierres, accordé à votre énergie"
-                      : "Eight-stone manifestation bracelet attuned to your energy",
+                    "Eight-stone manifestation bracelet attuned to your energy",
                 },
                 unit_amount: amount,
               },
