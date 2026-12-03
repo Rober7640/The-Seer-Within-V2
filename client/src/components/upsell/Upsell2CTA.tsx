@@ -17,7 +17,7 @@ export function Upsell2CTA({ onAccept, onDecline, isProcessing = false, acceptLa
       <p className="text-center text-sm text-muted-foreground italic">
         {t("Eight stones. One intention. Your desire, amplified.")}
       </p>
-      
+
       <Button
         onClick={onAccept}
         disabled={isProcessing}

@@ -804,7 +804,7 @@ export function useConversation() {
         updateState({
           state: 'FUTURE_PACING',
           inputEnabled: true,
-          inputPlaceholder: t('Tell me what you want...'),
+          inputPlaceholder: t("Tell me what you want..."),
           inputType: 'text',
         })
       } else {
@@ -1017,7 +1017,7 @@ export function useConversation() {
         updateState({
           state: 'DEEPENING_1',
           inputEnabled: true,
-          inputPlaceholder: "Share what's in your heart...",
+          inputPlaceholder: t("Share what's in your heart..."),
           inputType: 'text',
         })
         return
@@ -1032,7 +1032,7 @@ export function useConversation() {
       updateState({
         state: 'EMAIL_CAPTURE',
         inputEnabled: true,
-        inputPlaceholder: 'Your email...',
+        inputPlaceholder: t("Your email..."),
         inputType: 'email',
       })
       return
@@ -1460,7 +1460,7 @@ export function useConversation() {
       updateState({
         state: 'DEEPENING_1',
         inputEnabled: true,
-        inputPlaceholder: "Share what's in your heart...",
+        inputPlaceholder: t("Share what's in your heart..."),
         inputType: 'text',
       })
       return
@@ -1697,7 +1697,7 @@ export function useConversation() {
     if (currentChat.userData.chatFlow === 'b') {
       await runFbBStep('fbB2', { ...currentChat.userData, desires: sanitized }, sanitized, currentChat, {
         state: 'CRISIS_REVEAL',
-        inputPlaceholder: t('Where did this start...'),
+        inputPlaceholder: t("Where did this start..."),
       })
       return
     }
@@ -1875,7 +1875,7 @@ export function useConversation() {
     if (currentChat.userData.chatFlow === 'b') {
       await runFbBStep('fbB3', { ...currentChat.userData, blockSource: sanitized }, sanitized, currentChat, {
         state: 'CRISIS_COST',
-        inputPlaceholder: t('Type your answer...'),
+        inputPlaceholder: t("Type your answer..."),
       })
       return
     }
