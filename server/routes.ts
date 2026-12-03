@@ -196,6 +196,7 @@ import {
 import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
 import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
+import { localizedAweberList } from "./lib/aweberLocale";
 import { resolveLocale, type LocaleCode } from "@shared/locales";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
@@ -514,20 +515,28 @@ function aweberLeadListId(
   funnel: FunnelId,
   bucket?: unknown,
   tarotHook?: unknown,
+  locale: LocaleCode = requestLocale(),
 ): string | undefined {
-  const moneyList = moneyLanderListId(funnel, bucket);
-  if (moneyList) return moneyList;
-  // The nineteen soulmate landers, keyed on the HOOK rather than the bucket — they
-  // are all `love`, so bucket cannot tell them from the other tarot landers. Same
-  // dark-ship guarantee: undefined until AWEBER_LIST_ID_TAROT_SOULMATE is set.
-  const soulmateList = soulmateLanderListId(funnel, tarotHook);
-  if (soulmateList) return soulmateList;
-  const def = funnelDefForParam(funnel);
-  if (def) {
-    const perLander = process.env[`AWEBER_LIST_ID_${def.posthog.toUpperCase()}`];
-    if (perLander) return perLander;
-  }
-  return process.env.AWEBER_LIST_ID;
+  // The English per-funnel free list this lead would land on. A non-English order
+  // then routes to that language's single mirror free list below.
+  const englishList = ((): string | undefined => {
+    const moneyList = moneyLanderListId(funnel, bucket);
+    if (moneyList) return moneyList;
+    // The nineteen soulmate landers, keyed on the HOOK rather than the bucket — they
+    // are all `love`, so bucket cannot tell them from the other tarot landers. Same
+    // dark-ship guarantee: undefined until AWEBER_LIST_ID_TAROT_SOULMATE is set.
+    const soulmateList = soulmateLanderListId(funnel, tarotHook);
+    if (soulmateList) return soulmateList;
+    const def = funnelDefForParam(funnel);
+    if (def) {
+      const perLander = process.env[`AWEBER_LIST_ID_${def.posthog.toUpperCase()}`];
+      if (perLander) return perLander;
+    }
+    return process.env.AWEBER_LIST_ID;
+  })();
+  // A French lead goes to the French free list (AWEBER_LIST_ID_FRNCH), mirroring the
+  // paid path; English (or an unset French var) is byte-identical to the line above.
+  return localizedAweberList(englishList ?? "", "AWEBER_LIST_ID", locale) || englishList;
 }
 
 // Absolute per-person link back to her own unfinished reading, stored on the
