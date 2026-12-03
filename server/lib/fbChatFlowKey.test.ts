@@ -9,6 +9,7 @@ import {
   fbChatFlowKeyForLocale,
   V1_FB_CHAT_FLOW_EXPERIMENT_KEY,
   V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY,
+  V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY,
 } from './experiments'
 
 describe('fbChatFlowKeyForLocale', () => {
@@ -18,10 +19,15 @@ describe('fbChatFlowKeyForLocale', () => {
   it('keeps English on the live English key (untouched)', () => {
     assert.equal(fbChatFlowKeyForLocale('en'), V1_FB_CHAT_FLOW_EXPERIMENT_KEY)
   })
-  it('defaults any other locale to the English key', () => {
-    assert.equal(fbChatFlowKeyForLocale('es-US'), V1_FB_CHAT_FLOW_EXPERIMENT_KEY)
+  it('routes a Mexican Spanish request to its OWN experiment key', () => {
+    assert.equal(fbChatFlowKeyForLocale('es-US'), V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY)
   })
-  it('the two keys are distinct, so exposures never mix', () => {
+  it('defaults any other locale to the English key', () => {
+    assert.equal(fbChatFlowKeyForLocale('de-DE'), V1_FB_CHAT_FLOW_EXPERIMENT_KEY)
+  })
+  it('the three keys are distinct, so exposures never mix', () => {
     assert.notEqual(V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY, V1_FB_CHAT_FLOW_EXPERIMENT_KEY)
+    assert.notEqual(V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY, V1_FB_CHAT_FLOW_EXPERIMENT_KEY)
+    assert.notEqual(V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY, V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY)
   })
 })

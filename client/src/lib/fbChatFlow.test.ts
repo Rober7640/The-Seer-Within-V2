@@ -33,12 +33,16 @@ describe("fb chat-flow assignment", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("leaves every other non-English locale on flow A without a call (change is French-only)", async () => {
+  it("Mexican Spanish asks the server on /fb (its own test) but never on the home funnel", async () => {
     __setLocaleForTests("es-US");
-    const fetchSpy = vi.spyOn(globalThis, "fetch");
-    expect(await fetchAssignedFbChatFlow()).toBe("a");
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue({ ok: true, json: async () => ({ flow: "b" }) } as unknown as Response);
+    expect(await fetchAssignedFbChatFlow()).toBe("b");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy.mock.calls[0][0]).toBe("/api/fb/chat-flow");
     expect(await fetchAssignedHomeChatFlow()).toBe("a");
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it("asks the server for an English visitor (unchanged)", async () => {

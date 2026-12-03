@@ -194,11 +194,12 @@ import {
   addSoulmateUpsell2Subscriber,
   tagSoulmateDeclinedUpsell,
 } from "./lib/aweber";
+import { stripeUpsellAlreadyBought, upsellChargeQueue } from "./lib/upsellRepeatGuard";
 import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
 import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
 import { localizedAweberList } from "./lib/aweberLocale";
-import { customerProductName } from "./lib/checkoutProductCopy";
+import { customerProductName, customerLineDescription } from "./lib/checkoutProductCopy";
 import { resolveLocale, type LocaleCode } from "@shared/locales";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
@@ -1532,7 +1533,8 @@ export async function registerRoutes(
                 // this only shows on the checkout page, where English under a French name is fine.
                 // Unchanged for every order except a retarget order with no name, which would
                 // otherwise read "Personalized reading for undefined".
-                description: checkoutLineDescription(firstName, src),
+                // Spanish order: Spanish line (Lewis 2026-12-03); every other locale unchanged.
+                description: customerLineDescription(checkoutLineDescription(firstName, src), requestLocale()),
               },
               unit_amount: priceAmount,
             },
@@ -1857,21 +1859,23 @@ export async function registerRoutes(
   app.get("/api/fb/chat-flow", async (req: Request, res: Response) => {
     try {
       const visitorId = ensureVisitorId(req, res);
-      // France enrols in its OWN experiment (fbChatFlowKeyForLocale); every other
-      // locale resolves the live English key, unchanged. The client only lets en +
-      // fr-FR reach here on /fb, so this is en→English / fr-FR→French in practice.
-      const key = fbChatFlowKeyForLocale(requestLocale());
+      // Each language enrols in its OWN experiment (fbChatFlowKeyForLocale): English →
+      // the live English key, French → v1_fb_chat_flow_fr_2026, Mexican Spanish →
+      // v1_fb_chat_flow_es_2026. The client only lets en / fr-FR / es-US reach here on /fb.
+      const locale = requestLocale();
+      const key = fbChatFlowKeyForLocale(locale);
       const a = await resolveFbChatFlow(visitorId, key);
       if (a.enrolled && a.variant) {
         // Tag the exposure with the belief lane (if any) so the results can split plain
         // /fb vs each lane (manifest / astrology / …). CLOSED CHECK via getLane: an
         // absent, unknown or forged ?lane= records no lane, so plain /fb stays `undefined`
-        // and only a registered lane is ever written.
-        const laneId = typeof req.query.lane === "string" ? req.query.lane : undefined;
+        // and only a registered lane is ever written. Lanes are English-only.
+        const laneId = locale === "en" && typeof req.query.lane === "string" ? req.query.lane : undefined;
         const lane = getLane(laneId);
         await logExposure(key, visitorId, a.variant, "fb_chat_opener", {
           funnel: "v1-fb",
           ...(lane && { lane: lane.id }),
+          ...(locale !== "en" && { locale }),
         });
       }
       return res.json({ flow: a.b ? "b" : "a" });
@@ -2070,6 +2074,8 @@ export async function registerRoutes(
       // per-funnel default, a cutover is verifiable from the logs alone: resolve the id
       // once, log it, pass the same value on. `default` means no split and no
       // per-funnel override matched — the shared AWEBER_LIST_ID.
+      // aweberLeadListId already sends a translated lead to her language's own free list
+      // (AWEBER_LIST_ID_ES / _FRNCH) when that env var is set (Mayur, 2026-12-03).
       const leadListId = aweberLeadListId(funnel, bucket, tarotLander?.hook);
       logger.info("Lead list resolved:", {
         funnel,
@@ -3039,7 +3045,9 @@ export async function registerRoutes(
   );
 
   // Upsell 1-Click Charge
-  app.post("/api/upsell/charge", async (req: Request, res: Response) => {
+  // upsellChargeQueue: one request at a time per order, so a double tap waits for the
+  // first charge instead of racing it (see server/lib/upsellRepeatGuard.ts).
+  app.post("/api/upsell/charge", upsellChargeQueue("upsell1"), async (req: Request, res: Response) => {
     // For payment_attempts only: what was being charged when an exception came back.
     let upsell1ChargeAttempted = false;
     let upsell1AttemptCents = 0;
@@ -3096,6 +3104,15 @@ export async function registerRoutes(
       if (!stripe) {
         logger.warn("Stripe not configured - returning fallback");
         return res.json({ success: false, fallback: true });
+      }
+
+      // ONCE PER ORDER (2026-12-03): four live orders were charged twice when she came
+      // back and pressed Yes again. An order already stamped bought is answered with
+      // its payment id and NOT charged again; the page shows the same success.
+      const alreadyU1 = stripeUpsellAlreadyBought(await getConversationByStripeSession(checkoutSessionId), "upsell1");
+      if (alreadyU1) {
+        logger.warn(`Upsell1 repeat for ${checkoutSessionId}: already bought, NOT charged again`);
+        return res.json({ success: true, paymentIntentId: alreadyU1, alreadyPurchased: true });
       }
 
       const session = await stripe.checkout.sessions.retrieve(
@@ -3447,7 +3464,7 @@ export async function registerRoutes(
                     upsell1NameFor(inheritReadDevice),
                     inheritLocale,
                   ),
-                  description: "Charged black lava protection talisman",
+                  description: customerLineDescription("Charged black lava protection talisman", inheritLocale),
                 },
                 unit_amount: upsell1Cents,
               },
@@ -3808,7 +3825,8 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/upsell2/charge", async (req: Request, res: Response) => {
+  // One request at a time per order (see Upsell 1 above).
+  app.post("/api/upsell2/charge", upsellChargeQueue("upsell2"), async (req: Request, res: Response) => {
     // For payment_attempts only: what was being charged when an exception came back.
     let upsell2ChargeAttempted = false;
     let upsell2AttemptCents = 0;
@@ -3850,6 +3868,15 @@ export async function registerRoutes(
       if (!stripe) {
         logger.warn("Stripe not configured - returning fallback");
         return res.json({ success: false, fallback: true });
+      }
+
+      // ONCE PER ORDER (2026-12-03): four live orders were charged twice when she came
+      // back and pressed Yes again. An order already stamped bought is answered with
+      // its payment id and NOT charged again; the page shows the same success.
+      const alreadyU2 = stripeUpsellAlreadyBought(await getConversationByStripeSession(checkoutSessionId), "upsell2");
+      if (alreadyU2) {
+        logger.warn(`Upsell2 repeat for ${checkoutSessionId}: already bought, NOT charged again`);
+        return res.json({ success: true, paymentIntentId: alreadyU2, alreadyPurchased: true });
       }
 
       const session = await stripe.checkout.sessions.retrieve(
@@ -4298,8 +4325,10 @@ export async function registerRoutes(
                 currency: inheritCurrency,
                 product_data: {
                   name: customerProductName("Manifestation Bracelet", productName, inheritLocale),
-                  description:
+                  description: customerLineDescription(
                     "Eight-stone manifestation bracelet attuned to your energy",
+                    inheritLocale,
+                  ),
                 },
                 unit_amount: amount,
               },

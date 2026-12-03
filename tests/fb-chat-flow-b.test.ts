@@ -148,3 +148,27 @@ describe('cleanEarlier', () => {
     expect(cleanEarlier(['x'.repeat(1000)])[0]).toHaveLength(300)
   })
 })
+
+// Mexican Spanish runs the same test under its OWN key (Joel + Lewis, 2026-12-02);
+// French runs its own too (v1_fb_chat_flow_fr_2026). English is unchanged.
+describe('/fb chat-flow: which test a language joins', () => {
+  it('English → v1_fb_chat_flow_2026, Mexican Spanish → v1_fb_chat_flow_es_2026, French → v1_fb_chat_flow_fr_2026', async () => {
+    const { fbChatFlowKeyForLocale, V1_FB_CHAT_FLOW_EXPERIMENT_KEY, V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY } = await import(
+      '../server/lib/experiments'
+    )
+    expect(fbChatFlowKeyForLocale('en')).toBe('v1_fb_chat_flow_2026')
+    expect(fbChatFlowKeyForLocale('en')).toBe(V1_FB_CHAT_FLOW_EXPERIMENT_KEY)
+    expect(fbChatFlowKeyForLocale('es-US')).toBe('v1_fb_chat_flow_es_2026')
+    expect(V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY).not.toBe(V1_FB_CHAT_FLOW_EXPERIMENT_KEY)
+    expect(fbChatFlowKeyForLocale('fr-FR')).toBe('v1_fb_chat_flow_fr_2026')
+  })
+
+  it('B’s scripted lines are unchanged in English (t() returns the English)', () => {
+    const lines = fbBNameLines('Maria')
+    expect(lines[0]).toBe('Maria...')
+    expect(lines[1]).toBe('I said your name out loud just now, and the candle beside me bent. Hard to one side.')
+    expect(lines).toContain('Your name carries a number too. Maria comes to a 6.')
+    expect(lines).toContain('Sixes hold everyone else together... and quietly wait for someone to hold them.')
+    expect(fbBTopicLines('love', 'Maria')[0]).toBe("Love. That's where the smoke was pulling, Maria.")
+  })
+})

@@ -13,6 +13,7 @@
 // environment; it is never copied or printed.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import type { Segment } from "./extract.mts";
 import { controlSystem, packDir, textKey, translationSchema, translatorSystem } from "./prompts.mts";
@@ -319,6 +320,6 @@ async function run() {
   console.log(`translated ${Object.keys(result).length}/${segs.size}${missing.length ? `, MISSING ${missing.length}` : ""} · cost ≈ $${(cost(true) + cost(false)).toFixed(2)} (batch $${cost(true).toFixed(2)}, retries $${cost(false).toFixed(2)})`);
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname;
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain && process.argv.includes("--pilot")) await pilot();
 if (isMain && process.argv.includes("--run")) await run();

@@ -29,7 +29,8 @@ export interface Pack {
 
 /** A locale code ("fr-FR") or a pack folder (a pilot arm: "localize/locales/fr-FR"). */
 export function packDir(localeOrDir: string): string {
-  return localeOrDir.includes("/") ? localeOrDir : path.join("localize/locales", localeOrDir);
+  // A folder may come back here already joined, and on Windows path.join uses "\".
+  return /[\\/]/.test(localeOrDir) ? localeOrDir : path.join("localize/locales", localeOrDir);
 }
 
 export function readPack(localeOrDir: string) {

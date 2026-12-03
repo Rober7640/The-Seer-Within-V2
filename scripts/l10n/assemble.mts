@@ -19,6 +19,7 @@
 // shared/l10n/serverBundles.ts) are written once by hand and only import these files.
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import type { Segment } from "./extract.mts";
 import { applyLocaleTypography } from "../../shared/typography";
 import type { LocaleCode } from "../../shared/locales";
@@ -44,7 +45,7 @@ if (missing.length) {
 }
 
 fs.mkdirSync(OUT, { recursive: true });
-const load = async (f: string, name: string) => (fs.existsSync(path.join(OUT, f)) ? structuredClone((await import(path.resolve(OUT, f)))[name]) : {});
+const load = async (f: string, name: string) => (fs.existsSync(path.join(OUT, f)) ? structuredClone((await import(pathToFileURL(path.resolve(OUT, f)).href))[name]) : {});
 const catalog: Record<string, string> = await load("catalog.ts", "CATALOG");
 const data: Record<string, any> = await load("data.ts", "DATA");
 const jsx: Record<string, string> = await load("jsx.ts", "JSX_TEXT");
