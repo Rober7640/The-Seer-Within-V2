@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { Bucket } from "@shared/types";
 import { calculateTypingDelay, sleep, generateId } from "@/lib/typing";
+import { t } from "@/lib/i18n";
 
 import {
   Upsell2Stage,
