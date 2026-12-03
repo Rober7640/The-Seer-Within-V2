@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { Bucket } from "@shared/types";
 import { calculateTypingDelay, sleep, generateId } from "@/lib/typing";
+import { t } from "@/lib/i18n";
 
 import {
   Upsell2Stage,
@@ -584,7 +585,7 @@ export function useUpsell2Chat({
           step: "upsell2",
           product: "be_bracelet",
         });
-        await sendBotMessage("Let me set up a secure payment page for you...");
+        await sendBotMessage(t("Let me set up a secure payment page for you..."));
         const fallbackResponse = await fetch("/api/backend/upsell/fallback-checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -615,7 +616,7 @@ export function useUpsell2Chat({
           ...(tarot ?? {}),
         });
 
-        await sendBotMessage("Let me set up a secure payment page for you...");
+        await sendBotMessage(t("Let me set up a secure payment page for you..."));
 
         const fallbackResponse = await fetch("/api/upsell2/fallback-checkout", {
           method: "POST",
@@ -638,7 +639,7 @@ export function useUpsell2Chat({
       }
     } catch (error) {
       console.error("Upsell2 error:", error);
-      await sendBotMessage("Something went wrong. Let me try another way...");
+      await sendBotMessage(t("Something went wrong. Let me try another way..."));
       setIsProcessing(false);
       setShowCTA(true);
     }
@@ -660,10 +661,10 @@ export function useUpsell2Chat({
     setShowCTA(false);
 
     if (objectionCount === 0) {
-      addUserMessage("Not right now");
+      addUserMessage(t("Not right now"));
       await processStage("OBJECTION_1");
     } else {
-      addUserMessage("No thanks");
+      addUserMessage(t("No thanks"));
       const tarot = getPostHogFunnel() === "tarot" ? tarotEventProps() : undefined;
       trackPH("upsell_declined", {
         funnel: offer ? backendOfferFunnel(offer) : (getPostHogFunnel() ?? "unknown"),
@@ -684,7 +685,7 @@ export function useUpsell2Chat({
 
     setShowDownsellCTA(false);
     setIsProcessing(true);
-    addUserMessage("Yes, send me the bracelet for $30");
+    addUserMessage(t("Yes, send me the bracelet for $30"));
 
     // The $30 downsell accept previously fired NOTHING — the buyer vanished from the
     // client funnel and only reappeared on the server-side purchase_completed, so the
@@ -780,7 +781,7 @@ export function useUpsell2Chat({
           product: "be_bracelet",
           price_tier: "downsell",
         });
-        await sendBotMessage("Let me set up a secure payment page for you...");
+        await sendBotMessage(t("Let me set up a secure payment page for you..."));
         const fallbackResponse = await fetch("/api/backend/upsell/fallback-checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -808,7 +809,7 @@ export function useUpsell2Chat({
           ...(tarot ?? {}),
         });
 
-        await sendBotMessage("Let me set up a secure payment page for you...");
+        await sendBotMessage(t("Let me set up a secure payment page for you..."));
 
         const fallbackResponse = await fetch("/api/upsell2/fallback-checkout", {
           method: "POST",
@@ -831,7 +832,7 @@ export function useUpsell2Chat({
       }
     } catch (error) {
       console.error("Upsell2 downsell error:", error);
-      await sendBotMessage("Something went wrong. Let me try another way...");
+      await sendBotMessage(t("Something went wrong. Let me try another way..."));
       setIsProcessing(false);
       setShowDownsellCTA(true);
     }
@@ -851,7 +852,7 @@ export function useUpsell2Chat({
 
   const handleDownsellDecline = useCallback(async () => {
     setShowDownsellCTA(false);
-    addUserMessage("No thanks");
+    addUserMessage(t("No thanks"));
     // Final refusal of the funnel's last offer — the terminal node. Also previously
     // untracked, so the funnel just ended with no event.
     const tarot = getPostHogFunnel() === "tarot" ? tarotEventProps() : undefined;
@@ -894,7 +895,7 @@ export function useUpsell2Chat({
         await processStage("COMPLETE");
       } catch (error) {
         console.error("Shipping error:", error);
-        await sendBotMessage("Address saved. We'll confirm details via email.");
+        await sendBotMessage(t("Address saved. We'll confirm details via email."));
         setIsComplete(true);
       }
     },

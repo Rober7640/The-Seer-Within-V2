@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { Bucket } from "@shared/types";
 import { calculateTypingDelay, sleep, generateId } from "@/lib/typing";
+import { t } from "@/lib/i18n";
 import {
   UpsellStage,
   QuickReply,
@@ -521,7 +522,7 @@ export function useUpsellChat({
           step: "upsell1",
           product: userData.upsell1Product ?? "be_protection_ritual",
         });
-        await sendBotMessage("Let me set up a secure payment page for you...");
+        await sendBotMessage(t("Let me set up a secure payment page for you..."));
         const fallbackResponse = await fetch("/api/backend/upsell/fallback-checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -555,7 +556,7 @@ export function useUpsellChat({
           ...(tarot ?? {}),
         });
 
-        await sendBotMessage("Let me set up a secure payment page for you...");
+        await sendBotMessage(t("Let me set up a secure payment page for you..."));
 
         const fallbackResponse = await fetch("/api/upsell/fallback-checkout", {
           method: "POST",
@@ -577,7 +578,7 @@ export function useUpsellChat({
       }
     } catch (error) {
       console.error("Upsell error:", error);
-      await sendBotMessage("Something went wrong. Let me try another way...");
+      await sendBotMessage(t("Something went wrong. Let me try another way..."));
       setIsProcessing(false);
       if (isDownsell) setShowDownsellCTA(true);
       else setShowCTA(true);
@@ -603,7 +604,7 @@ export function useUpsellChat({
   // Handle CTA Decline
   const handleDecline = useCallback(async () => {
     setShowCTA(false);
-    addUserMessage("Not right now");
+    addUserMessage(t("Not right now"));
     const tarot = getPostHogFunnel() === "tarot" ? tarotEventProps() : undefined;
     trackPH("upsell_declined", {
       funnel: offer ? backendOfferFunnel(offer) : (getPostHogFunnel() ?? "unknown"),
@@ -663,7 +664,7 @@ export function useUpsellChat({
         await processStage("COMPLETE");
       } catch (error) {
         console.error("Shipping error:", error);
-        await sendBotMessage("Address saved. We'll confirm details via email.");
+        await sendBotMessage(t("Address saved. We'll confirm details via email."));
         setIsComplete(true);
       }
     },
