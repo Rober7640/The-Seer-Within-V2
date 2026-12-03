@@ -3181,7 +3181,14 @@ export async function registerRoutes(
         payment_method: paymentMethodId,
         off_session: true,
         confirm: true,
-        description: upsell1NameFor(readDeviceFromSession(session)),
+        // A 1-click PI's description is BOTH the customer's receipt line and the dashboard row.
+        // French buyer → clean French name (Mike's call 2026-12-03); English → the funnel-tagged
+        // name, byte-identical. Funnel/language attribution stays in metadata below regardless.
+        description: customerProductName(
+          isFbFunnel(funnel) ? "Protection Ritual + Volcanic Stone" : "Volcanic Stone (aka Black Lava)",
+          upsell1NameFor(readDeviceFromSession(session)),
+          resolveLocale(session.metadata?.locale),
+        ),
         metadata: {
           product: "protection_ritual",
           originalSession: checkoutSessionId,
@@ -3948,7 +3955,9 @@ export async function registerRoutes(
         payment_method: paymentMethodId,
         off_session: true,
         confirm: true,
-        description: productName,
+        // 1-click PI description = customer receipt + dashboard row. French buyer → clean French
+        // name; English → the funnel-tagged name, byte-identical. See the upsell-1 note.
+        description: customerProductName("Manifestation Bracelet", productName, resolveLocale(session.metadata?.locale)),
         metadata: {
           product: "manifestation_bracelet",
           type,
