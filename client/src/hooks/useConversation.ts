@@ -1509,7 +1509,7 @@ export function useConversation() {
         messages = Array.isArray(data?.messages) ? data.messages : []
       } catch (e) {
         console.error(`${action} failed — recovering:`, e)
-        await sendBotMessages(["Forgive me, dear — the connection wavered for a breath. Tell me again?"])
+        await sendBotMessages([t("Forgive me, dear — the connection wavered for a breath. Tell me again?")])
         updateState({ inputEnabled: true })
         return
       }
