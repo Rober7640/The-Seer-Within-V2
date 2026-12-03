@@ -197,6 +197,8 @@ import {
 import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
 import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
+import { localizedAweberList } from "./lib/aweberLocale";
+import { customerProductName } from "./lib/checkoutProductCopy";
 import { resolveLocale, type LocaleCode } from "@shared/locales";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
@@ -515,20 +517,28 @@ function aweberLeadListId(
   funnel: FunnelId,
   bucket?: unknown,
   tarotHook?: unknown,
+  locale: LocaleCode = requestLocale(),
 ): string | undefined {
-  const moneyList = moneyLanderListId(funnel, bucket);
-  if (moneyList) return moneyList;
-  // The nineteen soulmate landers, keyed on the HOOK rather than the bucket — they
-  // are all `love`, so bucket cannot tell them from the other tarot landers. Same
-  // dark-ship guarantee: undefined until AWEBER_LIST_ID_TAROT_SOULMATE is set.
-  const soulmateList = soulmateLanderListId(funnel, tarotHook);
-  if (soulmateList) return soulmateList;
-  const def = funnelDefForParam(funnel);
-  if (def) {
-    const perLander = process.env[`AWEBER_LIST_ID_${def.posthog.toUpperCase()}`];
-    if (perLander) return perLander;
-  }
-  return process.env.AWEBER_LIST_ID;
+  // The English per-funnel free list this lead would land on. A non-English order
+  // then routes to that language's single mirror free list below.
+  const englishList = ((): string | undefined => {
+    const moneyList = moneyLanderListId(funnel, bucket);
+    if (moneyList) return moneyList;
+    // The nineteen soulmate landers, keyed on the HOOK rather than the bucket — they
+    // are all `love`, so bucket cannot tell them from the other tarot landers. Same
+    // dark-ship guarantee: undefined until AWEBER_LIST_ID_TAROT_SOULMATE is set.
+    const soulmateList = soulmateLanderListId(funnel, tarotHook);
+    if (soulmateList) return soulmateList;
+    const def = funnelDefForParam(funnel);
+    if (def) {
+      const perLander = process.env[`AWEBER_LIST_ID_${def.posthog.toUpperCase()}`];
+      if (perLander) return perLander;
+    }
+    return process.env.AWEBER_LIST_ID;
+  })();
+  // A French lead goes to the French free list (AWEBER_LIST_ID_FRNCH), mirroring the
+  // paid path; English (or an unset French var) is byte-identical to the line above.
+  return localizedAweberList(englishList ?? "", "AWEBER_LIST_ID", locale) || englishList;
 }
 
 // Absolute per-person link back to her own unfinished reading, stored on the
@@ -1515,9 +1525,13 @@ export async function registerRoutes(
             price_data: {
               currency: requestCurrency(),
               product_data: {
-                name: productName,
-                // Unchanged for every order except a retarget order with no name,
-                // which would otherwise read "Personalized reading for undefined".
+                // Customer sees a clean localized name; the funnel+language tag stays on
+                // payment_intent_data.description below (the dashboard column), unchanged.
+                name: customerProductName("Energy Clearing Ritual", productName, requestLocale()),
+                // Description stays English (Mike's call 2026-12-03): no receipts are emailed, so
+                // this only shows on the checkout page, where English under a French name is fine.
+                // Unchanged for every order except a retarget order with no name, which would
+                // otherwise read "Personalized reading for undefined".
                 description: checkoutLineDescription(firstName, src),
               },
               unit_amount: priceAmount,
@@ -3169,6 +3183,9 @@ export async function registerRoutes(
         payment_method: paymentMethodId,
         off_session: true,
         confirm: true,
+        // Dashboard-only: Stripe emails no receipts (account "Successful payments" off), so this
+        // never reaches a customer. Keep it the English funnel-tagged name so every upsell row in
+        // the payments list stays identifiable at a glance; the buyer's French is on the page.
         description: upsell1NameFor(readDeviceFromSession(session)),
         metadata: {
           product: "protection_ritual",
@@ -3198,6 +3215,12 @@ export async function registerRoutes(
           // upsell reading to the French flow too. Absent on English orders.
           ...localeMetadata(resolveLocale(session.metadata?.locale)),
         },
+      }, {
+        // Double-charge guard: a repeat 1-click (double-tap, refresh-and-re-accept, or a
+        // client/network retry) with the SAME order + amount returns the first charge instead
+        // of creating a second. Amount is in the key so a later downsell (different amount) is
+        // still a distinct, allowed charge. 24h Stripe key TTL is ample for an upsell.
+        idempotencyKey: `u1-${checkoutSessionId}-${upsell1Cents}`,
       });
 
       recordPaymentAttempt({
@@ -3419,7 +3442,11 @@ export async function registerRoutes(
               price_data: {
                 currency: inheritCurrency,
                 product_data: {
-                  name: upsell1NameFor(inheritReadDevice),
+                  name: customerProductName(
+                    isFbFunnel(funnel) ? "Protection Ritual + Volcanic Stone" : "Volcanic Stone (aka Black Lava)",
+                    upsell1NameFor(inheritReadDevice),
+                    inheritLocale,
+                  ),
                   description: "Charged black lava protection talisman",
                 },
                 unit_amount: upsell1Cents,
@@ -3923,6 +3950,7 @@ export async function registerRoutes(
         payment_method: paymentMethodId,
         off_session: true,
         confirm: true,
+        // Dashboard-only (no receipts emitted) — keep the English funnel-tagged name. See upsell-1.
         description: productName,
         metadata: {
           product: "manifestation_bracelet",
@@ -3943,6 +3971,10 @@ export async function registerRoutes(
           // Inherit the order's language from the ORIGINAL session for n8n routing.
           ...localeMetadata(resolveLocale(session.metadata?.locale)),
         },
+      }, {
+        // Double-charge guard — see the upsell-1 note. Keyed on order + amount so a repeat
+        // 1-click returns the first charge, while a later downsell (different amount) is allowed.
+        idempotencyKey: `u2-${checkoutSessionId}-${amount}`,
       });
 
       recordPaymentAttempt({
@@ -4265,7 +4297,7 @@ export async function registerRoutes(
               price_data: {
                 currency: inheritCurrency,
                 product_data: {
-                  name: productName,
+                  name: customerProductName("Manifestation Bracelet", productName, inheritLocale),
                   description:
                     "Eight-stone manifestation bracelet attuned to your energy",
                 },
