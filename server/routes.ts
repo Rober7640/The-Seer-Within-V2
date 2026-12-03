@@ -194,6 +194,7 @@ import {
   addSoulmateUpsell2Subscriber,
   tagSoulmateDeclinedUpsell,
 } from "./lib/aweber";
+import { stripeUpsellAlreadyBought, upsellChargeQueue } from "./lib/upsellRepeatGuard";
 import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
 import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
@@ -3044,7 +3045,9 @@ export async function registerRoutes(
   );
 
   // Upsell 1-Click Charge
-  app.post("/api/upsell/charge", async (req: Request, res: Response) => {
+  // upsellChargeQueue: one request at a time per order, so a double tap waits for the
+  // first charge instead of racing it (see server/lib/upsellRepeatGuard.ts).
+  app.post("/api/upsell/charge", upsellChargeQueue("upsell1"), async (req: Request, res: Response) => {
     // For payment_attempts only: what was being charged when an exception came back.
     let upsell1ChargeAttempted = false;
     let upsell1AttemptCents = 0;
@@ -3101,6 +3104,15 @@ export async function registerRoutes(
       if (!stripe) {
         logger.warn("Stripe not configured - returning fallback");
         return res.json({ success: false, fallback: true });
+      }
+
+      // ONCE PER ORDER (2026-12-03): four live orders were charged twice when she came
+      // back and pressed Yes again. An order already stamped bought is answered with
+      // its payment id and NOT charged again; the page shows the same success.
+      const alreadyU1 = stripeUpsellAlreadyBought(await getConversationByStripeSession(checkoutSessionId), "upsell1");
+      if (alreadyU1) {
+        logger.warn(`Upsell1 repeat for ${checkoutSessionId}: already bought, NOT charged again`);
+        return res.json({ success: true, paymentIntentId: alreadyU1, alreadyPurchased: true });
       }
 
       const session = await stripe.checkout.sessions.retrieve(
@@ -3813,7 +3825,8 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/upsell2/charge", async (req: Request, res: Response) => {
+  // One request at a time per order (see Upsell 1 above).
+  app.post("/api/upsell2/charge", upsellChargeQueue("upsell2"), async (req: Request, res: Response) => {
     // For payment_attempts only: what was being charged when an exception came back.
     let upsell2ChargeAttempted = false;
     let upsell2AttemptCents = 0;
@@ -3855,6 +3868,15 @@ export async function registerRoutes(
       if (!stripe) {
         logger.warn("Stripe not configured - returning fallback");
         return res.json({ success: false, fallback: true });
+      }
+
+      // ONCE PER ORDER (2026-12-03): four live orders were charged twice when she came
+      // back and pressed Yes again. An order already stamped bought is answered with
+      // its payment id and NOT charged again; the page shows the same success.
+      const alreadyU2 = stripeUpsellAlreadyBought(await getConversationByStripeSession(checkoutSessionId), "upsell2");
+      if (alreadyU2) {
+        logger.warn(`Upsell2 repeat for ${checkoutSessionId}: already bought, NOT charged again`);
+        return res.json({ success: true, paymentIntentId: alreadyU2, alreadyPurchased: true });
       }
 
       const session = await stripe.checkout.sessions.retrieve(
