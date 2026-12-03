@@ -3210,6 +3210,12 @@ export async function registerRoutes(
           // upsell reading to the French flow too. Absent on English orders.
           ...localeMetadata(resolveLocale(session.metadata?.locale)),
         },
+      }, {
+        // Double-charge guard: a repeat 1-click (double-tap, refresh-and-re-accept, or a
+        // client/network retry) with the SAME order + amount returns the first charge instead
+        // of creating a second. Amount is in the key so a later downsell (different amount) is
+        // still a distinct, allowed charge. 24h Stripe key TTL is ample for an upsell.
+        idempotencyKey: `u1-${checkoutSessionId}-${upsell1Cents}`,
       });
 
       recordPaymentAttempt({
@@ -3962,6 +3968,10 @@ export async function registerRoutes(
           // Inherit the order's language from the ORIGINAL session for n8n routing.
           ...localeMetadata(resolveLocale(session.metadata?.locale)),
         },
+      }, {
+        // Double-charge guard — see the upsell-1 note. Keyed on order + amount so a repeat
+        // 1-click returns the first charge, while a later downsell (different amount) is allowed.
+        idempotencyKey: `u2-${checkoutSessionId}-${amount}`,
       });
 
       recordPaymentAttempt({
