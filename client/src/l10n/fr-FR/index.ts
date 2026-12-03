@@ -19,7 +19,15 @@ import PrivacyPageFr from "./PrivacyPageFr";
 export default buildBundle({
   // Flow-B candle lines merged in here (not in the generated catalog.ts) until the
   // next funnel-localize run folds them in natively — see flowBCopy.ts.
-  catalog: { ...CATALOG, ...FLOW_B_FR_CATALOG },
+  catalog: {
+    ...CATALOG,
+    ...FLOW_B_FR_CATALOG,
+    // Two chat-input placeholders that were raw literals (now t()-wrapped in useConversation.ts)
+    // so they never reached the generated catalog. Merged here like the flow-B copy; a future
+    // funnel-localize run folds them into catalog.ts natively and this can go.
+    "Tell me what you want...": "Dites-moi ce que vous voulez…",
+    "Type your answer...": "Écrivez votre réponse…",
+  },
   data: {
     ...DATA,
     "legal.refund": RefundPageFr,
