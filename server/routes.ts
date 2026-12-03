@@ -197,6 +197,7 @@ import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
 import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
 import { localizedAweberList } from "./lib/aweberLocale";
+import { customerProductName, customerLineDescription } from "./lib/checkoutProductCopy";
 import { resolveLocale, type LocaleCode } from "@shared/locales";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
@@ -1521,10 +1522,12 @@ export async function registerRoutes(
             price_data: {
               currency: requestCurrency(),
               product_data: {
-                name: productName,
+                // Customer sees a clean localized name; the funnel+language tag stays on
+                // payment_intent_data.description below (the dashboard column), unchanged.
+                name: customerProductName("Energy Clearing Ritual", productName, requestLocale()),
                 // Unchanged for every order except a retarget order with no name,
                 // which would otherwise read "Personalized reading for undefined".
-                description: checkoutLineDescription(firstName, src),
+                description: customerLineDescription(firstName, src, requestLocale()),
               },
               unit_amount: priceAmount,
             },
@@ -3424,8 +3427,15 @@ export async function registerRoutes(
               price_data: {
                 currency: inheritCurrency,
                 product_data: {
-                  name: upsell1NameFor(inheritReadDevice),
-                  description: "Charged black lava protection talisman",
+                  name: customerProductName(
+                    isFbFunnel(funnel) ? "Protection Ritual + Volcanic Stone" : "Volcanic Stone (aka Black Lava)",
+                    upsell1NameFor(inheritReadDevice),
+                    inheritLocale,
+                  ),
+                  description:
+                    inheritLocale === "fr-FR"
+                      ? "Talisman de protection en lave noire chargée"
+                      : "Charged black lava protection talisman",
                 },
                 unit_amount: upsell1Cents,
               },
@@ -4270,9 +4280,11 @@ export async function registerRoutes(
               price_data: {
                 currency: inheritCurrency,
                 product_data: {
-                  name: productName,
+                  name: customerProductName("Manifestation Bracelet", productName, inheritLocale),
                   description:
-                    "Eight-stone manifestation bracelet attuned to your energy",
+                    inheritLocale === "fr-FR"
+                      ? "Bracelet de manifestation à huit pierres, accordé à votre énergie"
+                      : "Eight-stone manifestation bracelet attuned to your energy",
                 },
                 unit_amount: amount,
               },
