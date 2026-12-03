@@ -1,10 +1,21 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { countryOptions } from './ShippingForm';
+import { __setLocaleForTests } from '@/lib/locale';
 import { STRIPE_CHECKOUT_SHIPPING_COUNTRIES } from '@shared/shippingCountries';
 
 describe('ShippingForm country options', () => {
+  afterEach(() => __setLocaleForTests(null));
+
   it('defaults to V1’s seven — the live funnel’s fulfilment is unchanged', () => {
     expect(countryOptions().map((c) => c.value)).toEqual(['US', 'CA', 'GB', 'AU', 'NZ', 'IE', 'SG']);
+  });
+
+  it('a non-English market can ship to its OWN country (France for fr-FR)', () => {
+    __setLocaleForTests('fr-FR');
+    const codes = countryOptions().map((c) => c.value);
+    expect(codes).toContain('FR'); // a French buyer must be able to select France
+    expect(codes).toContain('US'); // the seven base countries are still offered
+    expect(codes.length).toBe(8);
   });
 
   it('backend offers can pass the worldwide list', () => {

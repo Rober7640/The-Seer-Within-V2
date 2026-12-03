@@ -19,6 +19,8 @@ import {
 } from '@/components/ui/select'
 import { t } from "@/lib/i18n";
 import { countryLabel, countryIntl } from "@/lib/countryName";
+import { currentLocale } from "@/lib/locale";
+import { localeDef } from "@shared/locales";
 import { useMemo } from "react";
 
 interface ShippingFormProps {
@@ -67,7 +69,20 @@ const DEFAULT_COUNTRY_OPTIONS = [
 /** Codes → {value,label}, alphabetical. Country names come from the browser (Intl), so no list
  *  of 200 names lives in this repo; a browser without Intl.DisplayNames shows the code. */
 export function countryOptions(codes?: readonly string[]) {
-  if (!codes) return countryIntl() === 'en' ? DEFAULT_COUNTRY_OPTIONS : DEFAULT_COUNTRY_OPTIONS.map((o) => ({ ...o, label: countryLabel(o.value, o.label) }))
+  if (!codes) {
+    // English: exactly the seven V1 has always shipped to (⛔ default never widened).
+    if (countryIntl() === 'en') return DEFAULT_COUNTRY_OPTIONS
+    // A non-English market also needs its OWN country selectable (a French buyer must be able
+    // to ship to France). Mirrors the server's shippingCountries() on the fallback checkout, so
+    // the in-chat 1-click form and the hosted checkout offer the same countries. US-market
+    // locales add nothing. Labels come from the browser in the visitor's language.
+    const market = localeDef(currentLocale()).market.country
+    const base = DEFAULT_COUNTRY_OPTIONS.map((o) => o.value)
+    const withMarket = market === 'US' || base.includes(market) ? base : [...base, market]
+    return withMarket
+      .map((value) => ({ value, label: countryLabel(value, value) }))
+      .sort((a, b) => a.label.localeCompare(b.label, countryIntl()))
+  }
   let names: Intl.DisplayNames | null = null
   try {
     names = new Intl.DisplayNames([countryIntl()], { type: 'region' })
