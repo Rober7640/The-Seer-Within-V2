@@ -628,7 +628,7 @@ export function useConversation() {
         updateState({
           state: 'NAME_CAPTURE',
           inputEnabled: true,
-          inputPlaceholder: 'Your name...',
+          inputPlaceholder: t("Your name..."),
         })
         return
       }
