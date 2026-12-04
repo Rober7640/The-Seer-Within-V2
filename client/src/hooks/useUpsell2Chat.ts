@@ -41,7 +41,6 @@ import { track as trackPH } from "@/lib/posthog";
 import { tarotEventProps } from "@/lib/tarotAttribution";
 import { laneEventProps } from "@/lib/laneAttribution";
 import { getTrackdeskClickId } from "@/lib/facebook";
-import { t } from "@/lib/i18n";
 
 
 // Fire the Trackdesk upsell-2 affiliate conversion from the browser. Backup to

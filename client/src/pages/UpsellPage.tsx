@@ -5,7 +5,6 @@ import { CosmicBackground } from "../components/CosmicBackground";
 import { BackgroundMusic } from "../components/BackgroundMusic";
 import { UpsellCTA, ShippingForm, QuickReplies } from "../components/upsell";
 import { useUpsellChat, Message } from "../hooks/useUpsellChat";
-
 import { Volume2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
