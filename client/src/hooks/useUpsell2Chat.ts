@@ -484,7 +484,7 @@ export function useUpsell2Chat({
 
     setShowCTA(false);
     setIsProcessing(true);
-    addUserMessage(copy.acceptLabel ?? UPSELL2_ACCEPT_BUBBLE);
+    addUserMessage(copy.acceptLabel ?? t(UPSELL2_ACCEPT_BUBBLE));
 
     // Tab-scoped tarot attribution, gated on the funnel so a palm/fb upsell in the
     // same tab can never pick up tarot properties. No-op for every other funnel.
