@@ -96,7 +96,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     register: "vous",
     market: { country: "FR", currency: "eur", stripeLocale: "fr", intl: "fr-FR", hotlineCountry: "FR" },
     suffix: { product: " - FR", aweber: "-frnch" },
-    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"] },
+    serves: { funnels: ["fb"], paths: ["/privacy", "/terms", "/refund"] },
     live: false,
   },
 };

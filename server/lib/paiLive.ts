@@ -26,6 +26,7 @@
  */
 import crypto from 'crypto';
 import logger from './logger';
+import { requestLocale } from './locale';
 import {
   charge,
   createCustomer,
@@ -183,6 +184,9 @@ export async function resolveGateway(args: {
   noemail?: boolean;
 }): Promise<GatewayDecision> {
   try {
+    // French (and any non-English) orders always use Stripe — Payments.AI is
+    // USD/English-only and out of scope for localized funnels (product decision).
+    if (requestLocale() !== 'en') return STRIPE('non-English locale → Stripe only');
     const ready = paiLiveReady();
     if (!ready.ready) return STRIPE(`payments.ai not ready: ${ready.reason}`);
     if (!orderSecret()) return STRIPE('no order-signing secret');

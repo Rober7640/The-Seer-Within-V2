@@ -36,6 +36,7 @@ import {
   getPriceQuestionResponse
 } from '@/lib/intent'
 import { trackLead, trackInitiateCheckout, getTrackdeskClickId } from '@/lib/facebook'
+import { purchaseCurrency } from '@/lib/locale'
 import { currentFunnel, funnelPath, getPostHogFunnel, linkParams, skipEmail } from '@/lib/funnel'
 import { fetchAssignedFbChatFlow, fetchAssignedHomeChatFlow, fbBEarlier } from '@/lib/fbChatFlow'
 import { fbBNameLines, fbBTopicLines } from '@/content/fbChatFlowB'
@@ -2545,7 +2546,7 @@ export function useConversation() {
             : V1_BUMP_CENTS)
         : 0
       const checkoutValue = Math.round(price * 100 + bumpCents) / 100
-      trackInitiateCheckout(checkoutValue, 'USD')
+      trackInitiateCheckout(checkoutValue, purchaseCurrency())
       trackGAdsCheckout(checkoutValue)
 
       // PostHog Phase 2: V1/fb checkout initiated
