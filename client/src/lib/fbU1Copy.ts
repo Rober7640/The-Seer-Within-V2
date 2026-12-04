@@ -18,6 +18,7 @@
 import type { Upsell1Copy } from "@/lib/upsellCopy/types";
 import { fbU1FilterCopy, isFilterBucket } from "@/lib/upsellCopy/fbU1Filter";
 import { currentFunnel } from "@/lib/funnel";
+import { currentLocale } from "@/lib/locale";
 import { createTimeoutSignal } from "@/lib/timeoutSignal";
 
 export interface FbU1Arm {
@@ -37,6 +38,9 @@ export const FB_U1_COPY_PRICE_CENTS = 4700;
 
 /** Only /fb's own Upsell 1 page takes part. /fb2, /fb-palm, /fb-tarot, / and the rest never ask. */
 export function isFbU1CopyRoute(pathname?: string): boolean {
+  // French (and any non-English) sits OUT the copy test — always today's upsell copy,
+  // never enrolled or counted (team decision: French stays traditional).
+  if (currentLocale() !== "en") return false;
   return currentFunnel(pathname) === "v1-fb";
 }
 
