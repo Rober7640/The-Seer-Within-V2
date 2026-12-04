@@ -44,7 +44,7 @@ describe("es-US locale", () => {
   it("other Spanish codes stay English", () => {
     for (const v of ["es-MX", "es-ES", "spanish"]) expect(resolveLocale(v)).toBe("en");
   });
-  it("is not live", () => expect(LOCALES[ES].live).toBe(false));
+  it("is live (Lewis, 4 Dec 2026)", () => expect(LOCALES[ES].live).toBe(true));
   it("is the US market in Spanish", () => {
     const d = LOCALES[ES];
     expect(d.market).toEqual({ country: "US", currency: "usd", stripeLocale: "es-419", intl: "es-US", hotlineCountry: "US" });
