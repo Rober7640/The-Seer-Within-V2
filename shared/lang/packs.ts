@@ -1,7 +1,6 @@
 // Every language pack, for the SERVER (statically imported; the client gets its
 // visitor's pack from the lazily loaded locale bundle instead).
 import { FR_FR } from "./fr";
-import { ES_US } from "./es";
 import type { LangPack } from "./types";
 
-export const LANG_PACKS: readonly LangPack[] = [FR_FR, ES_US];
+export const LANG_PACKS: readonly LangPack[] = [FR_FR];

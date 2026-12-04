@@ -1,10 +1,13 @@
 // The languages + markets a V1 funnel can be served in.
 //
-// A LOCALE IS A LANGUAGE *AND* A MARKET. They are separate on purpose: es-US is
-// Spanish copy sold into the US market (USD, US shipping, US consumer law, 988),
-// while fr-FR is French copy sold into France (EUR, EU shipping, French consumer
-// law, 3114). Code that needs a market fact (currency, shipping countries,
-// hotline) reads it from `market`, never from the language code.
+// Production is English + French ONLY (Mike's call, 2026-12-04): Spanish is
+// fully excluded here, not dormant. Lewis re-adds Spanish to Production later
+// as his own effort, off the development engine.
+//
+// A LOCALE IS A LANGUAGE *AND* A MARKET. They are separate on purpose: fr-FR is
+// French copy sold into France (EUR, EU shipping, French consumer law, 3114).
+// Code that needs a market fact (currency, shipping countries, hotline) reads
+// it from `market`, never from the language code.
 //
 // HOW A VISITOR GETS A LOCALE. Like `?noemail` (client/src/lib/funnel.ts), the
 // locale is ORTHOGONAL to the funnel: an ad link adds `?lang=fr` to any existing
@@ -16,7 +19,7 @@
 // To add a language: one entry below + its catalog/data under
 // shared/l10n/<code>/ (produced by the funnel-localize skill).
 
-export type LocaleCode = "en" | "fr-FR" | "es-US";
+export type LocaleCode = "en" | "fr-FR";
 
 export const DEFAULT_LOCALE: LocaleCode = "en";
 
@@ -28,8 +31,8 @@ export interface LocaleMarket {
   country: string;
   /** Stripe currency code. */
   currency: "usd" | "eur";
-  /** Stripe Checkout `locale`; undefined = leave unset (today's behaviour). "es-419" = Latin American Spanish. */
-  stripeLocale?: "fr" | "es" | "es-419" | "en";
+  /** Stripe Checkout `locale`; undefined = leave unset (today's behaviour). */
+  stripeLocale?: "fr" | "en";
   /** BCP-47 tag for Intl number/date formatting. */
   intl: string;
   /** Country code used to look up the crisis line in server/lib/crisisHotlines.ts. */
@@ -94,22 +97,6 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     market: { country: "FR", currency: "eur", stripeLocale: "fr", intl: "fr-FR", hotlineCountry: "FR" },
     suffix: { product: " - FR", aweber: "-frnch" },
     serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"] },
-    live: false,
-  },
-  // Mexican Spanish for Mexican and Mexican-American women living in the US: the
-  // English funnel's market (dollars, same prices, US law, 988), Spanish copy.
-  // Only /fb at first. The legal pages are faithful Spanish translations of the English
-  // ones (same US law), client/src/l10n/es-US/*PageEs.tsx (Lewis 2026-12-02).
-  "es-US": {
-    code: "es-US",
-    param: "es",
-    htmlLang: "es",
-    label: "Español (EE. UU.)",
-    languageName: "español",
-    register: "tú",
-    market: { country: "US", currency: "usd", stripeLocale: "es-419", intl: "es-US", hotlineCountry: "US" },
-    suffix: { product: " - ES", aweber: "-es" },
-    serves: { funnels: ["fb"], paths: ["/privacy", "/terms", "/refund"] },
     live: false,
   },
 };

@@ -12,9 +12,6 @@ describe("localeProductSuffix", () => {
   it("is ' - FR' for French (from suffix.product)", () => {
     expect(localeProductSuffix("fr-FR")).toBe(" - FR");
   });
-  it("is ' - ES' for Spanish", () => {
-    expect(localeProductSuffix("es-US")).toBe(" - ES");
-  });
   it("defaults to the request locale — English outside any request", () => {
     expect(localeProductSuffix()).toBe("");
   });
