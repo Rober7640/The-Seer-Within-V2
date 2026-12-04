@@ -1,5 +1,6 @@
 // /fb chat-flow A/B (v1_fb_chat_flow_2026) — client side.
 import type { ChatState } from '@/types/chat'
+import { currentLocale } from '@/lib/locale'
 
 /**
  * Ask the server which chat this /fb visitor gets. The server assigns on the visitor
@@ -12,9 +13,14 @@ import type { ChatState } from '@/types/chat'
  * Preview: `?chatflow=b` (or `=a`) forces the arm for a walk-through WITHOUT calling
  * the server, so a preview is never counted in the test.
  */
-async function fetchChatFlow(url: string): Promise<'a' | 'b'> {
+async function fetchChatFlow(url: string, enrolledLocales: readonly string[] = ['en']): Promise<'a' | 'b'> {
   const override = new URLSearchParams(window.location.search).get('chatflow')
   if (override === 'a' || override === 'b') return override
+  // Only the locales this funnel runs the test on reach the server; everyone else
+  // gets flow A, never enrolled or counted. English always enrols. French enrols on
+  // /fb ONLY (its own server-side experiment) — the server picks the French
+  // experiment key from the request locale. The home funnel stays English-only.
+  if (!enrolledLocales.includes(currentLocale())) return 'a'
   try {
     const r = await fetch(url)
     if (!r.ok) return 'a'
@@ -28,7 +34,11 @@ async function fetchChatFlow(url: string): Promise<'a' | 'b'> {
 export async function fetchAssignedFbChatFlow(lane?: string): Promise<'a' | 'b'> {
   // Pass the belief lane so the server tags the exposure with it (results can then
   // split plain /fb vs each lane). The server re-validates against the registry.
-  return fetchChatFlow(lane ? `/api/fb/chat-flow?lane=${encodeURIComponent(lane)}` : '/api/fb/chat-flow')
+  // English and French enrol on /fb (each in its OWN server-side experiment).
+  return fetchChatFlow(
+    lane ? `/api/fb/chat-flow?lane=${encodeURIComponent(lane)}` : '/api/fb/chat-flow',
+    ['en', 'fr-FR'],
+  )
 }
 
 /**
