@@ -30,7 +30,7 @@
 // checkout) are additionally covered by the Task 12 English Playwright walk.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { requestCurrency } from "../../server/lib/locale";
+import { requestCurrency, requestStripeLocale, localeMetadata, shippingCountries, withLocale } from "../../server/lib/locale";
 import { resolveCheckoutVariant, checkoutLineDescription } from "../../shared/retargetCheckout";
 import { moneyLanderListId } from "../../shared/moneyLander";
 import { soulmateLanderListId } from "../../shared/soulmateLander";
@@ -96,29 +96,37 @@ describe("English server golden-proof — /fb main checkout Stripe args", () => 
     expect(downsellCents).toBe(2500);
   });
 
-  it("the line_items price_data literally carries currency \"usd\" in routes.ts today (no locale/EUR branch exists)", () => {
-    // Read the actual source so this breaks the moment the inline literal in
-    // routes.ts's /api/checkout line_items is touched, without needing a live
-    // Stripe stub. Source-text assertion is intentional here: it is the one
-    // surface the helper boundary above cannot see (the literal sits inline in
-    // the handler, not behind an exported function).
+  it("the /fb checkout args resolve to today's English values — currency usd, no Stripe locale, no metadata.locale", () => {
+    // BEFORE Task 7 this asserted the inline literal `currency: "usd"` with NO locale
+    // branch at all (the pre-French baseline). Task 7 wired those args through the
+    // engine helpers, each GATED on locale, so the inline literals are now
+    // `currency: requestCurrency()` / `locale: requestStripeLocale()` /
+    // `...localeMetadata()`. English byte-identity is therefore proven at the helper
+    // BEHAVIOUR boundary — what those gated calls resolve to on an English request —
+    // rather than by the absence of the branch. (The French side is proven in
+    // checkout-currency.test.ts; the source-structure of the gate is proven there too.)
+    expect(withLocale("en", () => requestCurrency())).toBe("usd");
+    expect(requestCurrency("en")).toBe("usd");
+    expect(withLocale("en", () => requestStripeLocale())).toBeUndefined();
+    expect(requestStripeLocale("en")).toBeUndefined();
+    // An English order adds NO metadata.locale key — so the PaymentIntent + Session
+    // metadata keep exactly the keys they have today and n8n routes them unchanged.
+    expect(withLocale("en", () => localeMetadata())).toEqual({});
+    expect(localeMetadata("en")).toEqual({});
+
+    // The checkout call still reaches the session-level metadata block (so the gated
+    // spread lands where a stray key would), and the English product + bump line are
+    // intact. The gate must be present and locale-driven — never a hard-coded "eur".
     const checkoutStart = ROUTES_SRC.indexOf('app.post("/api/checkout"');
     expect(checkoutStart).toBeGreaterThan(-1);
-    // The ENTIRE session.create call, brace-balanced — so the negative assertions
-    // below cover the session-level `metadata: { ... }` block (where a stray French
-    // `metadata.locale`, or a leak inside the trailing `...bumpMetadata` /
-    // `...retargetOfferMeta` spreads, would land), not just the opening args.
     const call = sessionCreateCall(checkoutStart);
-    expect(call).toContain('currency: "usd"');
-    // Guard that the balanced window really reached the session-level metadata block
-    // — otherwise the negative assertions below would be vacuously true.
     expect(call).toContain('product: "energy_clearing_ritual"');
     expect(call).toContain("...bumpMetadata");
-    // No Stripe Checkout `locale` key and no `metadata.locale` anywhere in the call.
-    expect(call).not.toMatch(/\blocale:\s*["'`]/);
-    expect(call).not.toMatch(/metadata\.locale/);
-    expect(call).not.toContain("requestStripeLocale");
-    expect(call).not.toContain("localeMetadata");
+    expect(call).toContain("currency: requestCurrency()");
+    // No hard-coded currency literal — neither the old usd nor a stray eur — survives
+    // in the main checkout call; everything flows through the locale-gated helper.
+    expect(call).not.toContain('currency: "usd"');
+    expect(call).not.toContain('currency: "eur"');
   });
 
   it("checkoutLineDescription is unchanged English copy for a normal /fb order", () => {
@@ -183,18 +191,24 @@ function restoreEnv(key: string, value: string | undefined): void {
 }
 
 describe("English server golden-proof — V1 upsell shipping countries", () => {
-  it("today's exact allowed_countries list for upsell1 (Protection Ritual) and upsell2 (Manifestation Bracelet)", () => {
-    // Both V1 upsell checkout blocks ship the identical literal today. Matching the
-    // literal (rather than hand-copying it twice) means this test fails the moment
-    // either block's list changes without needing to track line numbers.
-    const matches = [...ROUTES_SRC.matchAll(/allowed_countries:\s*\[([^\]]+)\]/g)].map((m) =>
-      m[1].split(",").map((s) => s.trim().replace(/["']/g, "")).filter(Boolean),
+  const v1List = ["US", "CA", "GB", "AU", "NZ", "SG"];
+
+  it("an English order still ships exactly today's base list (shippingCountries no-op for en)", () => {
+    // Behaviour proof: for an English (US-market) order the helper returns the base
+    // list byte-identical — so nothing a French buyer sees reaches an English order.
+    expect(shippingCountries(v1List, "en")).toEqual(v1List);
+    expect(withLocale("en", () => shippingCountries(v1List))).toEqual(v1List);
+  });
+
+  it("both V1 upsell fallback blocks pass today's base list through shippingCountries(..., inheritLocale)", () => {
+    // Task 7 wrapped each upsell fallback's allowed_countries in shippingCountries so a
+    // French original order can add FR; the base list is unchanged and inheritLocale
+    // defaults to English behaviour on a lookup miss. Matching the wrapped form means
+    // this fails the moment either block's base list changes or the gate is removed.
+    const wrapped = ROUTES_SRC.match(
+      /allowed_countries: shippingCountries\(\["US", "CA", "GB", "AU", "NZ", "SG"\], inheritLocale\)/g,
     );
-    const v1List = ["US", "CA", "GB", "AU", "NZ", "SG"];
-    const v1Matches = matches.filter((m) => m.length === v1List.length && m.every((c, i) => c === v1List[i]));
-    // upsell1 (/upsell) and upsell2 (/upsell2) both carry this exact list today.
-    expect(v1Matches.length).toBeGreaterThanOrEqual(2);
-    for (const m of v1Matches) expect(m).toEqual(v1List);
+    expect(wrapped?.length).toBe(2);
   });
 });
 

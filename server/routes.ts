@@ -195,6 +195,16 @@ import {
 } from "./lib/aweber";
 import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
+// French-on-Production locale gates. Every one of these is a no-op / English value
+// for an English order (requestCurrency → "usd", requestStripeLocale → undefined,
+// localeMetadata → {}, shippingCountries → base list, customerProductName → the
+// English funnel-tagged name, localizedAweberList → the English list), so English
+// checkout args stay byte-identical; a French order picks up EUR / the French page /
+// the French name / metadata.locale / France shipping / the French free list.
+import { requestLocale, requestCurrency, requestStripeLocale, localeMetadata, shippingCountries, localeProductSuffix } from "./lib/locale";
+import { localizedAweberList } from "./lib/aweberLocale";
+import { customerProductName } from "./lib/checkoutProductCopy";
+import { localeDef, resolveLocale, type LocaleCode } from "@shared/locales";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
 import { evelynTyPersonaFor, isEvelynTyConversation, resolveEvelynTyHandoff } from "./lib/evelynThankyouGift";
@@ -398,12 +408,18 @@ function isFbFunnel(funnel: FunnelId): boolean {
 // instrument's word on its own receipt: it cannot change a price, a product, a list,
 // or anyone else's order.
 function fbSuffix(funnel: FunnelId, readDevice?: unknown): string {
+  // The funnel tag (" - FB"/" - TAROT"/" - PALM"/device), then the ORDER's language
+  // tag (" - FR") so a French line item reads "Energy Clearing Ritual - FB - FR" in
+  // the dashboard. English resolves to "" — byte-identical to the name shipped today.
+  // Every customer-facing product name ends with this call, so wiring it here covers
+  // the main line, the bump, and both upsells' fallback/1-click names in one place.
   const def = funnelDefForParam(funnel);
-  if (!def) return "";
-  if (def.param === "v1-read" && isReadDevice(readDevice)) {
-    return deviceProductSuffix(readDevice);
-  }
-  return def.productSuffix;
+  const funnelPart = !def
+    ? ""
+    : def.param === "v1-read" && isReadDevice(readDevice)
+      ? deviceProductSuffix(readDevice)
+      : def.productSuffix;
+  return funnelPart + localeProductSuffix();
 }
 
 // The /fb-read instrument recorded on the ORIGINAL main-purchase session, for the
@@ -508,20 +524,28 @@ export function aweberLeadListId(
   funnel: FunnelId,
   bucket?: unknown,
   tarotHook?: unknown,
+  locale: LocaleCode = requestLocale(),
 ): string | undefined {
-  const moneyList = moneyLanderListId(funnel, bucket);
-  if (moneyList) return moneyList;
-  // The nineteen soulmate landers, keyed on the HOOK rather than the bucket — they
-  // are all `love`, so bucket cannot tell them from the other tarot landers. Same
-  // dark-ship guarantee: undefined until AWEBER_LIST_ID_TAROT_SOULMATE is set.
-  const soulmateList = soulmateLanderListId(funnel, tarotHook);
-  if (soulmateList) return soulmateList;
-  const def = funnelDefForParam(funnel);
-  if (def) {
-    const perLander = process.env[`AWEBER_LIST_ID_${def.posthog.toUpperCase()}`];
-    if (perLander) return perLander;
-  }
-  return process.env.AWEBER_LIST_ID;
+  // The English per-funnel free list this lead would land on. A non-English order
+  // then routes to that language's single mirror free list below.
+  const englishList = ((): string | undefined => {
+    const moneyList = moneyLanderListId(funnel, bucket);
+    if (moneyList) return moneyList;
+    // The nineteen soulmate landers, keyed on the HOOK rather than the bucket — they
+    // are all `love`, so bucket cannot tell them from the other tarot landers. Same
+    // dark-ship guarantee: undefined until AWEBER_LIST_ID_TAROT_SOULMATE is set.
+    const soulmateList = soulmateLanderListId(funnel, tarotHook);
+    if (soulmateList) return soulmateList;
+    const def = funnelDefForParam(funnel);
+    if (def) {
+      const perLander = process.env[`AWEBER_LIST_ID_${def.posthog.toUpperCase()}`];
+      if (perLander) return perLander;
+    }
+    return process.env.AWEBER_LIST_ID;
+  })();
+  // A French lead goes to the French free list (AWEBER_LIST_ID_FRNCH), mirroring the
+  // paid path; English (or an unset French var) is byte-identical to the chain above.
+  return localizedAweberList(englishList ?? "", "AWEBER_LIST_ID", locale) || englishList;
 }
 
 // Absolute per-person link back to her own unfinished reading, stored on the
@@ -547,6 +571,9 @@ export function aweberLeadListId(
 function buildResumeUrl(
   funnel: FunnelId,
   conversationId: string | null,
+  // The lead's locale — same source aweberLeadListId uses, so the recovery link
+  // and the free list agree on language. Default to the request locale.
+  locale: LocaleCode = requestLocale(),
 ): string | undefined {
   if (!conversationId) return undefined;
 
@@ -560,7 +587,12 @@ function buildResumeUrl(
   }
 
   const prefix = funnelDefForParam(funnel)?.prefix ?? ""; // "" for base traffic
-  return `${base.replace(/\/+$/, "")}${prefix}/chat?resume=${conversationId}&src=recovery`;
+  // Carry the lead's language so she resumes in it. Without this, a French lead
+  // opening the recovery email in a fresh session (no seer_locale cookie) resumes in
+  // English → her checkout loses metadata.locale and n8n sends the English PDF /
+  // English paid list. English stays byte-identical (no lang param).
+  const langParam = locale === "en" ? "" : `&lang=${localeDef(locale).param}`;
+  return `${base.replace(/\/+$/, "")}${prefix}/chat?resume=${conversationId}${langParam}&src=recovery`;
 }
 
 // Stripe client for the active account (A primary / B backup). Resolved at boot
@@ -1484,14 +1516,35 @@ export async function registerRoutes(
           phone_number_collection: { enabled: true },
         }),
         payment_method_types: ["card"],
+        // French order → Stripe hosted page renders in French; undefined for English
+        // leaves Stripe's own detection exactly as today.
+        locale: requestStripeLocale(),
+        // French reading = digital content: express consent to immediate delivery +
+        // waiver of the 14-day withdrawal right, shown at the pay step (Code de la
+        // consommation L221-28 13°). English orders carry no custom_text (unchanged).
+        ...(requestLocale() === "fr-FR"
+          ? {
+              custom_text: {
+                submit: {
+                  message:
+                    "En confirmant votre commande, vous demandez la mise à disposition immédiate de votre étude et reconnaissez perdre votre droit de rétractation de 14 jours.",
+                },
+              },
+            }
+          : {}),
         line_items: [
           {
             price_data: {
-              currency: "usd",
+              currency: requestCurrency(),
               product_data: {
-                name: productName,
-                // Unchanged for every order except a retarget order with no name,
-                // which would otherwise read "Personalized reading for undefined".
+                // Customer sees a clean localized name; the funnel+language tag stays
+                // on payment_intent_data.description below (the dashboard column),
+                // unchanged. English → the funnel-tagged name, byte-identical.
+                name: customerProductName("Energy Clearing Ritual", productName, requestLocale()),
+                // Description stays English (Mike's call 2026-12-03): no receipts are
+                // emailed, so this only shows on the checkout page, where English under
+                // a French name is fine. Unchanged for every order except a retarget
+                // order with no name, which would otherwise read "...for undefined".
                 description: checkoutLineDescription(firstName, src),
               },
               unit_amount: priceAmount,
@@ -1508,7 +1561,7 @@ export async function registerRoutes(
             ? [
                 {
                   price_data: {
-                    currency: "usd",
+                    currency: requestCurrency(),
                     product_data: {
                       // Carries the SAME funnel suffix as the main line above
                       // (" - PALM" / " - TAROT"), from the same fbSuffix() call,
@@ -1587,6 +1640,8 @@ export async function registerRoutes(
             // Offer-page orders only: `rtfmt: 'offer'` — see retargetOfferMeta.
             ...retargetOfferMeta,
             ...bumpMetadata,
+            // `locale: 'fr-FR'` on a French order; absent on English (localeMetadata).
+            ...localeMetadata(),
           },
         },
         // SMS in-between page (Joel, 25 Nov 2026): on a funnel where the SMS opt-in
@@ -1651,6 +1706,10 @@ export async function registerRoutes(
           // them. (They're mirrored onto the PaymentIntent above for parity, but
           // that copy is not what his flow reads.)
           ...bumpMetadata,
+          // The order's language, for n8n's Stripe router: `locale: 'fr-FR'` sends a
+          // French order to the French reading flow. ABSENT on English orders
+          // (localeMetadata), so they route exactly as today.
+          ...localeMetadata(),
         },
       });
 
@@ -3123,11 +3182,17 @@ export async function registerRoutes(
       upsell1AttemptFunnel = funnel ?? null;
       const upsellPayment = await stripe.paymentIntents.create({
         amount: upsell1Cents,
-        currency: "usd",
+        // An off-session charge MUST use the ORIGINAL order's currency, never the
+        // request locale (the cookie may be stale on this call) — a EUR customer
+        // charged in USD is rejected by Stripe and the 1-click silently fails.
+        currency: session.currency ?? "usd",
         customer: customerId,
         payment_method: paymentMethodId,
         off_session: true,
         confirm: true,
+        // Dashboard-only: Stripe emails no receipts, so this never reaches a customer.
+        // Keep the English funnel-tagged name so every upsell row stays identifiable;
+        // the buyer's French is on the page.
         description: upsell1NameFor(readDeviceFromSession(session)),
         metadata: {
           product: "protection_ritual",
@@ -3153,6 +3218,9 @@ export async function registerRoutes(
           ...srcMetadata(session.metadata?.src),
           // …and the offer-page marker, same inheritance (empty unless an offer-page order).
           ...retargetOfferMetadata(session.metadata?.src, session.metadata?.rtfmt),
+          // Inherit the order's language from the ORIGINAL session so n8n routes the
+          // upsell reading to the French flow too. Absent on English orders.
+          ...localeMetadata(resolveLocale(session.metadata?.locale)),
         },
       });
 
@@ -3347,12 +3415,19 @@ export async function registerRoutes(
         // lookup error it stays undefined and fbSuffix() falls back to " - TEA", i.e.
         // today's behaviour. Never fatal — a failed label lookup must not block a charge.
         let inheritReadDevice: string | undefined;
+        // The order's currency + language ride the SAME retrieve. On a lookup error
+        // both default to today's behaviour (USD / English), so a failed lookup can
+        // never block the fallback checkout.
+        let inheritCurrency: string = "usd";
+        let inheritLocale: LocaleCode = "en";
         try {
           const orig = await stripe.checkout.sessions.retrieve(originalSessionId);
           inheritNoemail = orig.metadata?.noemail === "1";
           inheritSrc = normaliseSrc(orig.metadata?.src);
           inheritRtfmt = retargetOfferMetadata(orig.metadata?.src, orig.metadata?.rtfmt);
           inheritReadDevice = readDeviceFromSession(orig);
+          inheritCurrency = orig.currency ?? "usd";
+          inheritLocale = resolveLocale(orig.metadata?.locale);
         } catch (e) {
           logger.warn("Upsell fallback: noemail/src/device lookup failed (non-fatal)", e);
         }
@@ -3360,12 +3435,18 @@ export async function registerRoutes(
         const session = await stripe.checkout.sessions.create({
           customer_email: email,
           payment_method_types: ["card"],
+          // Match the ORIGINAL order's language on the hosted page.
+          locale: requestStripeLocale(inheritLocale),
           line_items: [
             {
               price_data: {
-                currency: "usd",
+                currency: inheritCurrency,
                 product_data: {
-                  name: upsell1NameFor(inheritReadDevice),
+                  name: customerProductName(
+                    isFbFunnel(funnel) ? "Protection Ritual + Volcanic Stone" : "Volcanic Stone (aka Black Lava)",
+                    upsell1NameFor(inheritReadDevice),
+                    inheritLocale,
+                  ),
                   description: "Charged black lava protection talisman",
                 },
                 unit_amount: upsell1Cents,
@@ -3385,10 +3466,11 @@ export async function registerRoutes(
               ...(inheritNoemail && { noemail: "1" }),
               ...(inheritSrc && { src: inheritSrc }),
               ...inheritRtfmt,
+              ...localeMetadata(inheritLocale),
             },
           },
           shipping_address_collection: {
-            allowed_countries: ["US", "CA", "GB", "AU", "NZ", "SG"],
+            allowed_countries: shippingCountries(["US", "CA", "GB", "AU", "NZ", "SG"], inheritLocale) as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[],
           },
           success_url: `${getBaseUrl(req)}${funnelPath("/welcome2", funnel)}?session_id=${encodeURIComponent(originalSessionId)}&fallback_session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${getBaseUrl(req)}${funnelPath("/welcome1", funnel)}?session_id=${encodeURIComponent(originalSessionId)}&declined=true`,
@@ -3404,6 +3486,7 @@ export async function registerRoutes(
             ...(inheritNoemail && { noemail: "1" }),
             ...(inheritSrc && { src: inheritSrc }),
             ...inheritRtfmt,
+            ...localeMetadata(inheritLocale),
           },
         });
 
@@ -3860,11 +3943,14 @@ export async function registerRoutes(
       upsell2AttemptFunnel = funnel ?? null;
       const upsell2Payment = await stripe.paymentIntents.create({
         amount,
-        currency: "usd",
+        // Off-session charge in the ORIGINAL order's currency, never the request
+        // locale (stale-cookie safe) — see the upsell-1 note.
+        currency: session.currency ?? "usd",
         customer: customerId,
         payment_method: paymentMethodId,
         off_session: true,
         confirm: true,
+        // Dashboard-only (no receipts emitted) — keep the English funnel-tagged name.
         description: productName,
         metadata: {
           product: "manifestation_bracelet",
@@ -3882,6 +3968,8 @@ export async function registerRoutes(
           ...srcMetadata(session.metadata?.src),
           // …and the offer-page marker, same inheritance (empty unless an offer-page order).
           ...retargetOfferMetadata(session.metadata?.src, session.metadata?.rtfmt),
+          // Inherit the order's language from the ORIGINAL session for n8n routing.
+          ...localeMetadata(resolveLocale(session.metadata?.locale)),
         },
       });
 
@@ -4176,12 +4264,18 @@ export async function registerRoutes(
         // The /fb-read instrument rides the SAME retrieve and fails the same way: on a
         // lookup error it stays undefined and fbSuffix() falls back to " - TEA".
         let inheritReadDevice: string | undefined;
+        // Order currency + language ride the SAME retrieve; default to today's
+        // behaviour (USD / English) on a lookup error.
+        let inheritCurrency: string = "usd";
+        let inheritLocale: LocaleCode = "en";
         try {
           const orig = await stripe.checkout.sessions.retrieve(originalSessionId);
           inheritNoemail = orig.metadata?.noemail === "1";
           inheritSrc = normaliseSrc(orig.metadata?.src);
           inheritRtfmt = retargetOfferMetadata(orig.metadata?.src, orig.metadata?.rtfmt);
           inheritReadDevice = readDeviceFromSession(orig);
+          inheritCurrency = orig.currency ?? "usd";
+          inheritLocale = resolveLocale(orig.metadata?.locale);
         } catch (e) {
           logger.warn("Upsell2 fallback: noemail/src/device lookup failed (non-fatal)", e);
         }
@@ -4191,12 +4285,14 @@ export async function registerRoutes(
         const session = await stripe.checkout.sessions.create({
           customer_email: email,
           payment_method_types: ["card"],
+          // Match the ORIGINAL order's language on the hosted page.
+          locale: requestStripeLocale(inheritLocale),
           line_items: [
             {
               price_data: {
-                currency: "usd",
+                currency: inheritCurrency,
                 product_data: {
-                  name: productName,
+                  name: customerProductName("Manifestation Bracelet", productName, inheritLocale),
                   description:
                     "Eight-stone manifestation bracelet attuned to your energy",
                 },
@@ -4218,10 +4314,11 @@ export async function registerRoutes(
               ...(inheritNoemail && { noemail: "1" }),
               ...(inheritSrc && { src: inheritSrc }),
               ...inheritRtfmt,
+              ...localeMetadata(inheritLocale),
             },
           },
           shipping_address_collection: {
-            allowed_countries: ["US", "CA", "GB", "AU", "NZ", "SG"],
+            allowed_countries: shippingCountries(["US", "CA", "GB", "AU", "NZ", "SG"], inheritLocale) as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[],
           },
           success_url: `${getBaseUrl(req)}${funnelPath("/success", funnel)}?upsell2=true&session_id=${encodeURIComponent(originalSessionId)}&fallback_session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${getBaseUrl(req)}${funnelPath("/welcome2", funnel)}?session_id=${encodeURIComponent(originalSessionId)}&declined=true`,
@@ -4238,6 +4335,7 @@ export async function registerRoutes(
             ...(inheritNoemail && { noemail: "1" }),
             ...(inheritSrc && { src: inheritSrc }),
             ...inheritRtfmt,
+            ...localeMetadata(inheritLocale),
           },
         });
 
