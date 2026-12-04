@@ -1,4 +1,6 @@
 import type { Bucket } from '@shared/types'
+import { packReply } from "./langPack";
+import { purchaseCurrency } from "./locale";
 
 // ============================================
 // TYPES
@@ -319,7 +321,9 @@ export const UPSELL_SHIPPING_CONFIRMED = [
 // rounding is exact. Defaults to $47 (the historical price) when no
 // variant-specific price is available.
 export function formatUpsellPrice(cents?: number | null): string {
-  return cents ? `$${Math.round(cents / 100)}` : '$47'
+  const amount = cents ? Math.round(cents / 100) : 47
+  // EUR (a French order) reads "47 €" in French convention; English stays "$47", byte-identical.
+  return purchaseCurrency() === 'EUR' ? `${amount} €` : `$${amount}`
 }
 
 // `{downsellPrice}` is the U1 downsell's price (12 first), fed from the server's
@@ -357,6 +361,8 @@ export function personalizeMessage(
 
 export function detectQ1Intent(input: string): string {
   const lower = input.toLowerCase()
+  const inLanguage = packReply('u1q1', input) // session language first; null in English
+  if (inLanguage) return inLanguage
 
   if (lower.match(/yes|definitely|absolutely|all the time|happened|totally|for sure|yep|yeah/)) {
     return 'yes'
@@ -373,6 +379,8 @@ export function detectQ1Intent(input: string): string {
 
 export function detectQ2Intent(input: string): string {
   const lower = input.toLowerCase()
+  const inLanguage = packReply('u1q2', input) // session language first; null in English
+  if (inLanguage) return inLanguage
 
   if (lower.match(/yes|feel it|sense it|definitely|i can|resonates|absolutely/)) {
     return 'yes'
@@ -389,6 +397,8 @@ export function detectQ2Intent(input: string): string {
 
 export function detectQ3Intent(input: string): string {
   const lower = input.toLowerCase()
+  const inLanguage = packReply('u1q3', input) // session language first; null in English
+  if (inLanguage) return inLanguage
 
   if (lower.match(/yes|ready|i am|let's do|please|protect me|absolutely|definitely/)) {
     return 'yes'
