@@ -11,6 +11,7 @@ import { __setLocaleForTests, purchaseCurrency } from "../../client/src/lib/loca
 
 const file = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const FACEBOOK_SRC = file("../../server/lib/facebook.ts");
+const WEBHOOKS_SRC = file("../../server/routes/webhooks.ts");
 const MAIN_PURCHASE_SRC = file("../../client/src/lib/mainPurchaseEvents.ts");
 const RETARGET_BUY_SRC = file("../../client/src/lib/retargetBuy.ts");
 
@@ -76,5 +77,11 @@ describe("server/lib/facebook.ts fire site reports the order's real currency", (
       .split("\n")
       .filter((line) => /currency:\s*['"]USD['"]/.test(line) && !purchaseSite.test(line));
     expect(otherHardcodedSites.length).toBeGreaterThan(0);
+  });
+});
+
+describe("server/routes/webhooks.ts Trackdesk conversion reports the order's real currency", () => {
+  it("the reportTrackdeskConversion call reports the Stripe session currency (EUR for France, USD for English)", () => {
+    expect(WEBHOOKS_SRC).toMatch(/currency:\s*\(session\.currency\s*\?\?\s*"usd"\)\.toUpperCase\(\)/);
   });
 });
