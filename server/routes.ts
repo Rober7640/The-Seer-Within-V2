@@ -116,7 +116,6 @@ import {
   resolveTarotVersion,
   resolveTarotMethod,
   resolveFbChatFlow,
-  V1_FB_CHAT_FLOW_EXPERIMENT_KEY,
   fbChatFlowKeyForLocale,
   resolveHomeChatFlow,
   V1_HOME_CHAT_FLOW_EXPERIMENT_KEY,
