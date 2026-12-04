@@ -93,8 +93,8 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     register: "vous",
     market: { country: "FR", currency: "eur", stripeLocale: "fr", intl: "fr-FR", hotlineCountry: "FR" },
     suffix: { product: " - FR", aweber: "-frnch" },
-    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"] },
-    live: false,
+    serves: { funnels: ["fb"], paths: ["/privacy", "/terms", "/refund"] },
+    live: true,
   },
   // Mexican Spanish for Mexican and Mexican-American women living in the US: the
   // English funnel's market (dollars, same prices, US law, 988), Spanish copy.

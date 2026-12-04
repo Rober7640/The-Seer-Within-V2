@@ -28,6 +28,7 @@ import { eq, desc } from 'drizzle-orm';
 import logger from './logger';
 import type { BumpCopyVariant } from '@shared/orderBump';
 import { FIXED_FUNNEL_PRICES } from '@shared/fixedFunnelPrices';
+import { requestLocale } from './locale';
 import {
   resolveUpsell1Cents,
   resolveV1Price,
@@ -305,6 +306,31 @@ export async function assignVariantIfMissing(
     }
 
     const row = existing[0];
+
+    // FRENCH (fr-FR) runs ONLY the chat-flow A/B (its own endpoint) — it sits out
+    // EVERY assignment-time /fb experiment (palm gate, order bump, close depth,
+    // downsell bump, V1 price split) and takes the fixed control price (€35/€25),
+    // charged in EUR. Guard is fr-FR-ONLY, so English and es-US are byte-identical
+    // to today (requestLocale() is never 'fr-FR' for them). French is dark today,
+    // so this has no live effect until the locale is flipped on.
+    if (requestLocale() === 'fr-FR') {
+      await db
+        .update(conversations)
+        .set({
+          priceVariant: FALLBACK_VARIANT.id,
+          priceAmountCents: FALLBACK_VARIANT.priceCents,
+          downsellAmountCents: FALLBACK_VARIANT.downsellCents,
+          upsell1AmountCents: FALLBACK_VARIANT.upsell1Cents ?? DEFAULT_UPSELL1_CENTS,
+          updatedAt: new Date(),
+        })
+        .where(eq(conversations.id, row.id));
+      return {
+        variant: FALLBACK_VARIANT.id,
+        priceCents: FALLBACK_VARIANT.priceCents,
+        downsellCents: FALLBACK_VARIANT.downsellCents,
+        upsell1Cents: FALLBACK_VARIANT.upsell1Cents ?? DEFAULT_UPSELL1_CENTS,
+      };
+    }
 
     // fb-palm COMMITMENT GATE — resolved here, DELIBERATELY ABOVE the price
     // idempotency guard, so it is assigned for EVERY lead including returning
@@ -663,6 +689,17 @@ export async function getVariantForEmail(
   email: string,
   funnel?: string | null,
 ): Promise<AssignedVariant> {
+  // French takes the fixed control price (€35/€25 in EUR), never the price split —
+  // the read-side twin of the assignVariantIfMissing guard. fr-FR ONLY; English and
+  // es-US fall through to the normal lookup unchanged.
+  if (requestLocale() === 'fr-FR') {
+    return {
+      variant: FALLBACK_VARIANT.id,
+      priceCents: FALLBACK_VARIANT.priceCents,
+      downsellCents: FALLBACK_VARIANT.downsellCents,
+      upsell1Cents: FALLBACK_VARIANT.upsell1Cents ?? DEFAULT_UPSELL1_CENTS,
+    };
+  }
   try {
     const rows = await db
       .select({
