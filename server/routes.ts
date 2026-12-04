@@ -200,7 +200,7 @@ import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSm
 import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
 import { localizedAweberList } from "./lib/aweberLocale";
 import { customerProductName, customerLineDescription } from "./lib/checkoutProductCopy";
-import { resolveLocale, type LocaleCode } from "@shared/locales";
+import { localeDef, resolveLocale, type LocaleCode } from "@shared/locales";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
 import { evelynTyPersonaFor, isEvelynTyConversation, resolveEvelynTyHandoff } from "./lib/evelynThankyouGift";
@@ -562,9 +562,12 @@ function aweberLeadListId(
 // BASE_URL, never getBaseUrl(req) — the latter takes the host from the
 // visitor's own request headers, which would permanently bake a
 // *.up.railway.app hostname into her email.
-function buildResumeUrl(
+export function buildResumeUrl(
   funnel: FunnelId,
   conversationId: string | null,
+  // The lead's locale — same source aweberLeadListId uses, so the recovery link
+  // and the free list agree on language. Default to the request locale.
+  locale: LocaleCode = requestLocale(),
 ): string | undefined {
   if (!conversationId) return undefined;
 
@@ -578,7 +581,12 @@ function buildResumeUrl(
   }
 
   const prefix = funnelDefForParam(funnel)?.prefix ?? ""; // "" for base traffic
-  return `${base.replace(/\/+$/, "")}${prefix}/chat?resume=${conversationId}&src=recovery`;
+  // Carry the lead's language so she resumes in it. Without this, a French/Spanish
+  // lead opening the recovery email in a fresh session (no seer_locale cookie)
+  // resumes in English → her checkout loses metadata.locale and n8n sends the
+  // English PDF / English paid list. English stays byte-identical (no lang param).
+  const langParam = locale === "en" ? "" : `&lang=${localeDef(locale).param}`;
+  return `${base.replace(/\/+$/, "")}${prefix}/chat?resume=${conversationId}${langParam}&src=recovery`;
 }
 
 // Stripe client for the active account (A primary / B backup). Resolved at boot
