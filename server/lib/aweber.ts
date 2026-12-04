@@ -9,6 +9,9 @@ import {
   upsellPurchaseTags,
   type BackendOfferKey,
 } from './backendCustomerList';
+import { localizedAweberList } from './aweberLocale';
+import { requestLocale } from './locale';
+import type { LocaleCode } from '@shared/locales';
 
 const AWEBER_API_BASE = 'https://api.aweber.com/1.0';
 
@@ -48,6 +51,8 @@ interface AddPaidSubscriberParams {
   shipping?: ShippingAddress;
   /** Buyer's phone from any V1 reading funnel's checkout (Stripe Checkout, E.164). Paid list only. */
   phone?: string;
+  /** The ORDER's locale — routes a French buyer to the French list (when its env var is set). Default = English list. */
+  locale?: LocaleCode;
 }
 
 let cachedTokens: AWeberTokens | null = null;
@@ -248,7 +253,7 @@ export async function addSubscriberToList(params: AddSubscriberParams): Promise<
 
 export async function addUpsellSubscriber(params: AddPaidSubscriberParams): Promise<{ success: boolean; error?: string }> {
   const accountId = process.env.AWEBER_ACCOUNT_ID;
-  const upsellListId = '6937139';
+  const upsellListId = localizedAweberList('6937139', 'AWEBER_UPSELL1_LIST_ID', params.locale ?? requestLocale());
   
   if (!accountId) {
     logger.warn('AWeber account not configured');
@@ -327,7 +332,7 @@ export async function addUpsellSubscriber(params: AddPaidSubscriberParams): Prom
 
 export async function addUpsell2Subscriber(params: AddPaidSubscriberParams): Promise<{ success: boolean; error?: string }> {
   const accountId = process.env.AWEBER_ACCOUNT_ID;
-  const upsell2ListId = '6939683';
+  const upsell2ListId = localizedAweberList('6939683', 'AWEBER_UPSELL2_LIST_ID', params.locale ?? requestLocale());
   
   if (!accountId) {
     logger.warn('AWeber account not configured');
@@ -636,7 +641,11 @@ export async function tagSoulmateDeclinedUpsell(params: SoulmateDeclinedParams) 
 
 export async function addPaidSubscriber(params: AddPaidSubscriberParams): Promise<{ success: boolean; error?: string }> {
   const accountId = process.env.AWEBER_ACCOUNT_ID;
-  const paidListId = process.env.AWEBER_PAID_LIST_ID || '6936955';
+  const paidListId = localizedAweberList(
+    process.env.AWEBER_PAID_LIST_ID || '6936955',
+    'AWEBER_PAID_LIST_ID',
+    params.locale ?? requestLocale(),
+  );
   
   if (!accountId) {
     logger.warn('AWeber account not configured');
@@ -732,6 +741,8 @@ interface AddBumpSubscriberParams {
   /** The Stripe CHECKOUT SESSION id (`cs_…`), not the PaymentIntent. See below. */
   stripeOrderId: string;
   tags?: string[];
+  /** The ORDER's locale — routes a French buyer to the French bump list (when its env var is set). */
+  locale?: LocaleCode;
 }
 
 /**
@@ -762,7 +773,11 @@ export async function addBumpPaidSubscriber(
   params: AddBumpSubscriberParams,
 ): Promise<{ success: boolean; error?: string }> {
   const accountId = process.env.AWEBER_ACCOUNT_ID;
-  const bumpListId = process.env.AWEBER_BUMP_PAID_LIST_ID || '6969209';
+  const bumpListId = localizedAweberList(
+    process.env.AWEBER_BUMP_PAID_LIST_ID || '6969209',
+    'AWEBER_BUMP_PAID_LIST_ID',
+    params.locale ?? requestLocale(),
+  );
 
   if (!accountId) {
     logger.warn('AWeber account not configured');
