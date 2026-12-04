@@ -2130,6 +2130,22 @@ export async function resolveFbChatFlow(
   return { b: a.applied && a.payload?.flow === 'b', variant: a.variant, enrolled: a.enrolled };
 }
 
+// France runs the SAME /fb chat-flow A/B as its OWN experiment (separate key, its
+// own weights) so the live English test is never read or re-weighted by French
+// traffic (Joel, 2026-12-02). The client only lets fr-FR reach the server on /fb;
+// the route selects the key with fbChatFlowKeyForLocale(requestLocale()).
+export const V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY = 'v1_fb_chat_flow_fr_2026';
+
+/**
+ * The /fb chat-flow experiment key for a request's locale: France → its own key,
+ * every other locale → the live English key (untouched). Pure; takes the locale
+ * string so it needs no locale-module import.
+ */
+export function fbChatFlowKeyForLocale(locale: string): string {
+  if (locale === 'fr-FR') return V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY;
+  return V1_FB_CHAT_FLOW_EXPERIMENT_KEY;
+}
+
 /**
  * Did this /fb buyer SEE the candle bend at her name, i.e. was her chat /fb chat B?
  * Read for one line of the Upsell 1 copy test (v1_fb_u1_copy_2026, arm B's RITUAL bubble

@@ -117,6 +117,7 @@ import {
   resolveTarotMethod,
   resolveFbChatFlow,
   V1_FB_CHAT_FLOW_EXPERIMENT_KEY,
+  fbChatFlowKeyForLocale,
   resolveHomeChatFlow,
   V1_HOME_CHAT_FLOW_EXPERIMENT_KEY,
   V1_HOME_FUNNEL_SCOPE,
@@ -1869,17 +1870,23 @@ export async function registerRoutes(
   app.get("/api/fb/chat-flow", async (req: Request, res: Response) => {
     try {
       const visitorId = ensureVisitorId(req, res);
-      const a = await resolveFbChatFlow(visitorId);
+      // Each language enrols in its OWN experiment (fbChatFlowKeyForLocale): English →
+      // the live English key, French → v1_fb_chat_flow_fr_2026. The client only lets
+      // en / fr-FR reach here on /fb.
+      const locale = requestLocale();
+      const key = fbChatFlowKeyForLocale(locale);
+      const a = await resolveFbChatFlow(visitorId, key);
       if (a.enrolled && a.variant) {
         // Tag the exposure with the belief lane (if any) so the results can split plain
         // /fb vs each lane (manifest / astrology / …). CLOSED CHECK via getLane: an
         // absent, unknown or forged ?lane= records no lane, so plain /fb stays `undefined`
         // and only a registered lane is ever written.
-        const laneId = typeof req.query.lane === "string" ? req.query.lane : undefined;
+        const laneId = locale === "en" && typeof req.query.lane === "string" ? req.query.lane : undefined;
         const lane = getLane(laneId);
-        await logExposure(V1_FB_CHAT_FLOW_EXPERIMENT_KEY, visitorId, a.variant, "fb_chat_opener", {
+        await logExposure(key, visitorId, a.variant, "fb_chat_opener", {
           funnel: "v1-fb",
           ...(lane && { lane: lane.id }),
+          ...(locale !== "en" && { locale }),
         });
       }
       return res.json({ flow: a.b ? "b" : "a" });
