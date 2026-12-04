@@ -502,7 +502,9 @@ function landerLabel(funnel: FunnelId): string {
 // undefined custom field for the WHOLE request, so without it addSubscriberToList()
 // retries without custom fields (aweber.ts) and every money lead silently loses its
 // recovery link. Confirmed created on 6971693 by Lewis, 2026-08-20.
-function aweberLeadListId(
+// Exported for the English server golden-proof test (tests/l10n/english-server-golden.test.ts)
+// — export-ONLY, logic unchanged, so English lead-list routing stays byte-identical.
+export function aweberLeadListId(
   funnel: FunnelId,
   bucket?: unknown,
   tarotHook?: unknown,

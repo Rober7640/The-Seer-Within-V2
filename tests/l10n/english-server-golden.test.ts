@@ -34,8 +34,35 @@ import { requestCurrency } from "../../server/lib/locale";
 import { resolveCheckoutVariant, checkoutLineDescription } from "../../shared/retargetCheckout";
 import { moneyLanderListId } from "../../shared/moneyLander";
 import { soulmateLanderListId } from "../../shared/soulmateLander";
+import { aweberLeadListId } from "../../server/routes";
 import { FUNNELS, funnelDefForParam } from "../../shared/funnelConfig";
 import { FIXED_FUNNEL_PRICES } from "../../shared/fixedFunnelPrices";
+
+const ROUTES_SRC = readFileSync(new URL("../../server/routes.ts", import.meta.url), "utf8");
+
+/**
+ * The full text of the FIRST `stripe.checkout.sessions.create({ ... })` call at or
+ * after `fromIdx`, sliced from the opening `({` to its brace-balanced closing `})`.
+ * Used so the negative assertions below cover the ENTIRE call — including the
+ * session-level `metadata: { ... }` block (the exact place a stray French
+ * `metadata.locale` would land) — rather than an arbitrary character window.
+ */
+function sessionCreateCall(fromIdx: number): string {
+  const open = ROUTES_SRC.indexOf("stripe.checkout.sessions.create(", fromIdx);
+  if (open === -1) throw new Error("stripe.checkout.sessions.create( not found");
+  // Start at the "(" that opens the call args.
+  const parenStart = ROUTES_SRC.indexOf("(", open + "stripe.checkout.sessions.create".length);
+  let depth = 0;
+  for (let i = parenStart; i < ROUTES_SRC.length; i++) {
+    const ch = ROUTES_SRC[i];
+    if (ch === "(") depth++;
+    else if (ch === ")") {
+      depth--;
+      if (depth === 0) return ROUTES_SRC.slice(parenStart, i + 1);
+    }
+  }
+  throw new Error("unbalanced stripe.checkout.sessions.create( call");
+}
 
 describe("English server golden-proof — currency", () => {
   it('requestCurrency("en") is "usd" (today\'s only value; no locale param exists yet)', () => {
@@ -75,16 +102,23 @@ describe("English server golden-proof — /fb main checkout Stripe args", () => 
     // Stripe stub. Source-text assertion is intentional here: it is the one
     // surface the helper boundary above cannot see (the literal sits inline in
     // the handler, not behind an exported function).
-    const src = readFileSync(new URL("../../server/routes.ts", import.meta.url), "utf8");
-    const checkoutStart = src.indexOf('app.post("/api/checkout"');
+    const checkoutStart = ROUTES_SRC.indexOf('app.post("/api/checkout"');
     expect(checkoutStart).toBeGreaterThan(-1);
-    const sessionCreateIdx = src.indexOf("stripe.checkout.sessions.create(", checkoutStart);
-    expect(sessionCreateIdx).toBeGreaterThan(-1);
-    const block = src.slice(sessionCreateIdx, sessionCreateIdx + 4000);
-    expect(block).toContain('currency: "usd"');
-    // No Stripe Checkout `locale` key and no `metadata.locale` on English orders today.
-    expect(block).not.toMatch(/\blocale:\s*["'`]/);
-    expect(block).not.toMatch(/metadata\.locale/);
+    // The ENTIRE session.create call, brace-balanced — so the negative assertions
+    // below cover the session-level `metadata: { ... }` block (where a stray French
+    // `metadata.locale`, or a leak inside the trailing `...bumpMetadata` /
+    // `...retargetOfferMeta` spreads, would land), not just the opening args.
+    const call = sessionCreateCall(checkoutStart);
+    expect(call).toContain('currency: "usd"');
+    // Guard that the balanced window really reached the session-level metadata block
+    // — otherwise the negative assertions below would be vacuously true.
+    expect(call).toContain('product: "energy_clearing_ritual"');
+    expect(call).toContain("...bumpMetadata");
+    // No Stripe Checkout `locale` key and no `metadata.locale` anywhere in the call.
+    expect(call).not.toMatch(/\blocale:\s*["'`]/);
+    expect(call).not.toMatch(/metadata\.locale/);
+    expect(call).not.toContain("requestStripeLocale");
+    expect(call).not.toContain("localeMetadata");
   });
 
   it("checkoutLineDescription is unchanged English copy for a normal /fb order", () => {
@@ -110,42 +144,50 @@ describe("English server golden-proof — /fb-tarot order Stripe args", () => {
     });
   });
 
-  it("a non-money, non-soulmate /fb-tarot lead falls through to the shared list (English default chain)", () => {
-    const money = moneyLanderListId(funnel, "love");
-    const soulmate = soulmateLanderListId(funnel, "some-other-hook");
-    expect(money).toBeUndefined();
-    expect(soulmate).toBeUndefined();
-    // aweberLeadListId (server/routes.ts, not exported) falls through in this exact
-    // order: moneyLanderListId → soulmateLanderListId → AWEBER_LIST_ID_<FUNNEL> (unset
-    // by default for both fb and tarot) → process.env.AWEBER_LIST_ID. With the first
-    // two both undefined and no per-funnel override, the English lead lands on the
-    // shared list — asserted directly against the resolved env var below.
+  it("a non-money, non-soulmate /fb-tarot lead falls through to the shared list (REAL aweberLeadListId)", () => {
+    // The two lander-family predicates are undefined for a plain love-bucket tarot
+    // lead, so aweberLeadListId's chain reaches the per-funnel / shared env var.
+    expect(moneyLanderListId(funnel, "love")).toBeUndefined();
+    expect(soulmateLanderListId(funnel, "some-other-hook")).toBeUndefined();
+    // Assert the REAL exported routes.ts function (not a re-derivation): with
+    // AWEBER_LIST_ID_FB / AWEBER_LIST_ID_TAROT unset (today's default) and no money/
+    // soulmate match, both /fb and /fb-tarot English leads resolve to the shared
+    // AWEBER_LIST_ID. Env is set+restored so the result is deterministic regardless
+    // of ambient shell state. A reordering bug in the real chain fails here.
     const prev = process.env.AWEBER_LIST_ID;
     const prevFb = process.env.AWEBER_LIST_ID_FB;
     const prevTarot = process.env.AWEBER_LIST_ID_TAROT;
+    const prevMoney = process.env.AWEBER_LIST_ID_TAROT_MONEY;
+    const prevSoul = process.env.AWEBER_LIST_ID_TAROT_SOULMATE;
     try {
       delete process.env.AWEBER_LIST_ID_FB;
       delete process.env.AWEBER_LIST_ID_TAROT;
+      delete process.env.AWEBER_LIST_ID_TAROT_MONEY;
+      delete process.env.AWEBER_LIST_ID_TAROT_SOULMATE;
       process.env.AWEBER_LIST_ID = "6936953";
-      const def = funnelDefForParam(funnel);
-      const perLander = def ? process.env[`AWEBER_LIST_ID_${def.posthog.toUpperCase()}`] : undefined;
-      const resolved = money || soulmate || perLander || process.env.AWEBER_LIST_ID;
-      expect(resolved).toBe("6936953");
+      expect(aweberLeadListId("v1-tarot", "love", "some-other-hook")).toBe("6936953");
+      expect(aweberLeadListId("v1-fb", "love")).toBe("6936953");
     } finally {
-      if (prev === undefined) delete process.env.AWEBER_LIST_ID; else process.env.AWEBER_LIST_ID = prev;
-      if (prevFb === undefined) delete process.env.AWEBER_LIST_ID_FB; else process.env.AWEBER_LIST_ID_FB = prevFb;
-      if (prevTarot === undefined) delete process.env.AWEBER_LIST_ID_TAROT; else process.env.AWEBER_LIST_ID_TAROT = prevTarot;
+      restoreEnv("AWEBER_LIST_ID", prev);
+      restoreEnv("AWEBER_LIST_ID_FB", prevFb);
+      restoreEnv("AWEBER_LIST_ID_TAROT", prevTarot);
+      restoreEnv("AWEBER_LIST_ID_TAROT_MONEY", prevMoney);
+      restoreEnv("AWEBER_LIST_ID_TAROT_SOULMATE", prevSoul);
     }
   });
 });
 
+function restoreEnv(key: string, value: string | undefined): void {
+  if (value === undefined) delete process.env[key];
+  else process.env[key] = value;
+}
+
 describe("English server golden-proof — V1 upsell shipping countries", () => {
   it("today's exact allowed_countries list for upsell1 (Protection Ritual) and upsell2 (Manifestation Bracelet)", () => {
-    const src = readFileSync(new URL("../../server/routes.ts", import.meta.url), "utf8");
     // Both V1 upsell checkout blocks ship the identical literal today. Matching the
     // literal (rather than hand-copying it twice) means this test fails the moment
     // either block's list changes without needing to track line numbers.
-    const matches = [...src.matchAll(/allowed_countries:\s*\[([^\]]+)\]/g)].map((m) =>
+    const matches = [...ROUTES_SRC.matchAll(/allowed_countries:\s*\[([^\]]+)\]/g)].map((m) =>
       m[1].split(",").map((s) => s.trim().replace(/["']/g, "")).filter(Boolean),
     );
     const v1List = ["US", "CA", "GB", "AU", "NZ", "SG"];
