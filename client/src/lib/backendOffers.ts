@@ -26,6 +26,7 @@ import { TEA_READING_UPSELL1, TEA_READING_UPSELL2 } from "./upsellCopy/teaReadin
 import { SOULMATE_INITIALS_UPSELL1, SOULMATE_INITIALS_UPSELL2 } from "./upsellCopy/soulmateInitials";
 import { UNSENT_LETTER_UPSELL1, UNSENT_LETTER_UPSELL2 } from "./upsellCopy/unsentLetter";
 import { LUCKY_NUMBERS_UPSELL1, LUCKY_NUMBERS_UPSELL2 } from "./upsellCopy/luckyNumbers";
+import { pick } from "@/lib/i18n";
 
 interface BackendOfferCopy {
   upsell1: Upsell1Copy;
@@ -47,11 +48,11 @@ function offerFor(pathname?: string): BackendOfferCopy | undefined {
 // Resolved from the URL, like every other per-funnel behaviour in the shared V1
 // components.
 export function upsell1Copy(pathname?: string): Upsell1Copy {
-  return offerFor(pathname)?.upsell1 ?? V1_UPSELL1;
+  return offerFor(pathname)?.upsell1 ?? pick("upsell1.v1", V1_UPSELL1);
 }
 
 export function upsell2Copy(pathname?: string): Upsell2Copy {
-  return offerFor(pathname)?.upsell2 ?? V1_UPSELL2;
+  return offerFor(pathname)?.upsell2 ?? pick("upsell2.v1", V1_UPSELL2);
 }
 
 /**
