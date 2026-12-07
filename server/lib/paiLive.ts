@@ -48,6 +48,7 @@ import {
   addUpsell2Subscriber,
 } from './aweber';
 import { requestCurrency, localeMetadata, requestLocale } from './locale';
+import { resolveLocale, type LocaleCode } from '@shared/locales';
 import {
   db,
   updateStripeData,
@@ -1010,6 +1011,8 @@ interface Fulfil {
   currency: string;
   /** Given on the card page; the 1-click path collects it afterwards, as Stripe's does. */
   shipping?: ShippingInput;
+  /** The ORIGINAL order's language (main metadata.locale) — for the PostHog event. */
+  locale: LocaleCode;
 }
 
 /**
@@ -1051,6 +1054,9 @@ async function fulfilUpsell(f: Fulfil, deps: PaiLiveDeps): Promise<void> {
       product: spec.product,
       payment_method: f.initiator === 'mit' ? 'paymentsai_1click' : 'paymentsai_card',
       payment_gateway: 'paymentsai',
+      // The order's language (2026-12-07), same as the main sale event — from the
+      // ORIGINAL order's metadata, never the request cookie (stale-cookie safe).
+      locale: f.locale,
       amount_cents: spec.cents,
       ...(spec.braceletType ? { amount_variant: spec.braceletType } : {}),
       payment_intent_id: f.txnId,
@@ -1254,6 +1260,7 @@ async function chargeUpsellMit(body: UpsellBody, spec: UpsellSpec, deps: PaiLive
         gclid: mainMd.gclid || undefined,
         noemail: mainMd.noemail === '1',
         initiator: 'mit',
+        locale: resolveLocale(mainMd.locale),
       },
       deps,
     );
@@ -1470,6 +1477,7 @@ async function finishCardUpsell(
       gclid: mainMd.gclid || undefined,
       noemail: mainMd.noemail === '1',
       initiator: 'cit',
+      locale: resolveLocale(mainMd.locale),
       shipping,
     },
     deps,

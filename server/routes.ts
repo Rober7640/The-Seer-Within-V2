@@ -3274,6 +3274,8 @@ export async function registerRoutes(
             step: "upsell1",
             product: "protection_ritual",
             payment_method: "stripe_1click",
+            // The order's language (2026-12-07), same as the main sale event.
+            locale: resolveLocale(session.metadata?.locale),
             // Additive (2026-10-12): names the processor, as the Payments.AI arm does.
             payment_gateway: "stripe",
             amount_cents: upsell1Cents,
@@ -4027,6 +4029,8 @@ export async function registerRoutes(
             step: "upsell2",
             product: "manifestation_bracelet",
             payment_method: "stripe_1click",
+            // The order's language (2026-12-07), same as the main sale event.
+            locale: resolveLocale(session.metadata?.locale),
             // Additive (2026-10-12): names the processor, as the Payments.AI arm does.
             payment_gateway: "stripe",
             amount_cents: amount,
