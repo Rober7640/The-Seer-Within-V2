@@ -93,10 +93,10 @@ Hook: Tonight the clearing takes out the old hurt and leaves a space. Rose quart
 - Tonight, while I'm doing your clearing, I'll keep your bracelet on my altar.
 - Once the old hurt is out, I set the rose quartz to you. Then it's ready to fill that space with love.
 - After that, it works on its own. All you do is wear it.
-- On your left wrist, {firstName}. Always the left. That's your receiving side.
+- On your right wrist, {firstName}. Always the right. That's your broadcasting side. The love it holds goes out from you, and love finds its way back to you.
 
 ## RITUAL_PATH_A_EXTRA
-- Both go on your left, {firstName}. Your lava stone keeps out what isn't yours, and your rose quartz fills that space with love.
+- Lava stone on your left, rose quartz on your right. One keeps out what isn't yours. The other sends love out, so love finds its way to you.
 
 ## WHAT_RECEIVE
 - It ships within 48 hours, already set to you, {firstName}. It's the same for every woman I send one to.
@@ -164,7 +164,8 @@ Hook: Tonight the clearing takes out the old hurt and leaves a space. Rose quart
 
 ## SHIPPING_CONFIRMED
 - It's all set, {firstName}.
-- When your bracelet arrives, put it on your left wrist. Always the left.
+- When your bracelet arrives, put it on your right wrist. Always the right.
+- Your left hand takes in. Your right hand sends out. With rose quartz on your right, what goes out from you is love, and love is what finds you.
 - That's all you do. The rose quartz does the rest.
 - Watch your inbox. Your clearing reading arrives within 24 hours.
 - Thank you for trusting me with this, dear. I'll be thinking of you tonight while I work.
@@ -221,7 +222,7 @@ RITUAL_INSTRUCTION bubble 2:
 - Once what's in your way is out, I set the rose quartz to you. Then it's ready to fill that space with love for yourself.
 
 RITUAL_PATH_A_EXTRA:
-- Both go on your left, {firstName}. Your lava stone keeps out what isn't yours, and your rose quartz fills that space with love for yourself.
+- Lava stone on your left, rose quartz on your right. One keeps out what isn't yours. The other fills you with love for yourself, and the people around you feel it.
 
 WHAT_RECEIVE bubble 3:
 - And your friends will see it. One of them will say, "You don't sell yourself short anymore."
@@ -278,7 +279,7 @@ RITUAL_INSTRUCTION bubble 2:
 - Once what's in your way is out, I set the rose quartz to you. Then it's ready to fill that space with love for yourself.
 
 RITUAL_PATH_A_EXTRA:
-- Both go on your left, {firstName}. Your lava stone keeps out what isn't yours, and your rose quartz fills that space with love for yourself.
+- Lava stone on your left, rose quartz on your right. One keeps out what isn't yours. The other fills you with love for yourself, and the people around you feel it.
 
 WHAT_RECEIVE bubble 3:
 - And your friends will see it. One of them will say, "You seem so sure of yourself lately."
@@ -304,7 +305,7 @@ AFTER_Q2 more, bubble 1:
 - The space is the only picture. Nothing explains it with a second one. The Aphrodite story is left out on purpose: it would be a second picture of hurt turning into love, about someone else. The history (Mesopotamia, the Romans) is said flatly, as fact, with no meaning hung on it.
 - The trap. No line says or hints that the hurt, or the block, could come back or that anything else could fill the space. Path B and SOFT_DECLINE only say the clearing takes the hurt out, as promised; unlike the magnet arm, they don't say "it stays out", because that alone raises the thought. "Softening an old hurt" is also left out of the stone's lore: it would suggest hurt is still there after the clearing. Both AI prompts carry the ban, and the server check drops any AI reply with "come back", "return" or "move back".
 - Lava stone (Path A) is only ever "keeps out what isn't yours", so it reads right after today's Upsell 1 and after hook 6 (the filter).
-- Left wrist, her receiving side, as the original already calls it (PATH_A_OPEN 2, RITUAL_INSTRUCTION 4, SHIPPING_CONFIRMED 2). Path A: both on the left, one plain line with two jobs (RITUAL_PATH_A_EXTRA).
+- Right wrist, her broadcasting side, as the original's own lore has it (U1: the left hand receives; original U2: the right side broadcasts). Operator, 2026-12-07: rose quartz goes on the right so it sends love out and love finds her. Path A: lava stone left, rose quartz right, one plain line with two jobs (RITUAL_PATH_A_EXTRA), the same pairing the original promises.
 - Her part is to put it on. No sentence to say, no daily ritual, and nothing else in the box. The small print lists only the bracelet and free shipping.
 - Bracelet photo shows after INTRODUCE bubble 5 ("You are, {firstName}. I saw it while we were talking."), and STONES bubble 1 ("Look at it") refers to it. The repo has `client/public/products/rose-quartz-1.jpg` to `-3.jpg`; the operator should confirm that's the bracelet that ships.
 - The candle appears once, RITUAL_INSTRUCTION bubble 1, only for a buyer who saw it bend at her name in /fb chat B: "Tonight, while I'm doing your clearing, I'll keep your bracelet beside the candle that bent at your name." Everyone else gets the altar line as written.

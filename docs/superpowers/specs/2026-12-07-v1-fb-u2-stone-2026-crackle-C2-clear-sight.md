@@ -166,6 +166,7 @@ Hook: Clear quartz is the stone of clear sight. Tonight I set it so you stop sec
 ## SHIPPING_CONFIRMED
 - It's all set, {firstName}. Your Clear Sight Bracelet is on its way.
 - Remember, wear it on your right wrist. Always the right.
+- Your left hand takes in. Your right hand is the one you say yes with. With clear quartz on it, every yes is one you can trust.
 - That's all you do. The stone does the rest.
 - Watch your inbox. Your clearing reading arrives within 24 hours.
 - Thank you for trusting me with this sacred work, {firstName}.
