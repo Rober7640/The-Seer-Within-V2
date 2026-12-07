@@ -28,6 +28,9 @@ const LEGACY_KEYS = [
 ] as const;
 
 const NEW_KEYS = ['price_variant', 'purchase_type'] as const;
+// Added 2026-12-07: the order's language, so French / Mexican Spanish revenue is
+// separable from English /fb in a PostHog Trends insight (all three are funnel=fb).
+const LOCALE_KEYS = ['locale'] as const;
 
 // Added 2026-09-18 with the Stripe/Payments.AI split. Kept as its own set rather
 // than folded into NEW_KEYS so the sliding-close additions of 2026-07-14 stay
@@ -165,7 +168,7 @@ describe('REGRESSION — existing funnels emit exactly what they emitted before'
         product, metadata: {}, amountCents: 100, stripeSessionId: 'cs', paymentGateway: 'stripe', email: 'e@e.com',
       })!;
       const keys = Object.keys(ev.properties).sort();
-      assert.deepEqual(keys, [...LEGACY_KEYS, ...NEW_KEYS, ...GATEWAY_KEYS, ...SRC_KEYS].sort(), `property set changed for ${product}`);
+      assert.deepEqual(keys, [...LEGACY_KEYS, ...NEW_KEYS, ...GATEWAY_KEYS, ...SRC_KEYS, ...LOCALE_KEYS].sort(), `property set changed for ${product}`);
       // src is null when no marker is present (normal buyer) — always present, safe to filter.
       assert.equal(ev.properties.src, null, `src should default null for ${product}`);
     }
@@ -291,5 +294,36 @@ describe('gateway split — Payments.AI sales are distinguishable from Stripe on
       return acc;
     }, {});
     assert.deepEqual(byGateway, { stripe: 3500, paymentsai: 7000 });
+  });
+});
+
+describe('locale — French / Mexican Spanish revenue separable from English /fb', () => {
+  const ev = (metadata: Record<string, string | undefined>) =>
+    buildPurchaseEvent({
+      product: 'energy_clearing_ritual', metadata, amountCents: 3500,
+      stripeSessionId: 'cs_1', paymentGateway: 'stripe', email: 'e@e.com',
+    })!.properties;
+
+  it('carries the order language from metadata.locale', () => {
+    assert.equal(ev({ locale: 'fr-FR' }).locale, 'fr-FR');
+    assert.equal(ev({ locale: 'es-US' }).locale, 'es-US');
+  });
+
+  it('an English order (no metadata.locale) reports en — always present, safe to filter', () => {
+    assert.equal(ev({}).locale, 'en');
+  });
+
+  it('an unknown / junk locale falls back to en, never passes through raw', () => {
+    assert.equal(ev({ locale: 'xx-YY' }).locale, 'en');
+  });
+
+  it('every tracked product carries it (main + upsell fallback checkouts)', () => {
+    for (const product of Object.keys(TRACKED_PRODUCTS)) {
+      const p = buildPurchaseEvent({
+        product, metadata: { locale: 'es-US' }, amountCents: 100,
+        stripeSessionId: 'cs', paymentGateway: 'paymentsai', email: 'e@e.com',
+      })!.properties;
+      assert.equal(p.locale, 'es-US', product);
+    }
   });
 });

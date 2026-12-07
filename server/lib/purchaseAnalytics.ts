@@ -26,6 +26,7 @@
 
 import { funnelDefForParam } from '@shared/funnelConfig';
 import type { PaymentGateway } from '@shared/schema';
+import { resolveLocale } from '@shared/locales';
 
 interface TrackedProduct {
   funnel: 'soulmate' | null;
@@ -138,6 +139,13 @@ export function buildPurchaseEvent(input: PurchaseEventInput): PurchaseEvent | n
       // main offer. Additive and schemaless: absent on normal orders → null, so every
       // existing insight keyed on the properties above keeps working untouched.
       src: md.src ?? null,
+
+      // locale: the order's language (2026-12-07). French, Mexican Spanish and English
+      // /fb all report funnel='fb', so this is the only property that separates their
+      // revenue in a Trends insight. From metadata.locale (stamped at checkout by
+      // localeMetadata; absent on English orders) → always present: 'en' | 'fr-FR' |
+      // 'es-US'. Additive, so every existing insight keeps working untouched.
+      locale: resolveLocale(md.locale),
     },
   };
 }
