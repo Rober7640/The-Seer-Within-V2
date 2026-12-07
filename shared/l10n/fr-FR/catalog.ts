@@ -315,6 +315,8 @@ export const CATALOG: Readonly<Record<string, string>> = {
  "Thank You, {firstName}": "Merci, {firstName}",
  "Thank you, {firstName}. I'm honored you trust me with this.": "Merci, {firstName}. C'est un honneur que vous me confiiez ça.",
  "Thank you, {firstName}. The link is complete.": "Merci, {firstName}. Le lien est établi.",
+ // /fb chat-flow B drops "The link is complete." (useConversation.ts) — B is live for French since 7 Dec.
+ "Thank you, {firstName}.": "Merci, {firstName}.",
  "Thanks — you're signed up for texts from The Seer Within. Reply STOP at any time to opt out.": "Merci, vous êtes bien inscrite aux SMS de The Seer Within. Répondez STOP à tout moment pour vous désinscrire.",
  "That carries the whole of it — the hours in ritual tonight, the tracing and sealing, and every page of your reading after. Nothing rushed, nothing skipped.": "Elle couvre tout : les heures de rituel ce soir, le fil que je remonte et ce que je scelle, puis chaque page de votre étude. Rien de bâclé, rien de laissé de côté.",
  "That didn't go through, dear. Give it a moment and try once more.": "Le paiement n'a pas abouti. Attendez juste un petit instant, puis réessayez.",
