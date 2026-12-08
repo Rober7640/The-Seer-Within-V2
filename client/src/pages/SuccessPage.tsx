@@ -9,6 +9,7 @@ import { trackGAdsPurchase } from "../lib/gtm";
 import { currentFunnel } from "../lib/funnel";
 import { t } from "@/lib/i18n";
 import { tx } from "@/lib/rich";
+import { parseU2Stone, U2_BRACELET_INFO } from "@shared/u2Bracelets";
 
 // Functional tag is campaign=v1-ty-luna (the server keys the 1,800-coin grant off it);
 // utm_* are analytics-only. Module-scoped so the effect can reference it without
@@ -29,6 +30,8 @@ interface OrderData {
   upsellAmount: number | null;
   upsell2Purchased: boolean;
   upsell2Amount: number | null;
+  // /fb Upsell 2 stone test: which bracelet she bought ("manifestation" for everyone else).
+  upsell2Bracelet?: string;
 }
 
 export default function SuccessPage() {
@@ -301,12 +304,23 @@ export default function SuccessPage() {
               <div className="flex items-start gap-3 p-4 bg-white/5 rounded-lg">
                 <Gem className="w-5 h-5 text-yellow-400 mt-0.5 flex-shrink-0" />
                 <div>
-                  <p className="text-white font-medium">
-                    {t("Manifestation Bracelet")}
-                  </p>
-                  <p className="text-purple-200/70 text-sm">
-                    {t("Your 8-stone bracelet ships within 48 hours")}
-                  </p>
+                  {/* /fb Upsell 2 stone test: a stone buyer sees her own bracelet's line
+                      (English only); everyone else sees today's, unchanged. */}
+                  {(() => {
+                    const stone = parseU2Stone(orderData?.upsell2Bracelet);
+                    return (
+                      <>
+                        <p className="text-white font-medium">
+                          {stone ? U2_BRACELET_INFO[stone].successTitle : t("Manifestation Bracelet")}
+                        </p>
+                        <p className="text-purple-200/70 text-sm">
+                          {stone
+                            ? U2_BRACELET_INFO[stone].successLine
+                            : t("Your 8-stone bracelet ships within 48 hours")}
+                        </p>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             )}

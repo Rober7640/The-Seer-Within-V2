@@ -175,11 +175,30 @@ export interface Upsell2Copy {
   revealFallback?: string;
   personalizeFallback?: string;
   // Which prompt pair /api/upsell2/reading writes the two AI beats with. Unset ⇒ the field
-  // is not sent at all, so the request is byte-identical to today's.
-  aiPrompts?: "magnet";
+  // is not sent at all, so the request is byte-identical to today's. "crackle" / "rose": the
+  // /fb Upsell 2 stone test's arms B and C (v1_fb_u2_stone_2026).
+  aiPrompts?: "magnet" | "crackle" | "rose";
   // One extra bubble after bubble 1 of SUCCESS_HAS_SHIPPING / SUCCESS_NEEDS_SHIPPING, for a
   // $47 (full-price) buyer only; the $30 downsell accept never plays it. Unset ⇒ none.
   fullPriceSuccessExtra?: string;
+  // ── Optional bracelet fields (the /fb Upsell 2 stone test, v1_fb_u2_stone_2026, first).
+  // ⛔ Unset ⇒ exactly today for every other caller: no `bracelet` on the charge (so the
+  // server charges and ships the eight-stone Manifestation Bracelet), today's photo, today's
+  // $47 card header and small print, today's $30 card small print, and today's shipping-form
+  // label. V1_UPSELL2, the magnet arm, the retarget copy and every backend offer set none.
+  //
+  // The bracelet this script SELLS. Sent with the charge, so she is charged for and shipped
+  // the bracelet she saw (shared/u2Bracelets.ts).
+  bracelet?: "crackle" | "rose";
+  // The photo shown after INTRODUCE. Unset ⇒ the page's own (today's eight-stone photo).
+  braceletImage?: string;
+  // The $47 card's italic line above the button, and its small print under it.
+  ctaHeadline?: string;
+  ctaPriceNote?: string;
+  // The $30 card's small print (its italic line is downsellReassurance, above).
+  downsellPriceNote?: string;
+  // The shipping form's product label ("Where should I send your <label>?").
+  shippingLabel?: string;
   placeholderNames: readonly string[];
 }
 
