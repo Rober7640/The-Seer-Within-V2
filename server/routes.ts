@@ -202,6 +202,8 @@ import { localeDef, resolveLocale, type LocaleCode } from "@shared/locales";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
 import { evelynTyPersonaFor, isEvelynTyConversation, resolveEvelynTyHandoff } from "./lib/evelynThankyouGift";
+import { TY_DECK_TODAY, chargeTyDeck, tyDeckForOrder } from "./lib/tyDeck";
+import { tyDeckChargeLiveDeps, tyDeckLiveDeps } from "./lib/tyDeckLive";
 import {
   couldBeRetargetOrder,
   lookupRetargetOrder,
@@ -2807,6 +2809,10 @@ export async function registerRoutes(
         upsellAmount: conversation.upsellAmount || null,
         upsell2Purchased: conversation.upsell2Purchased || false,
         upsell2Amount: conversation.upsell2Amount || null,
+        // The thank-you page deck (v1_ty_deck_2026), so its order row + confirmed state
+        // survive a reload.
+        tyDeckPurchased: conversation.tyDeckPurchased === true,
+        tyDeckShipsWith: conversation.tyDeckPurchased === true ? conversation.tyDeckShipsWith ?? null : null,
       });
     } catch (error) {
       logger.error("Get order details error:", error);
@@ -2865,6 +2871,30 @@ export async function registerRoutes(
       logger.error("Luna TY handoff error:", error);
       return res.status(500).json({ error: "Failed to build Luna handoff" });
     }
+  });
+
+  // THANK-YOU PAGE DECK A vs B (v1_ty_deck_2026) — does this /fb buyer's thank-you page
+  // show the free Classic Rider-Waite deck box ($9.99 postage)? Asked by the /fb success
+  // page on load; assign + exposure in the same call, for eligible buyers only (read off
+  // her order row and her Stripe session: /fb, English, USD, a `cs_` order). Every
+  // failure answers A (no box). A bought order answers the confirmed state.
+  // Logic + tests: server/lib/tyDeck.ts; wiring: server/lib/tyDeckLive.ts.
+  app.get("/api/ty-deck", async (req: Request, res: Response) => {
+    res.set("Cache-Control", "no-store");
+    try {
+      return res.json(await tyDeckForOrder(req.query.session_id, tyDeckLiveDeps));
+    } catch (error) {
+      logger.warn("ty-deck assign failed (falling back to no box):", error);
+      return res.json(TY_DECK_TODAY);
+    }
+  });
+
+  // The deck's 1-tap charge: $9.99 off-session to the card she just used, ONCE per order
+  // (a second Yes returns the first payment id), product `ty_tarot_deck`. Modelled on
+  // POST /api/upsell2/charge; never touches the Upsell 2 path.
+  app.post("/api/ty-deck/charge", async (req: Request, res: Response) => {
+    const r = await chargeTyDeck(req.body, tyDeckChargeLiveDeps);
+    return res.status(r.status).json(r.body);
   });
 
   // Verify and confirm fallback upsell purchase (server-side Stripe verification)
