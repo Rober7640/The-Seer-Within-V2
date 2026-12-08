@@ -62,6 +62,8 @@ import {
   saveShipping2Address,
 } from './db';
 import { assign, hashEmail } from './experiments';
+import { chargeBraceletFor } from './fbU2Stone';
+import { u2BraceletInfo, type U2Bracelet } from '@shared/u2Bracelets';
 import { posthog } from './posthog';
 import { buildPurchaseEvent } from './purchaseAnalytics';
 import { fireStripePurchaseEvent } from './facebook';
@@ -912,6 +914,16 @@ interface UpsellSpec {
   cents: number;
   /** upsell2 only: 'full' | 'downsell' — the bracelet tier. */
   braceletType?: 'full' | 'downsell';
+  /**
+   * upsell2 only (/fb Upsell 2 stone test): WHICH bracelet ships. `product` stays
+   * 'manifestation_bracelet' on every arm. Unset ⇒ manifestation, and nothing new is written.
+   */
+  bracelet?: U2Bracelet;
+}
+
+/** A stone (crackle / rose) or undefined: only a stone adds anything to what Payments.AI gets. */
+function stoneOf(spec: UpsellSpec): U2Bracelet | undefined {
+  return spec.bracelet && spec.bracelet !== 'manifestation' ? spec.bracelet : undefined;
 }
 
 /**
@@ -1026,7 +1038,7 @@ async function fulfilUpsell(f: Fulfil, deps: PaiLiveDeps): Promise<void> {
     await markUpsellPurchased(f.orderId, f.txnId, spec.cents);
     if (f.shipping) await saveShippingAddress(f.orderId, f.shipping);
   } else {
-    await markUpsell2Purchased(f.orderId, f.txnId, spec.cents, spec.braceletType ?? 'full');
+    await markUpsell2Purchased(f.orderId, f.txnId, spec.cents, spec.braceletType ?? 'full', spec.bracelet);
     if (f.shipping) await saveShipping2Address(f.orderId, f.shipping);
   }
   // Card page: the address came with the payment — put it on the transaction, as
@@ -1059,6 +1071,8 @@ async function fulfilUpsell(f: Fulfil, deps: PaiLiveDeps): Promise<void> {
       locale: f.locale,
       amount_cents: spec.cents,
       ...(spec.braceletType ? { amount_variant: spec.braceletType } : {}),
+      // /fb Upsell 2 stone test: which bracelet (upsell 2 only; product is kept).
+      ...(spec.step === 'upsell2' ? { bracelet: spec.bracelet ?? 'manifestation' } : {}),
       payment_intent_id: f.txnId,
       email: f.email,
       email_gate: f.noemail ? 'off' : 'on',
@@ -1136,7 +1150,9 @@ async function fulfilUpsell(f: Fulfil, deps: PaiLiveDeps): Promise<void> {
       const base = f.noemail
         ? ['seer-within-upsell2', `bracelet-${type}`, 'noemail']
         : ['seer-within-upsell2', `bracelet-${type}`];
-      const u2Tags = [...deps.fbifyAweberTags(base, f.funnel), PAI_TAG];
+      // A stone buyer also gets her bracelet's own tag (shared/u2Bracelets.ts); none otherwise.
+      const stoneTag = u2BraceletInfo(spec.bracelet).aweberTag;
+      const u2Tags = [...deps.fbifyAweberTags(base, f.funnel), PAI_TAG, ...(stoneTag ? [stoneTag] : [])];
       logger.info(`[pai-live] AWeber upsell-2 list ← ${f.txnId} tags=${u2Tags.join(',')} shipping=${ship ? 'yes' : 'no'}`);
       await addUpsell2Subscriber({
         email: f.email,
@@ -1144,6 +1160,7 @@ async function fulfilUpsell(f: Fulfil, deps: PaiLiveDeps): Promise<void> {
         stripeOrderId: f.txnId,
         tags: u2Tags,
         shipping: ship,
+        bracelet: stoneOf(spec),
       });
     } catch (err) {
       logger.error('[pai-live] upsell2 AWeber error', { err: String(err) });
@@ -1160,9 +1177,14 @@ function upsellMetadata(
   mainMd: Record<string, string>,
   flow: '1click' | 'card',
 ): Record<string, string> {
+  const stone = stoneOf(spec);
   return {
     product: spec.product,
     type: spec.braceletType ?? spec.step,
+    // /fb Upsell 2 stone test: a stone only. 🔴 Payments.AI silently drops keys it hasn't
+    // enabled, so this is NOT the record: the DB column and AWeber are (and the card page
+    // carries the bracelet through 3DS itself). Manifestation orders send today's keys.
+    ...(stone ? { bracelet: stone } : {}),
     originalSession: orderId,
     flow,
     ...(funnel ? { funnel } : {}),
@@ -1273,14 +1295,32 @@ export function chargeUpsell1Pai(body: UpsellBody, cents: number, deps: PaiLiveD
 }
 
 export function chargeUpsell2Pai(
-  body: UpsellBody & { type: 'full' | 'downsell' },
+  // `bracelet` is already checked against the order by the caller (/api/upsell2/charge).
+  body: UpsellBody & { type: 'full' | 'downsell'; bracelet?: U2Bracelet },
   deps: PaiLiveDeps,
 ): Promise<UpsellReply> {
   return chargeUpsellMit(
     body,
-    { step: 'upsell2', product: 'manifestation_bracelet', cents: upsell2Cents(body.type), braceletType: body.type },
+    {
+      step: 'upsell2',
+      product: 'manifestation_bracelet',
+      cents: upsell2Cents(body.type),
+      braceletType: body.type,
+      ...(body.bracelet ? { bracelet: body.bracelet } : {}),
+    },
     deps,
   );
+}
+
+/**
+ * The bracelet a card-page payment is for: what the page sends (it read it from the URL the
+ * fallback built, and keeps it through 3DS), accepted only for an order the stone test could
+ * have shown it to. Anything else ⇒ manifestation (with a warning for a refused stone).
+ */
+function cardBracelet(requested: unknown, convo: Conversation, orderId: string): U2Bracelet {
+  const { bracelet, warning } = chargeBraceletFor(requested, convo);
+  if (warning) logger.warn(`[pai-live] upsell2 bracelet: ${warning}`, { orderId });
+  return bracelet;
 }
 
 /** Where the card page sends her once the upsell is paid — what Stripe's fallback does. */
@@ -1312,6 +1352,8 @@ export async function payUpsellWithCard(
     step: UpsellStep;
     cents: number;
     braceletType?: 'full' | 'downsell';
+    /** upsell2 only: the bracelet the page shows (validated against the order here). */
+    bracelet?: unknown;
     cardToken: string;
     shipping?: ShippingInput;
     returnUrl: string;
@@ -1333,6 +1375,7 @@ export async function payUpsellWithCard(
     }
     const { convo } = loaded;
     spec.cents = testBuyerCents(convo.email, spec.cents);
+    if (spec.step === 'upsell2') spec.bracelet = cardBracelet(args.bracelet, convo, args.orderId);
     const cfg = liveConfig();
     const guard = await assertCitApproved(args.orderId, cfg);
     if (!guard.approved) return { kind: 'error', message: 'We could not find your order.' };
@@ -1388,6 +1431,8 @@ export async function completeUpsellWithCard(
     step: UpsellStep;
     transactionId: string;
     shipping?: ShippingInput;
+    /** upsell2 only: the bracelet the page kept through 3DS (Payments.AI may drop it). */
+    bracelet?: unknown;
   },
   deps: PaiLiveDeps,
 ): Promise<CardUpsellOutcome | { kind: 'waiting' }> {
@@ -1430,6 +1475,9 @@ export async function completeUpsellWithCard(
           product: 'manifestation_bracelet',
           cents,
           braceletType: md.type === 'downsell' ? 'downsell' : 'full',
+          // The transaction's own `bracelet` once Payments.AI keeps it; until then, what the
+          // page carried through 3DS. Either way checked against the order.
+          bracelet: cardBracelet(md.bracelet ?? args.bracelet, convo, args.orderId),
         };
     return finishCardUpsell(spec, args.orderId, convo, settled, mainMd, args.shipping, deps, {
       gateway: 'paymentsai',

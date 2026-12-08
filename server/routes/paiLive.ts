@@ -36,6 +36,8 @@ import { getConversationByStripeSession } from '../lib/db';
 import { getVariantForEmail } from '../lib/priceVariant';
 import { funnelDefForParam } from '@shared/funnelConfig';
 import { isPaiOrderId } from '@shared/paymentGateway';
+import { u2BraceletInfo } from '@shared/u2Bracelets';
+import { chargeBraceletFor } from '../lib/fbU2Stone';
 
 /** A shipping address from the card page, or undefined if it is not a complete one. */
 function shippingOf(raw: unknown): ShippingInput | undefined {
@@ -77,6 +79,22 @@ const UPSELL_NAMES: Record<UpsellStep, Record<'full' | 'downsell', string>> = {
   upsell1: { full: 'Protection Ritual + Volcanic Stone', downsell: 'Protection Ritual + Volcanic Stone' },
   upsell2: { full: 'Manifestation Bracelet', downsell: 'Manifestation Bracelet (Standard)' },
 };
+
+/**
+ * The product name the card page shows. Upsell 2 on the /fb stone test names the bracelet the
+ * chat sold (`?bracelet=` on the URL the fallback built), accepted only for an order the test
+ * could have shown it to; everything else is UPSELL_NAMES, exactly as before.
+ */
+function upsellName(
+  step: UpsellStep,
+  type: 'full' | 'downsell',
+  bracelet: unknown,
+  convo: Parameters<typeof chargeBraceletFor>[1],
+): string {
+  if (step !== 'upsell2') return UPSELL_NAMES[step][type];
+  const { bracelet: b } = chargeBraceletFor(bracelet, convo);
+  return b === 'manifestation' ? UPSELL_NAMES.upsell2[type] : u2BraceletInfo(b).paiName[type];
+}
 
 function requestOrigin(req: Request): string {
   const proto = String(req.headers['x-forwarded-proto'] ?? req.protocol).split(',')[0].trim();
@@ -219,7 +237,7 @@ export function createPaiLiveRouter(deps: PaiLiveDeps): Router {
           : `${deps.funnelPath('/success', funnel)}?session_id=${encodeURIComponent(orderId)}`,
       step,
       type,
-      productName: UPSELL_NAMES[step][type],
+      productName: upsellName(step, type, req.query.bracelet, convo),
       cents: await upsellCents(convo.email, step, type),
       alreadyPurchased: !!bought,
       // Upsell 2 reuses upsell 1's address when there is one (Path A) — never shown.
@@ -250,6 +268,8 @@ export function createPaiLiveRouter(deps: PaiLiveDeps): Router {
           step,
           cents: await upsellCents(convo.email, step, type),
           braceletType: type,
+          // /fb Upsell 2 stone test: checked against the order inside payUpsellWithCard.
+          bracelet: req.body?.bracelet,
           cardToken,
           shipping,
           // Carries no order data: the page keeps the order, step and type in this
@@ -283,7 +303,7 @@ export function createPaiLiveRouter(deps: PaiLiveDeps): Router {
     }
     try {
       const out = await completeUpsellWithCard(
-        { orderId, step, transactionId, shipping: shippingOf(req.body?.shipping) },
+        { orderId, step, transactionId, shipping: shippingOf(req.body?.shipping), bracelet: req.body?.bracelet },
         deps,
       );
       switch (out.kind) {

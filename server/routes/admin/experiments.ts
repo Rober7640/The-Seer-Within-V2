@@ -50,6 +50,7 @@ import {
   V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY,
   V1_FB_U1_COPY_EXPERIMENT_KEY,
   V1_FB_U2_COPY_EXPERIMENT_KEY,
+  V1_FB_U2_STONE_EXPERIMENT_KEY,
   PERSONA_PROMPT_KEY_PREFIX,
   isPersonaPromptKey,
 } from '../../lib/experiments';
@@ -170,12 +171,15 @@ export function upsell1PayloadCheck(
 }
 
 // `upsell2_funnel` (tallyUpsell2: exposure ⋈ conversations via context.conversationId, split
-// by the path on the exposure) is wired to the one key that logs its own Upsell 2 exposures
-// with that conversationId and path: the /fb Upsell 2 copy test (GET /api/fb/u2-copy, at
-// chat start). Any other key would run inert (status=running but never applied or logged),
-// so it is refused, on create AND on edit. Its arms carry no price: Upsell 2 is $47 / $30
-// for every V1 order.
-export const UPSELL2_FUNNEL_KEYS: readonly string[] = [V1_FB_U2_COPY_EXPERIMENT_KEY];
+// by the path on the exposure) is wired to the keys that log their own Upsell 2 exposures
+// with that conversationId and path: the /fb Upsell 2 copy test (GET /api/fb/u2-copy) and
+// the /fb Upsell 2 stone test (GET /api/fb/u2-stone), both at chat start. Any other key
+// would run inert (status=running but never applied or logged), so it is refused, on create
+// AND on edit. Their arms carry no price: Upsell 2 is $47 / $30 for every V1 order.
+export const UPSELL2_FUNNEL_KEYS: readonly string[] = [
+  V1_FB_U2_COPY_EXPERIMENT_KEY,
+  V1_FB_U2_STONE_EXPERIMENT_KEY,
+];
 
 export function upsell2FunnelKeyError(key: string): string | null {
   return UPSELL2_FUNNEL_KEYS.includes(key)
@@ -714,12 +718,26 @@ router.get('/:key/results', async (req: Request, res: Response) => {
         });
       }
       const u2 = await tallyUpsell2({ key, startISO, controlKey, treatmentKey });
+      // A third arm (the stone test's C) gets its own result against the control, with an SRM
+      // verdict on the two arms' configured weights (lifetime: once running, the stone test's
+      // weights are never edited).
+      const weightOf = (k: string) => exp.variants?.find((v) => v.key === k)?.weight ?? 0;
+      const upsell2Pairs = u2.upsell2Pairs.map((p) => {
+        const wA = weightOf(p.control);
+        const wB = weightOf(p.treatment);
+        return {
+          ...p,
+          srm: p.srm && wA > 0 && wB > 0 ? { ...p.srm, ...srmVerdict(p.srm.aViewers, p.srm.bViewers, wA, wB) } : p.srm,
+        };
+      });
       return res.json({
         experiment: meta,
         started: true,
         params,
         rows: u2.rows,
         upsell2Detail: u2.upsell2Detail,
+        upsell2Pairs,
+        upsell2Mismatch: u2.upsell2Mismatch,
         srm: await augmentSrm(u2.srm, exp.variants, exp, controlKey, treatmentKey),
         significance: u2.significance,
         progress: await progressOf(exp, key),

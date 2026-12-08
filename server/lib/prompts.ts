@@ -2642,6 +2642,207 @@ export function magnetReplyProblem(
 }
 
 // ============================================
+// UPSELL 2: /fb Upsell 2 STONE test (v1_fb_u2_stone_2026), ARMS B (crackle) AND C (rose) ONLY
+// ============================================
+// Today's prompts and the magnet pair above stay byte-identical (prompts.u2Magnet.test.ts and
+// prompts.u2Stone.test.ts pin them). These four are written from the two [AI: ...] lines of
+// each stone script and only ever run for a request that says copy: "crackle" | "rose":
+//   docs/superpowers/specs/2026-12-07-v1-fb-u2-stone-2026-crackle-C2-clear-sight.md
+//   docs/superpowers/specs/2026-12-07-v1-fb-u2-stone-2026-rose-R2-fill-the-space.md
+//
+// Built in the shape of the magnet prompts: the same plain voice block (MAGNET_VOICE) and the
+// same "What she told you" block, no EVELYN_BASE_PROMPT, and no "Say something like" or other
+// quoted sample line (the model copies them). claude.ts checks every reply with
+// stoneReplyProblem and, on a broken rule, answers no messages so the page plays the script's
+// own fallback line.
+
+/** The words each stone beat bans (stems are matched by stoneReplyProblem). */
+export const STONE_BANNED_WORDS = {
+  crackle: {
+    reveal: [...MAGNET_BANNED_WORDS, 'manifest'],
+    personalize: [...MAGNET_BANNED_WORDS, 'manifest', 'amplify'],
+  },
+  rose: {
+    reveal: [...MAGNET_BANNED_WORDS, 'space', 'stone', 'crystal', 'bracelet'],
+    personalize: [...MAGNET_BANNED_WORDS, 'draw', 'pull', 'attract'],
+  },
+} as const satisfies Record<'crackle' | 'rose', Record<'reveal' | 'personalize', readonly string[]>>
+
+const STONE_NEVER_SAY = 'Never say "you\'ve felt", "you\'ve noticed" or "you know".'
+
+function stoneFormatRules(bannedWords: readonly string[]): string {
+  return `- ${STONE_NEVER_SAY}
+- Never use these words, in any form: ${bannedWords.join(', ')}.
+- No em dashes or en dashes. No capital letters for emphasis.
+- Return valid JSON: {"messages": ["...", "..."]}`
+}
+
+/** What the rose clearing takes out: the old hurt (love, someone), or what's in her way. */
+function roseClearing(topic: Bucket): string {
+  return topic === 'money' || topic === 'purpose' ? 'what has been in her way' : 'the old hurt'
+}
+
+export function buildManifestRevealCracklePrompt(userData: UserData, concern: string): string {
+  const topic = magnetTopic(userData.bucket)
+  return `${MAGNET_VOICE}
+## Context
+Tonight's clearing takes out what has been in her way. While you two were talking, you saw past the block to what she asked for, close to her. The messages that come straight after yours bring in what comes next, so you leave that to them.
+
+${magnetUserInfo(userData, concern, topic)}
+## Your task
+From her answer about what she wants, say flatly what you saw past the block while you talked: the thing she asked for, real and close to her, in her own life: how her days look, how she's loved, what she gets to have. Put it in your own plain words and state it as true, with no hedging. End on it being close.
+
+## Rules
+- 2 messages, 3 at most, each under 25 words.
+- Say it plainly, with no comparisons or pictures.
+- Never quote her answer back whole.
+- Never say what a man, or anyone else, will do.
+- Add no people, events or dates she didn't mention.
+- Don't mention the bracelet, the stone, clear sight or second-guessing.
+- Don't say why it isn't with her yet.
+- Never say that it can't reach her or can't find her.
+- Never say the block could come back, or that the clearing could fail.
+${stoneFormatRules(STONE_BANNED_WORDS.crackle.reveal)}`
+}
+
+export function buildManifestPersonalizeCracklePrompt(userData: UserData, concern: string): string {
+  const topic = magnetTopic(userData.bucket)
+  return `${MAGNET_VOICE}
+## Context
+The chat has just told her the bracelet is clear crackle quartz, the stone of clear sight, and that tonight you set it to her so she stops second-guessing and trusts her own answer. Now you tell her what this one stone will make plain for her.
+
+${magnetUserInfo(userData, concern, topic)}
+## Your task
+Say flatly what this one stone will make plain for her, tied to her answer about what she wants, in your own words: the choice in her own life she will see straight, and that she will trust what she sees.
+
+## Rules
+- 2 messages, 3 at most, each under 25 words.
+- To say she is certain, use the words see, be sure or trust.
+- Keep it about her own judgement. Never say what a man, or anyone else, will do, feel or decide, or when.
+- Never say whether a particular person is or isn't the one.
+- Never quote her answer back whole.
+- Add no people, events or dates she didn't mention.
+- One stone, one job: name no other stone, and give this one no other power.
+- Say it plainly, with no comparisons or pictures.
+- Never mention cracks or the word crackle, fire, cold water or breaking, or what she has been through. Call the stone clear quartz.
+- Never say the block could come back, or that the clearing could fail.
+${stoneFormatRules(STONE_BANNED_WORDS.crackle.personalize)}`
+}
+
+export function buildManifestRevealRosePrompt(userData: UserData, concern: string): string {
+  const topic = magnetTopic(userData.bucket)
+  const clearing = roseClearing(topic)
+  return `${MAGNET_VOICE}
+## Context
+Tonight's clearing takes out ${clearing}. While you two were talking, you saw past it to what she asked for, close to her. The messages straight after yours bring in what comes next, so you leave that to them.
+
+${magnetUserInfo(userData, concern, topic)}
+## Your task
+From her answer about what she wants, say flatly what you saw past it while you talked: the thing she asked for, real and close to her. Put it in your own plain words and keep it about her own life: how her days look, how she's loved, what she gets to have. The message just before yours already says you saw past it, so start with what you saw. Speak about what she asked for, not about ${clearing} itself. End on it being close.
+
+## Rules
+- 2 messages, 3 at most, each under 25 words.
+- Say it plainly, with no comparisons or pictures.
+- Never quote her answer back whole.
+- Never say what a man, or anyone else, will do.
+- Add no people, events or dates she didn't mention.
+- Don't say why it isn't with her yet.
+- Don't mention the space, the bracelet or rose quartz. The messages after yours bring them in.
+- Never say that it can't reach her or can't find her.
+- Never say the hurt or the block could come back, return or move back in, or that the clearing could fail.
+${stoneFormatRules(STONE_BANNED_WORDS.rose.reveal)}`
+}
+
+export function buildManifestPersonalizeRosePrompt(userData: UserData, concern: string): string {
+  const topic = magnetTopic(userData.bucket)
+  const selfWorth = topic === 'money' || topic === 'purpose'
+  const what = selfWorth
+    ? "love for herself as self-worth: she backs herself, stops settling for less, and asks for what she's worth"
+    : 'love for herself first, and what that changes in her own days: how she treats herself, what she lets herself have, how easily she takes in love'
+  return `${MAGNET_VOICE}
+## Context
+The chat has just told her: tonight the clearing takes out ${roseClearing(topic)} and leaves a space. Rose quartz is the love stone. Tonight you set it to her, and it fills that space with love, for her first. Now tell her what it fills that space with for her.
+
+${magnetUserInfo(userData, concern, topic)}
+## Your task
+Say flatly what the rose quartz fills that space with for her, tied to her answer in your own words: ${what}.
+
+## Rules
+- 2 messages, 3 at most, each under 25 words.
+- Never quote her answer back whole.
+- The space is the only picture, so add no other picture or comparison.
+- Say what that love looks like in her own life, plainly.
+- Keep it about her. Never say what a man, or anyone else, will do, or when.
+- Add no people, events or dates she didn't mention.
+- Never say the stone draws, pulls, attracts or brings anyone or anything to her.
+- Never say the space could fill with anything else, that the hurt or the block could come back, return or move back in, or that the clearing could fail.
+- No money amounts and no financial advice.
+${stoneFormatRules(STONE_BANNED_WORDS.rose.personalize)}`
+}
+
+// Each banned word, as the stems a reply is checked for ("energies", "doorway", "manifesting",
+// "amplifies", "cracks", "spaces", "stones", "drawn", "pulling", "attraction"...).
+const STONE_STEMS: Record<string, string> = {
+  energy: 'energ\\w*',
+  field: 'fields?',
+  frequency: 'frequenc\\w*',
+  signal: 'signal\\w*',
+  broadcast: 'broadcast\\w*',
+  vibration: 'vibrat\\w*',
+  universe: 'universe\\w*',
+  door: 'door\\w*',
+  magnet: 'magnet\\w*',
+  manifest: 'manifest\\w*',
+  amplify: 'amplif\\w*',
+  space: 'spaces?',
+  stone: 'stones?',
+  crystal: 'crystal\\w*',
+  bracelet: 'bracelets?',
+  draw: '(draw|draws|drawing|drawn|drew)',
+  pull: 'pull\\w*',
+  attract: 'attract\\w*',
+}
+
+/**
+ * Does a stone reply break one of its prompt's hard rules? Returns the rule it broke, or null.
+ * Checked on the server before the reply reaches her (claude.ts); a broken reply is dropped and
+ * the page plays the script's own fallback line.
+ *
+ *   empty         no messages at all
+ *   dash          an em or en dash
+ *   banned_word   any banned word of this arm and beat, stems included
+ *   crack         crackle PERSONALIZE names the cracks (crack in any form)
+ *   never_say     "you know" / "you've felt" / "you've noticed"
+ *   comes_back    rose: "come back", "return", "move back" in any form
+ */
+export function stoneReplyProblem(
+  messages: unknown,
+  arm: 'crackle' | 'rose',
+  kind: 'reveal' | 'personalize',
+): string | null {
+  if (!Array.isArray(messages) || messages.length === 0) return 'empty'
+  const text = messages
+    .map((m) => (typeof m === 'string' ? m : ''))
+    .join(' \n ')
+    .toLowerCase()
+    .replace(/[‘’ʼ]/g, "'")
+  if (!text.trim()) return 'empty'
+  if (/[–—]/.test(text)) return 'dash'
+  if (arm === 'crackle' && kind === 'personalize' && /\bcrack\w*/.test(text)) return 'crack'
+  const words: readonly string[] = STONE_BANNED_WORDS[arm][kind]
+  const banned = new RegExp(`\\b(${words.map((w) => STONE_STEMS[w]).join('|')})\\b`)
+  if (banned.test(text)) return 'banned_word'
+  if (/\byou'?ve (felt|noticed)\b|\byou know\b/.test(text)) return 'never_say'
+  if (
+    arm === 'rose' &&
+    /\b(come|comes|coming|came) back\b|\breturn\w*|\b(move|moves|moving|moved) back\b/.test(text)
+  ) {
+    return 'comes_back'
+  }
+  return null
+}
+
+// ============================================
 // /fb-read quiz bridge — Version C reflect
 // ============================================
 // The device-agnostic bridge. Unlike palm and tarot, this funnel keeps NO

@@ -55,6 +55,13 @@ interface AddPaidSubscriberParams {
   phone?: string;
   /** The ORDER's locale — routes a French buyer to the French list (when its env var is set). Default = English list. */
   locale?: LocaleCode;
+  /**
+   * Upsell 2 only (/fb Upsell 2 stone test, v1_fb_u2_stone_2026): the stone she bought,
+   * written to the list's `bracelet` custom field. Only a stone ("crackle" | "rose") is
+   * written; absent or "manifestation" ⇒ no field, so every arm-A / other-funnel call sends
+   * exactly today's body.
+   */
+  bracelet?: string;
 }
 
 let cachedTokens: AWeberTokens | null = null;
@@ -361,6 +368,12 @@ export async function addUpsell2Subscriber(params: AddPaidSubscriberParams): Pro
       if (params.shipping.country) customFields.shipping_country = params.shipping.country;
     }
     
+    // Stone buyers only (see AddPaidSubscriberParams.bracelet). The field must exist on the
+    // list; if AWeber refuses the request because it doesn't, we retry once without it below,
+    // so a missing field can never cost a stone buyer her place on the list (or her tag).
+    const stoneField = params.bracelet === 'crackle' || params.bracelet === 'rose' ? params.bracelet : null;
+    if (stoneField) customFields.bracelet = stoneField;
+
     const subscriberData: Record<string, unknown> = {
       email: params.email,
       update_existing: true,
@@ -375,13 +388,31 @@ export async function addUpsell2Subscriber(params: AddPaidSubscriberParams): Pro
       subscriberData.tags = params.tags;
     }
     
-    const response = await makeAWeberRequest(
+    let response = await makeAWeberRequest(
       `/accounts/${accountId}/lists/${upsell2ListId}/subscribers`,
       {
         method: 'POST',
         body: JSON.stringify(subscriberData),
       }
     );
+
+    if (stoneField && response.status === 400) {
+      const firstError = await response.text();
+      if (!firstError.includes('already subscribed')) {
+        logger.warn(`AWeber Upsell2 List: refused with the bracelet field (create it on list ${upsell2ListId}); retrying without it. body=${firstError}`);
+        const { bracelet: _dropped, ...withoutBracelet } = customFields;
+        response = await makeAWeberRequest(
+          `/accounts/${accountId}/lists/${upsell2ListId}/subscribers`,
+          {
+            method: 'POST',
+            body: JSON.stringify({ ...subscriberData, custom_fields: withoutBracelet }),
+          }
+        );
+      } else {
+        logger.info(`AWeber Upsell2 List: Subscriber ${params.email} already exists`);
+        return { success: true };
+      }
+    }
     
     if (response.ok || response.status === 201) {
       logger.info(`AWeber Upsell2 List (${upsell2ListId}): Successfully added subscriber ${params.email} with order ${params.stripeOrderId}`);
