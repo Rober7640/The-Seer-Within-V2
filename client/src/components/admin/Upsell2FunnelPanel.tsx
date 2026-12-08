@@ -20,6 +20,21 @@ export interface Upsell2ArmDetail {
   conversionPct: number;
 }
 
+/** An arm after the first two, against the control (A vs C on the /fb Upsell 2 stone test). */
+export interface Upsell2PairResult {
+  control: string;
+  treatment: string;
+  significance?: { z: number; p: number; liftPct: number; significant: boolean };
+  srm?: { aViewers: number; bViewers: number; bSharePct: number; chiSquareP?: number; ok?: boolean };
+}
+
+/** Per arm: buyers charged a different bracelet from the one her arm shows. Should stay near 0. */
+export interface Upsell2MismatchRow {
+  variant: string;
+  buyers: number;
+  mismatched: number;
+}
+
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 const PATH_LABEL: Record<Upsell2ArmDetail['path'], string> = {
@@ -28,8 +43,19 @@ const PATH_LABEL: Record<Upsell2ArmDetail['path'], string> = {
   B: 'Path B (declined Upsell 1)',
 };
 
-export function Upsell2FunnelPanel({ detail }: { detail?: Upsell2ArmDetail[] }) {
+export function Upsell2FunnelPanel({
+  detail,
+  pairs,
+  mismatch,
+}: {
+  detail?: Upsell2ArmDetail[];
+  pairs?: Upsell2PairResult[];
+  mismatch?: Upsell2MismatchRow[];
+}) {
   if (!detail?.length) return null;
+  // Only a test whose exposures carry the bracelet (the stone test) can ever mismatch; the
+  // copy test's rows are all 0, so the block is hidden for it.
+  const showMismatch = !!mismatch?.some((m) => m.mismatched > 0) || (pairs?.length ?? 0) > 0;
   return (
     <div className="space-y-2 border-t border-gray-800 pt-3" data-testid="upsell2-funnel-panel">
       <div className="flex items-baseline gap-2">
@@ -71,6 +97,47 @@ export function Upsell2FunnelPanel({ detail }: { detail?: Upsell2ArmDetail[] }) 
           ))}
         </tbody>
       </table>
+
+      {pairs && pairs.length > 0 && (
+        <div className="space-y-1 pt-2" data-testid="upsell2-pairs">
+          <span className="text-sm font-semibold text-gray-200">More arms against the control</span>
+          {pairs.map((p) => (
+            <div key={`u2-pair-${p.treatment}`} className="text-sm text-gray-300">
+              <span className="font-semibold">
+                {p.control} vs {p.treatment}
+              </span>
+              {': '}
+              {p.significance
+                ? `lift ${p.significance.liftPct.toFixed(1)}%, p = ${p.significance.p.toFixed(3)}${
+                    p.significance.significant ? ' (significant)' : ' (not significant)'
+                  }`
+                : 'no buyers to compare yet'}
+              {p.srm && (
+                <span className={p.srm.ok === false ? 'text-red-400' : 'text-gray-500'}>
+                  {` · split ${p.srm.aViewers} / ${p.srm.bViewers}`}
+                  {typeof p.srm.chiSquareP === 'number' ? ` (SRM p = ${p.srm.chiSquareP.toFixed(3)})` : ''}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {showMismatch && mismatch && (
+        <div className="space-y-1 pt-2" data-testid="upsell2-mismatch">
+          <span className="text-sm font-semibold text-gray-200">Charged a different bracelet</span>
+          <span className="text-xs text-gray-500">
+            {' '}buyers whose bracelet differs from their arm's; should stay near 0 (a slow answer shows A and charges A)
+          </span>
+          <div className="text-sm text-gray-300">
+            {mismatch.map((m) => (
+              <span key={`u2-mm-${m.variant}`} className={m.mismatched > 0 ? 'mr-4 text-amber-300' : 'mr-4'}>
+                {m.variant}: {m.mismatched} of {m.buyers}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

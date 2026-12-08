@@ -138,6 +138,17 @@ export function useUpsell2Chat({
     [copyOverride],
   );
   const isPathA = userData?.upsellPurchased === true;
+  // /fb Upsell 2 stone test (v1_fb_u2_stone_2026): the bracelet this script sells rides every
+  // V1 charge request, so she is charged for and shipped the bracelet she saw. Every other
+  // copy sets none ⇒ no key at all, and the request bodies are byte-identical to today's.
+  const braceletBody = useMemo(
+    () => (copy.bracelet ? { bracelet: copy.bracelet } : {}),
+    [copy],
+  );
+  // The same, on the PostHog events (stone arms only; every other event is unchanged).
+  const braceletProps = braceletBody;
+  // The photo after INTRODUCE: the stone's own, else the page's (today's eight-stone photo).
+  const introImage = copy.braceletImage ?? braceletImage;
 
   // "Friend" is the placeholder /api/upsell/user-data stamps when checkout
   // carried no name — every offer-02 order. "dear" is the better fallback.
@@ -314,8 +325,8 @@ export function useUpsell2Chat({
 
         case "INTRODUCE":
           await sendBotMessages(p(copy.INTRODUCE));
-          if (braceletImage) {
-            await sendImageMessage(braceletImage);
+          if (introImage) {
+            await sendImageMessage(introImage);
           }
           advance("INTRODUCE");
           break;
@@ -439,7 +450,7 @@ export function useUpsell2Chat({
       resetUI,
       fetchClaudeReading,
       isPathA,
-      braceletImage,
+      introImage,
     ],
   );
 
@@ -496,6 +507,7 @@ export function useUpsell2Chat({
       ...laneEventProps(),
       step: "upsell2",
       product: "manifestation_bracelet",
+      ...braceletProps,
       // U2 has two prices ($47 full / $30 downsell) that were previously
       // indistinguishable on this event. The downsell accept fired nothing at all.
       price_tier: "full",
@@ -528,6 +540,7 @@ export function useUpsell2Chat({
                   type: "full",
                   funnel: currentFunnel(),
                   trackdeskClickId: getTrackdeskClickId(),
+                  ...braceletBody,
                 },
           ),
         },
@@ -611,6 +624,7 @@ export function useUpsell2Chat({
           ...laneEventProps(),
           step: "upsell2",
           product: "manifestation_bracelet",
+          ...braceletProps,
           price_tier: "full",
           sign: tarot?.deck,
           ...(tarot ?? {}),
@@ -629,6 +643,7 @@ export function useUpsell2Chat({
             type: "full",
             funnel: currentFunnel(),
             trackdeskClickId: getTrackdeskClickId(),
+            ...braceletBody,
           }),
         });
 
@@ -655,6 +670,7 @@ export function useUpsell2Chat({
     copy,
     backendOverride,
     offer,
+    braceletBody,
   ]);
 
   const handleDecline = useCallback(async () => {
@@ -672,13 +688,14 @@ export function useUpsell2Chat({
         ...laneEventProps(),
         step: "upsell2",
         product: "manifestation_bracelet",
+        ...braceletProps,
         price_tier: "full",
         sign: tarot?.deck,
         ...(tarot ?? {}),
       });
       await processStage("DECLINED");
     }
-  }, [addUserMessage, processStage, objectionCount]);
+  }, [addUserMessage, processStage, objectionCount, braceletProps]);
 
   const handleDownsellAccept = useCallback(async () => {
     if (!sessionId || !userData) return;
@@ -697,6 +714,7 @@ export function useUpsell2Chat({
       ...laneEventProps(),
       step: "upsell2",
       product: "manifestation_bracelet",
+      ...braceletProps,
       price_tier: "downsell",
       sign: tarot?.deck,
       ...(tarot ?? {}),
@@ -726,6 +744,7 @@ export function useUpsell2Chat({
                   type: "downsell",
                   funnel: currentFunnel(),
                   trackdeskClickId: getTrackdeskClickId(),
+                  ...braceletBody,
                 },
           ),
         },
@@ -804,6 +823,7 @@ export function useUpsell2Chat({
           ...laneEventProps(),
           step: "upsell2",
           product: "manifestation_bracelet",
+          ...braceletProps,
           price_tier: "downsell",
           sign: tarot?.deck,
           ...(tarot ?? {}),
@@ -822,6 +842,7 @@ export function useUpsell2Chat({
             type: "downsell",
             funnel: currentFunnel(),
             trackdeskClickId: getTrackdeskClickId(),
+            ...braceletBody,
           }),
         });
 
@@ -848,6 +869,7 @@ export function useUpsell2Chat({
     copy,
     backendOverride,
     offer,
+    braceletBody,
   ]);
 
   const handleDownsellDecline = useCallback(async () => {
@@ -862,12 +884,13 @@ export function useUpsell2Chat({
       ...laneEventProps(),
       step: "upsell2",
       product: "manifestation_bracelet",
+      ...braceletProps,
       price_tier: "downsell",
       sign: tarot?.deck,
       ...(tarot ?? {}),
     });
     await processStage("DECLINED");
-  }, [addUserMessage, processStage]);
+  }, [addUserMessage, processStage, braceletProps]);
 
   const handleShippingSubmit = useCallback(
     async (address: ShippingAddress) => {
@@ -921,6 +944,11 @@ export function useUpsell2Chat({
     acceptLabel: copy.acceptLabel,
     downsellDeclineLabel: copy.downsellDeclineLabel,
     downsellReassurance: copy.downsellReassurance,
+    // undefined ⇒ the buy cards and the shipping form render today's text.
+    ctaHeadline: copy.ctaHeadline,
+    ctaPriceNote: copy.ctaPriceNote,
+    downsellPriceNote: copy.downsellPriceNote,
+    shippingLabel: copy.shippingLabel,
     showContinue,
     continueLabel,
     handleContinue,

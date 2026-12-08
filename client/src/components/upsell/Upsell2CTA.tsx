@@ -9,13 +9,23 @@ interface Upsell2CTAProps {
   isProcessing?: boolean
   // The /fb Upsell 2 copy test's arm B ("Yes, set my bracelet tonight"). Unset ⇒ today's text.
   acceptLabel?: string
+  // The /fb Upsell 2 stone test's own header line and small print. Unset ⇒ today's text.
+  headline?: string
+  priceNote?: string
 }
 
-export function Upsell2CTA({ onAccept, onDecline, isProcessing = false, acceptLabel = t(UPSELL2_ACCEPT_BUTTON) }: Upsell2CTAProps) {
+export function Upsell2CTA({
+  onAccept,
+  onDecline,
+  isProcessing = false,
+  acceptLabel = t(UPSELL2_ACCEPT_BUTTON),
+  headline = t("Eight stones. One intention. Your desire, amplified."),
+  priceNote = t("$47 includes attuned bracelet + manifestation guide + free shipping"),
+}: Upsell2CTAProps) {
   return (
     <div className="p-4 space-y-4" data-testid="container-upsell2-cta">
       <p className="text-center text-sm text-muted-foreground italic">
-        {t("Eight stones. One intention. Your desire, amplified.")}
+        {headline}
       </p>
 
       <Button
@@ -39,7 +49,7 @@ export function Upsell2CTA({ onAccept, onDecline, isProcessing = false, acceptLa
       </Button>
 
       <div className="text-center">
-        <span className="text-xs text-muted-foreground">{t("$47 includes attuned bracelet + manifestation guide + free shipping")}</span>
+        <span className="text-xs text-muted-foreground">{priceNote}</span>
       </div>
 
       <Button

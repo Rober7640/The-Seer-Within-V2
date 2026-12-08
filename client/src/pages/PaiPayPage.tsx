@@ -43,6 +43,9 @@ interface Pending {
   type: string;
   transactionId: string;
   shipping?: ShippingAddress;
+  // /fb Upsell 2 stone test: the bracelet being paid for. Payments.AI may drop it from the
+  // transaction, so it rides this tab through the bank's round trip like the order does.
+  bracelet?: string;
 }
 
 function readPending(): Pending | null {
@@ -65,6 +68,10 @@ export default function PaiPayPage() {
   const orderId = params.get('order') ?? pendingAtLoad?.orderId ?? '';
   const step = params.get('step') ?? pendingAtLoad?.step ?? '';
   const type = (params.get('type') ?? pendingAtLoad?.type) === 'downsell' ? 'downsell' : 'full';
+  // Only a stone is carried (the server checks it against the order). Absent ⇒ nothing is
+  // added to any request, so every other order's page runs exactly as before.
+  const rawBracelet = params.get('bracelet') ?? pendingAtLoad?.bracelet;
+  const bracelet = rawBracelet === 'crackle' || rawBracelet === 'rose' ? rawBracelet : undefined;
 
   const [info, setInfo] = useState<UpsellInfo | null>(null);
   const [config, setConfig] = useState<PaiFormConfig | null>(null);
@@ -84,7 +91,7 @@ export default function PaiPayPage() {
   useEffect(() => {
     (async () => {
       try {
-        const q = new URLSearchParams({ order: orderId, step, type });
+        const q = new URLSearchParams({ order: orderId, step, type, ...(bracelet ? { bracelet } : {}) });
         const r = await fetch(`/api/pai-live/upsell/info?${q.toString()}`);
         if (!r.ok) throw new Error('not found');
         const i: UpsellInfo = await r.json();
@@ -126,6 +133,7 @@ export default function PaiPayPage() {
           step,
           transactionId: pending!.transactionId,
           shipping: pending!.shipping,
+          ...(bracelet ? { bracelet } : {}),
         }),
       }).catch(() => null);
       const data = res ? await res.json().catch(() => null) : null;
@@ -161,7 +169,14 @@ export default function PaiPayPage() {
       const res = await fetch('/api/pai-live/upsell/pay', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId, step, type, cardToken: s.cardToken, shipping: s.shipping }),
+        body: JSON.stringify({
+          orderId,
+          step,
+          type,
+          cardToken: s.cardToken,
+          shipping: s.shipping,
+          ...(bracelet ? { bracelet } : {}),
+        }),
       });
       const data = await res.json();
       if (data.ok && data.redirect) {
@@ -174,7 +189,14 @@ export default function PaiPayPage() {
         try {
           sessionStorage.setItem(
             PENDING_KEY,
-            JSON.stringify({ orderId, step, type, transactionId: data.transactionId, shipping: s.shipping }),
+            JSON.stringify({
+              orderId,
+              step,
+              type,
+              transactionId: data.transactionId,
+              shipping: s.shipping,
+              ...(bracelet ? { bracelet } : {}),
+            }),
           );
         } catch {
           setError('Your browser blocked a step this card needs. Please try a different card.');

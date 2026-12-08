@@ -5,7 +5,12 @@ import {
   type GatewayAttemptRow,
   type GatewayLanderRow,
 } from "@/components/admin/GatewaySplitPanel";
-import { Upsell2FunnelPanel, type Upsell2ArmDetail } from "@/components/admin/Upsell2FunnelPanel";
+import {
+  Upsell2FunnelPanel,
+  type Upsell2ArmDetail,
+  type Upsell2MismatchRow,
+  type Upsell2PairResult,
+} from "@/components/admin/Upsell2FunnelPanel";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { adminFetch } from "@/hooks/useAdmin";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -128,6 +133,9 @@ interface ResultsResponse {
   attempts?: GatewayAttemptRow[];
   // Upsell 2 (conversion type upsell2_funnel): per arm, $47 vs $30, path A vs B.
   upsell2Detail?: Upsell2ArmDetail[];
+  // A third arm against the control, and the per-arm bracelet mismatch (the stone test).
+  upsell2Pairs?: Upsell2PairResult[];
+  upsell2Mismatch?: Upsell2MismatchRow[];
   // What the superseded buyer definition would have counted, and why each row was
   // dropped. Present on v1_main_funnel tallies only.
   excluded?: Array<{
@@ -1239,7 +1247,11 @@ export default function ExperimentsDashboard() {
                         attempts={results.attempts}
                       />
 
-                      <Upsell2FunnelPanel detail={results.upsell2Detail} />
+                      <Upsell2FunnelPanel
+                        detail={results.upsell2Detail}
+                        pairs={results.upsell2Pairs}
+                        mismatch={results.upsell2Mismatch}
+                      />
 
                       {/* Order-bump take rate. Deliberately ABOVE the per-lander
                           diagnostics: it is a headline number people actually ask

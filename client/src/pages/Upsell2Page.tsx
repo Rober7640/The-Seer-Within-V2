@@ -13,15 +13,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Bucket } from '@shared/types';
 import { upsell2CopyOverrideFor } from '../lib/upsellCopy/retargetUpsell2';
-import { t } from "@/lib/i18n";
 import type { Upsell2Copy } from '@/lib/upsellCopy/types';
+import { fbU2CopyFor, fbU2CopyPreview, isFbU2CopyRoute } from '../lib/fbU2Copy';
 import {
-  FB_U2_TODAY,
-  fbU2CopyFor,
-  fbU2CopyPreview,
-  fetchFbU2Copy,
-  isFbU2CopyRoute,
-} from '../lib/fbU2Copy';
+  FB_U2_STONE_ORIGINAL,
+  fbU2StoneCopyFor,
+  fbU2StonePreview,
+  fetchFbU2Stone,
+} from '../lib/fbU2Stone';
+import { t } from "@/lib/i18n";
 
 interface UserData {
   firstName: string;
@@ -97,10 +97,18 @@ export default function Upsell2Page() {
           country: 'US',
         },
       });
-      // /fb demo: only the ?u2copy= preview can switch the script. No server call.
+      // /fb demo: only the ?u2stone= or ?u2copy= preview can switch the script (u2stone
+      // first). No server call.
       if (fbU2Route) {
+        const stonePreview = fbU2StonePreview(searchString);
         const preview = fbU2CopyPreview(searchString);
-        setFbU2Override(preview ? fbU2CopyFor(preview, 'love') : undefined);
+        setFbU2Override(
+          stonePreview
+            ? fbU2StoneCopyFor(stonePreview, 'love')
+            : preview
+              ? fbU2CopyFor(preview, 'love')
+              : undefined,
+        );
         setCopyReady(true);
       }
       setIsLoading(false);
@@ -200,18 +208,25 @@ export default function Upsell2Page() {
           setError('declined');
         }
 
-        // /fb Upsell 2 copy test: decided before the first bubble. The ?u2copy= preview
-        // never calls the server (never logged). A buyer back from a declined fallback (no
-        // chat runs) or a /fb-tarot retarget buyer (her own fixed copy) is never asked: both
-        // can only be A.
+        // /fb Upsell 2 stone test (v1_fb_u2_stone_2026): decided before the first bubble.
+        // It follows the copy test, which ended on A, so only /api/fb/u2-stone is asked,
+        // never both. The ?u2stone= and ?u2copy= previews never call the server (never
+        // logged); u2stone wins when both are on the URL. A buyer back from a declined
+        // fallback (no chat runs) or a /fb-tarot retarget buyer (her own fixed copy) is
+        // never asked: both can only be A.
         if (fbU2Route) {
-          const preview = fbU2CopyPreview(searchString);
-          const arm =
-            preview ??
-            (declined !== 'true' && data?.retarget !== true && sid
-              ? await fetchFbU2Copy(sid)
-              : FB_U2_TODAY);
-          setFbU2Override(fbU2CopyFor(arm, data?.bucket));
+          const stonePreview = fbU2StonePreview(searchString);
+          const copyPreview = stonePreview ? null : fbU2CopyPreview(searchString);
+          if (copyPreview) {
+            setFbU2Override(fbU2CopyFor(copyPreview, data?.bucket));
+          } else {
+            const arm =
+              stonePreview ??
+              (declined !== 'true' && data?.retarget !== true && sid
+                ? await fetchFbU2Stone(sid)
+                : FB_U2_STONE_ORIGINAL);
+            setFbU2Override(fbU2StoneCopyFor(arm, data?.bucket));
+          }
           setCopyReady(true);
         }
       } catch (err) {
@@ -250,6 +265,11 @@ export default function Upsell2Page() {
     upsell2Bought,
     acceptLabel,
     downsellDeclineLabel,
+    downsellReassurance,
+    ctaHeadline,
+    ctaPriceNote,
+    downsellPriceNote,
+    shippingLabel,
     showContinue,
     continueLabel,
     handleContinue,
@@ -267,6 +287,8 @@ export default function Upsell2Page() {
     braceletImage: '/manifestation_bracelet.png',
     copyOverride,
   });
+  // The photo's alt text: the stone test's own bracelet, else today's.
+  const braceletAlt = shippingLabel ?? t("Manifestation bracelet");
 
   // Auto-scroll to bottom. The footer flags are deps on purpose: when the quick
   // replies / continue tap, CTA, downsell CTA or shipping form appear the footer
@@ -370,7 +392,7 @@ export default function Upsell2Page() {
                 <div className="max-w-[70%] rounded-2xl overflow-hidden shadow-lg border border-purple-200/30">
                   <img 
                     src={msg.content} 
-                    alt={t("Manifestation bracelet")} 
+                    alt={braceletAlt} 
                     className="w-full h-auto"
                   />
                 </div>
@@ -449,6 +471,8 @@ export default function Upsell2Page() {
               onDecline={handleDecline}
               isProcessing={isProcessing}
               acceptLabel={acceptLabel}
+              headline={ctaHeadline}
+              priceNote={ctaPriceNote}
             />
           </div>
         )}
@@ -460,6 +484,8 @@ export default function Upsell2Page() {
               onDecline={handleDownsellDecline}
               isProcessing={isProcessing}
               declineLabel={downsellDeclineLabel}
+              reassurance={downsellReassurance}
+              priceNote={downsellPriceNote}
             />
           </div>
         )}
@@ -468,7 +494,7 @@ export default function Upsell2Page() {
           <div className="max-w-lg mx-auto p-4">
             <ShippingForm
               defaultName={userData?.firstName || ''}
-              productLabel={t("manifestation bracelet")}
+              productLabel={shippingLabel ?? t("manifestation bracelet")}
               onSubmit={handleShippingSubmit}
             />
           </div>
