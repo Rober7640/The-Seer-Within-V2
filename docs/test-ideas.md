@@ -2575,3 +2575,24 @@ Checkout (Phase 4):
 - [ ] The order bump starts unticked; the pay button states the obligation to pay
 - [ ] FR shipping address accepted for upsell 1 and upsell 2
 - [ ] The authentication-required EUR test card goes through the upsell `needs_action` path
+
+## /fb thank-you page deck — `v1_ty_deck_2026`, free Classic Rider-Waite deck, $9.99 postage (2026-12-08, `feat/ty-deck`)
+
+Spec: `docs/superpowers/specs/2026-12-07-v1-ty-deck-2026.md`. Unit tests: `server/lib/tyDeck.test.ts`,
+`client/src/lib/tyDeck.test.ts`, `client/src/components/TyDeckOffer.test.ts`.
+Preview (never logged, never charged): `/fb/success?demo=true&tydeck=b&tyship=u1|u2|fe`, `&tydeck=a` = today's page.
+
+- [ ] /fb buyer in arm B, Upsell 1 bought: the box shows above the voucher, the small print says "your stone", one tap charges $9.99, and the order list shows the deck row
+- [ ] Upsell 2 only: the small print says "your bracelet", and the order uses the U2 address
+- [ ] Front end only: the address form shows, and Yes without an address is blocked
+- [ ] Tapping Yes twice, or reloading and tapping again, charges once
+- [ ] Card refused: the message shows, nothing is charged, and the voucher still works
+- [ ] Arm A: today's page, unchanged
+- [ ] The Luna card, a French or other non-English order, or a Payments.AI order: no box and no exposure logged
+- [ ] Reload after buying: the confirmed state, not the offer
+- [ ] Draft or paused test: everyone sees arm A
+- [ ] No thanks: the box collapses, the voucher stays and still works
+- [ ] The deck PaymentIntent carries `product=ty_tarot_deck`, `flow=1click`, `ships_with`, the shipping address, and description "Classic Rider-Waite Tarot Deck (free, $9.99 postage)"
+- [ ] The webhook fires a server Purchase with event id `deck_<session>` that dedups with the browser Pixel fire
+- [ ] Her subscriber gets the AWeber tag `ty-deck` (U1 list / U2 list / paid list for front-end-only)
+- [ ] Each preview link shows the right small print and the Evelyn card, and makes no `/api/ty-deck` call
