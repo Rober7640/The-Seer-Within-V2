@@ -2575,3 +2575,22 @@ Checkout (Phase 4):
 - [ ] The order bump starts unticked; the pay button states the obligation to pay
 - [ ] FR shipping address accepted for upsell 1 and upsell 2
 - [ ] The authentication-required EUR test card goes through the upsell `needs_action` path
+
+## /fb Upsell 2 stone test — `v1_fb_u2_stone_2026`, today vs crackle quartz vs rose quartz (2026-12-07, branch `feat/u2-stone-ty-deck`)
+
+Brief: `docs/dev-brief-2026-12-07-u2-stone-test.md` (§I). Unit tests already written: `server/lib/fbU2Stone.test.ts`, `server/lib/prompts.u2Stone.test.ts`, `server/lib/upsell2Funnel.test.ts` (three arms), `client/src/lib/fbU2Stone.test.ts`, `client/src/lib/upsellCopy/fbU2Crackle.test.ts`, `client/src/lib/upsellCopy/fbU2Rose.test.ts`.
+
+- [ ] Each stone copy matches its spec line for line, all four topics; rose with candle on and off; crackle never names a candle
+- [ ] Typed answers land on the spec's branches; a typed no never takes yes; curly apostrophes
+- [ ] Arm A resolves `V1_UPSELL2` byte for byte; magnet copy and prompts unchanged
+- [ ] Server: /fb only, no lane, known topic, both paths; draft, paused, bad payload or a throw answers manifestation and logs nothing; exposure context carries `bracelet`
+- [ ] Client: only English /fb/welcome2 asks; non-OK, bad body or >2s gives arm A; `?u2stone=` never calls the server
+- [ ] Reply checks drop every banned word, stem and phrase per arm and beat; the page plays the spec fallback
+- [ ] Charge: `bracelet` absent gives manifestation; a stone on an ineligible order gives manifestation plus a warning; the price is $47 or $30 whatever is sent
+- [ ] Stripe TEST, each stone x {1-click, hosted} x {$47, $30}: description, `metadata.bracelet`, DB column and AWeber tag match
+- [ ] Payments.AI sandbox: 1-click and card page (with 3DS) keep the bracelet
+- [ ] /success and the shipping form name the right bracelet; arm A unchanged
+- [ ] Dashboard: three arms, A vs B and A vs C results, mismatch count
+- [ ] Ship-list SQL returns the right bracelet and address for Path A and Path B
+- [ ] Playwright: `/fb/welcome2?demo=true&u2stone=crackle`, `&u2stone=rose`, `&u2stone=rose&chatflow=b` and `&u2stone=original` make no `/api/fb/u2-stone` or `/api/fb/u2-copy` request; each shows its own photo, $47 card header + small print, and (after a decline) $30 card line + small print
+- [ ] Playwright: a real /fb order on dev never calls `/api/fb/u2-copy` (the stone test replaces it); a `?u2copy=magnet` preview still shows the magnet script
