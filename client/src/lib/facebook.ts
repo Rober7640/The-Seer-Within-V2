@@ -388,3 +388,28 @@ export function trackUpsell2Purchase(
     });
   }
 }
+
+// /fb thank-you page deck (v1_ty_deck_2026, Classic Rider-Waite, $9.99 postage). Fires
+// a standard `Purchase` (content_category='upsell') like the upsells; its own event id
+// `deck_<session>` matches the server's webhook fire (server/lib/facebook.ts
+// makeStripeEventId) so Pixel + CAPI dedup. The webhook fires the server side, so the
+// browser never relays (skipServerRelay, as the V1 upsells do).
+export function trackTyDeckPurchase(
+  value: number,
+  currency: string = 'USD',
+  mainSessionId: string,
+): void {
+  const eventId = `deck_${mainSessionId}`;
+  const dedupKey = `ty_deck_purchase_tracked_${mainSessionId}`;
+  if (typeof window === 'undefined') return;
+  if (sessionStorage.getItem(dedupKey)) return;
+  sessionStorage.setItem(dedupKey, 'true');
+  if (window.fbq) {
+    window.fbq('trackSingle', currentPixelId(), 'Purchase', {
+      value,
+      currency,
+      content_name: 'Classic Rider-Waite Tarot Deck',
+      content_category: 'upsell',
+    }, { eventID: eventId });
+  }
+}

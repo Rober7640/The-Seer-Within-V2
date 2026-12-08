@@ -2,13 +2,24 @@ import { useEffect, useState } from "react";
 import { useSearch } from "wouter";
 import { CosmicBackground } from "../components/CosmicBackground";
 import { Link } from "wouter";
-import { CheckCircle, Package, Mail, Sparkles, Gem, MessageCircle } from "lucide-react";
+import { CheckCircle, Package, Mail, Sparkles, Gem, MessageCircle, Layers } from "lucide-react";
 import { trackPurchase, trackUpsellPurchase, trackUpsell2Purchase } from "../lib/facebook";
 import { purchaseCurrency } from "../lib/locale";
 import { trackGAdsPurchase } from "../lib/gtm";
 import { currentFunnel } from "../lib/funnel";
 import { t } from "@/lib/i18n";
 import { tx } from "@/lib/rich";
+import { TyDeckOffer } from "../components/TyDeckOffer";
+import {
+  TY_DECK_COPY,
+  TY_DECK_NONE,
+  fetchTyDeck,
+  isTyDeckRoute,
+  tyDeckPreview,
+  tyDeckShipLine,
+  type TyDeckArm,
+  type TyDeckShip,
+} from "@/lib/tyDeck";
 
 // Functional tag is campaign=v1-ty-luna (the server keys the 1,800-coin grant off it);
 // utm_* are analytics-only. Module-scoped so the effect can reference it without
@@ -29,6 +40,9 @@ interface OrderData {
   upsellAmount: number | null;
   upsell2Purchased: boolean;
   upsell2Amount: number | null;
+  // Thank-you page deck (v1_ty_deck_2026). Absent on an older server.
+  tyDeckPurchased?: boolean;
+  tyDeckShipsWith?: TyDeckShip | null;
 }
 
 export default function SuccessPage() {
@@ -49,6 +63,12 @@ export default function SuccessPage() {
   const [tyPersona, setTyPersona] = useState<"luna" | "evelyn">(
     currentFunnel() === "v1-fb" ? "evelyn" : "luna",
   );
+  // Thank-you page deck (v1_ty_deck_2026). NONE = today's page (arm A, and every
+  // failure). The box only renders next to the Evelyn card. `tyDeckBought` adds the
+  // deck's row to the order list (after Yes, or on reload once bought).
+  const [tyDeck, setTyDeck] = useState<TyDeckArm>(TY_DECK_NONE);
+  const [tyDeckBought, setTyDeckBought] = useState<TyDeckShip | null>(null);
+  const [tyDeckDemo, setTyDeckDemo] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(searchString);
@@ -56,6 +76,29 @@ export default function SuccessPage() {
     const fallbackSessionId = params.get("fallback_session_id");
     const upsellFromUrl = params.get("upsell") === "true";
     const upsell2FromUrl = params.get("upsell2") === "true";
+
+    // Deck preview (?demo=true&tydeck=b&tyship=u1|u2|fe, or tydeck=a): the /fb page with
+    // a demo order, the Evelyn card, and the box (b) or not (a). No server call at all:
+    // nothing is assigned, logged or charged. Without `tydeck` this is skipped.
+    const deckPreview = tyDeckPreview(searchString);
+    if (deckPreview) {
+      const ship = deckPreview.deck ? deckPreview.ship : null;
+      setTyDeckDemo(true);
+      setTyPersona("evelyn");
+      setHasUpsell(ship === "u1");
+      setHasUpsell2(ship === "u2");
+      setOrderData({
+        firstName: "Sarah",
+        email: "demo@example.com",
+        bucket: "love",
+        upsellPurchased: ship === "u1",
+        upsellAmount: null,
+        upsell2Purchased: ship === "u2",
+        upsell2Amount: null,
+      });
+      setTyDeck(deckPreview);
+      return;
+    }
 
     async function loadOrderData() {
       if (!sessionId) {
@@ -179,6 +222,10 @@ export default function SuccessPage() {
           const boughtUpsell2 = upsell2FromUrl || data.upsell2Purchased;
           setHasUpsell(boughtUpsell1);
           setHasUpsell2(boughtUpsell2);
+          if (data.tyDeckPurchased === true) {
+            const s = data.tyDeckShipsWith;
+            setTyDeckBought(s === "u1" || s === "u2" || s === "fe" ? s : "fe");
+          }
 
           // Track Upsell 2 on /success load (fires once per session). Both
           // paths fire a standard `Purchase` (content_category='upsell'). The
@@ -200,6 +247,12 @@ export default function SuccessPage() {
         }
       } catch (err) {
         console.error("Failed to fetch order data:", err);
+      }
+
+      // Thank-you page deck (v1_ty_deck_2026): /fb English orders only. Not awaited, so
+      // the Evelyn handoff below is never held up; any failure is no box (today's page).
+      if (isTyDeckRoute()) {
+        void fetchTyDeck(sessionId).then(setTyDeck);
       }
 
       // Resolve how this buyer should enter the Luna offer. Existing V2 accounts (the
@@ -311,6 +364,16 @@ export default function SuccessPage() {
               </div>
             )}
 
+            {tyDeckBought && (
+              <div className="flex items-start gap-3 p-4 bg-white/5 rounded-lg" data-testid="ty-deck-order-row">
+                <Layers className="w-5 h-5 text-purple-300 mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="text-white font-medium">{TY_DECK_COPY.orderRow}</p>
+                  <p className="text-purple-200/70 text-sm">{tyDeckShipLine(tyDeckBought)}</p>
+                </div>
+              </div>
+            )}
+
             <div className="flex items-start gap-3 p-4 bg-white/5 rounded-lg">
               <Mail className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
               <div>
@@ -321,6 +384,19 @@ export default function SuccessPage() {
               </div>
             </div>
           </div>
+
+          {/* Thank-you page deck (v1_ty_deck_2026, arm B): between the order list and the
+              Evelyn voucher, only next to the Evelyn card. Arm A renders nothing. */}
+          {tyDeck.deck && tyPersona === "evelyn" && (
+            <TyDeckOffer
+              ship={tyDeck.ship}
+              purchased={tyDeck.purchased || tyDeckBought !== null}
+              sessionId={new URLSearchParams(searchString).get("session_id")}
+              email={orderData?.email ?? null}
+              demo={tyDeckDemo}
+              onPurchased={() => setTyDeckBought(tyDeck.ship)}
+            />
+          )}
 
           {/* Luna Voss $50 / 30-minute welcome-chat offer.
               CTA carries campaign=v1-ty-luna — the tag the server keys the
