@@ -68,3 +68,45 @@ describe('assembleUpsell2Funnel', () => {
     expect(empty.significance).toBeUndefined();
   });
 });
+
+// The /fb Upsell 2 stone test has three arms (A today, B crackle, C rose). The standard
+// significance / SRM read A vs B; C gets its own result against A in upsell2Pairs, and every
+// arm gets its bracelet-mismatch count.
+describe('assembleUpsell2Funnel: three arms (the stone test)', () => {
+  const RAW3 = [
+    ...RAW.map((r) => ({ ...r, bracelet_mismatch: 0 })),
+    { variant: 'C', path: 'A', exposures: '11', buyers: '4', full_buyers: '3', downsell_buyers: '1', revenue_cents: '17100', bracelet_mismatch: '1' },
+    { variant: 'C', path: 'B', exposures: 14, buyers: 2, full_buyers: 2, downsell_buyers: 0, revenue_cents: 9400, bracelet_mismatch: 0 },
+  ];
+  const r = assembleUpsell2Funnel(RAW3, 'A', 'B');
+
+  it('keeps A vs B as the standard result, and the C row and its detail', () => {
+    expect(r.rows.map((x) => x.variant)).toEqual(['A', 'B', 'C']);
+    expect(r.srm).toMatchObject({ aViewers: 30, bViewers: 30 });
+    const c = r.rows.find((x) => x.variant === 'C')!;
+    expect([c.viewers, c.buyers, c.revenueUsd]).toEqual([25, 6, 265]);
+    expect(r.upsell2Detail.filter((d) => d.variant === 'C').map((d) => d.path)).toEqual(['all', 'A', 'B']);
+  });
+
+  it('reads C against A on its own', () => {
+    expect(r.upsell2Pairs).toHaveLength(1);
+    const p = r.upsell2Pairs[0];
+    expect([p.control, p.treatment]).toEqual(['A', 'C']);
+    expect(p.srm).toMatchObject({ aViewers: 30, bViewers: 25 });
+    expect(p.significance).toBeDefined();
+  });
+
+  it('counts the bracelet mismatches per arm', () => {
+    expect(r.upsell2Mismatch).toEqual([
+      { variant: 'A', buyers: 5, mismatched: 0 },
+      { variant: 'B', buyers: 8, mismatched: 0 },
+      { variant: 'C', buyers: 6, mismatched: 1 },
+    ]);
+  });
+
+  it('a two-arm test (the copy test) has no pairs and no mismatches', () => {
+    const two = assembleUpsell2Funnel(RAW, 'A', 'B');
+    expect(two.upsell2Pairs).toEqual([]);
+    expect(two.upsell2Mismatch.every((m) => m.mismatched === 0)).toBe(true);
+  });
+});

@@ -576,7 +576,11 @@ export async function markUpsell2Purchased(
   sessionId: string,
   upsell2PaymentId: string,
   upsell2Amount: number,
-  upsell2Type: string
+  upsell2Type: string,
+  // /fb Upsell 2 stone test (v1_fb_u2_stone_2026): the bracelet charged ("manifestation" |
+  // "crackle" | "rose"), written to conversations.upsell2_bracelet. Omitted ⇒ the column is
+  // left as it is (NULL means manifestation), exactly as every caller wrote before.
+  upsell2Bracelet?: string
 ): Promise<void> {
   try {
     await db
@@ -586,6 +590,7 @@ export async function markUpsell2Purchased(
         upsell2PaymentId,
         upsell2Amount,
         upsell2Type,
+        ...(upsell2Bracelet ? { upsell2Bracelet } : {}),
         stripeAccount: activeStripeAccountTag(),
         updatedAt: new Date(),
       })

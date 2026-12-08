@@ -885,9 +885,38 @@ export interface Upsell2ArmDetail {
   conversionPct: number;
 }
 
+/**
+ * One extra arm read against the control (the /fb Upsell 2 stone test has three arms; the
+ * standard `significance` / `srm` only ever compare the first two). Same maths as
+ * finalizeStats, run on the control and this arm alone.
+ */
+export interface Upsell2PairResult {
+  control: string;
+  treatment: string;
+  significance?: TallyResult['significance'];
+  srm?: TallyResult['srm'];
+}
+
+/**
+ * Per arm: buyers whose charged bracelet (conversations.upsell2_bracelet, NULL ⇒ manifestation)
+ * differs from the bracelet her exposure says the arm shows (context.bracelet). Should stay
+ * near 0: a slow assignment shows A and charges manifestation, so it matches. Only exposures
+ * that carry a bracelet (the stone test) can count; the copy test's are always 0.
+ */
+export interface Upsell2MismatchRow {
+  variant: string;
+  buyers: number;
+  mismatched: number;
+}
+
 export interface Upsell2FunnelResult extends TallyResult {
   // Per arm: `all` first, then path A (bought Upsell 1) and path B (declined it).
   upsell2Detail: Upsell2ArmDetail[];
+  // Every arm after the first two, against the control (A vs C on the stone test). Empty for
+  // a two-arm test.
+  upsell2Pairs: Upsell2PairResult[];
+  // Per arm, in the same order as `rows`.
+  upsell2Mismatch: Upsell2MismatchRow[];
 }
 
 /**
@@ -903,8 +932,8 @@ export function assembleUpsell2Funnel(
   controlKey: string,
   treatmentKey: string,
 ): Upsell2FunnelResult {
-  type Sum = { exposures: number; buyers: number; full: number; downsell: number; cents: number };
-  const zero = (): Sum => ({ exposures: 0, buyers: 0, full: 0, downsell: 0, cents: 0 });
+  type Sum = { exposures: number; buyers: number; full: number; downsell: number; cents: number; mismatch: number };
+  const zero = (): Sum => ({ exposures: 0, buyers: 0, full: 0, downsell: 0, cents: 0, mismatch: 0 });
   const by = new Map<string, Record<'all' | 'A' | 'B', Sum>>();
   for (const r of raw) {
     const v = String(r.variant);
@@ -917,6 +946,7 @@ export function assembleUpsell2Funnel(
       full: Number(r.full_buyers) || 0,
       downsell: Number(r.downsell_buyers) || 0,
       cents: Number(r.revenue_cents) || 0,
+      mismatch: Number(r.bracelet_mismatch) || 0,
     };
     for (const k of ['all', path] as const) {
       slot[k].exposures += add.exposures;
@@ -924,6 +954,7 @@ export function assembleUpsell2Funnel(
       slot[k].full += add.full;
       slot[k].downsell += add.downsell;
       slot[k].cents += add.cents;
+      slot[k].mismatch += add.mismatch;
     }
   }
 
@@ -956,7 +987,26 @@ export function assembleUpsell2Funnel(
       });
     }
   }
-  return { ...stats, upsell2Detail };
+
+  // Every arm after the first two, read against the control on its own (A vs C).
+  const upsell2Pairs: Upsell2PairResult[] = [];
+  for (const row of rows) {
+    if (row.variant === controlKey || row.variant === treatmentKey) continue;
+    const pair = assembleRows(
+      pooled.filter((p) => p.variant === controlKey || p.variant === row.variant),
+      controlKey,
+      row.variant,
+    ).rows;
+    const s = finalizeStats(pair, controlKey, row.variant);
+    upsell2Pairs.push({ control: controlKey, treatment: row.variant, significance: s.significance, srm: s.srm });
+  }
+
+  const upsell2Mismatch: Upsell2MismatchRow[] = rows.map((row) => {
+    const p = by.get(row.variant);
+    return { variant: row.variant, buyers: p?.all.buyers ?? 0, mismatched: p?.all.mismatch ?? 0 };
+  });
+
+  return { ...stats, upsell2Detail, upsell2Pairs, upsell2Mismatch };
 }
 
 /**
@@ -993,7 +1043,12 @@ export async function tallyUpsell2(opts: Upsell1TallyOptions): Promise<Upsell2Fu
            count(*) FILTER (WHERE c.upsell2_purchased)                           AS buyers,
            count(*) FILTER (WHERE c.upsell2_purchased AND NOT ${U2_DOWNSELL})    AS full_buyers,
            count(*) FILTER (WHERE c.upsell2_purchased AND ${U2_DOWNSELL})        AS downsell_buyers,
-           COALESCE(sum(COALESCE(c.upsell2_amount, 0)) FILTER (WHERE c.upsell2_purchased), 0) AS revenue_cents
+           COALESCE(sum(COALESCE(c.upsell2_amount, 0)) FILTER (WHERE c.upsell2_purchased), 0) AS revenue_cents,
+           count(*) FILTER (
+             WHERE c.upsell2_purchased
+               AND e.context->>'bracelet' IS NOT NULL
+               AND COALESCE(c.upsell2_bracelet, 'manifestation') <> e.context->>'bracelet'
+           )                                                                     AS bracelet_mismatch
     FROM experiment_exposures e
     LEFT JOIN conversations c ON c.id = e.context->>'conversationId'
     WHERE e.experiment_key = ${opts.key}
@@ -2283,6 +2338,55 @@ export async function resolveFbU2Copy(
 ): Promise<{ magnet: boolean; variant: string | null; enrolled: boolean }> {
   const subject = typeof email === 'string' && email.trim() ? email.trim().toLowerCase() : null;
   return fbU2CopyArm(await assign(key, subject, { funnel: 'v1-fb' }));
+}
+
+// ── /fb UPSELL 2 STONE: today's bracelet (A) vs crackle quartz (B) vs rose quartz (C) ──
+// A (control, `{}`, 50%) is today's eight-stone Manifestation Bracelet and V1_UPSELL2, byte
+// for byte. B (`{"bracelet":"crackle"}`, 25%) and C (`{"bracelet":"rose"}`, 25%) each sell a
+// DIFFERENT bracelet: client/src/lib/upsellCopy/fbU2Crackle.ts / fbU2Rose.ts, their own AI
+// prompts, and the charge, shipper and emails all carry `bracelet` (shared/u2Bracelets.ts).
+// Same price ($47 / $30 downsell) in every arm. Brief: docs/dev-brief-2026-12-07-u2-stone-test.md.
+//
+// WHO IS IN: exactly the magnet test's buyers (fbU2CopyIneligible, read off her order row).
+// SUBJECT: the normalised email, exposure keyed on hashEmail(email) with conversationId, path,
+// topic, candle and bracelet in the context, so tallyUpsell2 reads it unchanged.
+// ASSIGNED + LOGGED in one call when the Upsell 2 chat starts (GET /api/fb/u2-stone), before
+// the first bubble. Every failure path answers manifestation (A). pickVariant handles 50/25/25.
+//
+// ⛔ The page asks this test OR the copy test, never both. Joel ends v1_fb_u2_copy_2026 first.
+export const V1_FB_U2_STONE_EXPERIMENT_KEY = 'v1_fb_u2_stone_2026';
+
+/**
+ * Pure part of resolveFbU2Stone: an assignment → the arm. A stone only when the arm is applied
+ * AND its payload is exactly `{"bracelet":"crackle"}` or `{"bracelet":"rose"}` (no other key).
+ * Anything else (draft, paused, A's `{}`, a malformed or extra-keyed payload) is manifestation.
+ */
+export function fbU2StoneArm(
+  a: Assignment | null | undefined,
+): { stone: 'crackle' | 'rose' | null; variant: string | null; enrolled: boolean } {
+  if (!a) return { stone: null, variant: null, enrolled: false };
+  const p = a.payload as Record<string, unknown> | null | undefined;
+  const exact =
+    !!p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length === 1 &&
+    (p.bracelet === 'crackle' || p.bracelet === 'rose');
+  return {
+    stone: a.applied && exact ? (p!.bracelet as 'crackle' | 'rose') : null,
+    variant: a.variant,
+    enrolled: a.enrolled,
+  };
+}
+
+/**
+ * Which bracelet does this /fb buyer's Upsell 2 sell? `stone` is set only for an applied arm
+ * with an exact stone payload. `enrolled` tells the caller to log the exposure. Eligibility
+ * (/fb, no lane, topic) is the caller's job.
+ */
+export async function resolveFbU2Stone(
+  email: string | null | undefined,
+  key: string = V1_FB_U2_STONE_EXPERIMENT_KEY, // overridable so tests never touch the live experiment
+): Promise<{ stone: 'crackle' | 'rose' | null; variant: string | null; enrolled: boolean }> {
+  const subject = typeof email === 'string' && email.trim() ? email.trim().toLowerCase() : null;
+  return fbU2StoneArm(await assign(key, subject, { funnel: 'v1-fb' }));
 }
 
 // ── HOME (base V1) CHAT FLOW A vs B — interview vs reading ────────────────────

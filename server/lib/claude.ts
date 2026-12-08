@@ -25,6 +25,11 @@ import {
   buildManifestRevealMagnetPrompt,
   buildManifestPersonalizeMagnetPrompt,
   magnetReplyProblem,
+  buildManifestRevealCracklePrompt,
+  buildManifestPersonalizeCracklePrompt,
+  buildManifestRevealRosePrompt,
+  buildManifestPersonalizeRosePrompt,
+  stoneReplyProblem,
   buildPalmOpenerPrompt,
   buildPalmReflectPrompt,
   buildTarotReflectPrompt,
@@ -221,6 +226,42 @@ export async function generateManifestRevealMagnet(userData: UserData, concern: 
 
 export async function generateManifestPersonalizeMagnet(userData: UserData, concern: string): Promise<ClaudeResponse> {
   return magnetReply(buildManifestPersonalizeMagnetPrompt(userData, concern), 'personalize')
+}
+
+// /fb Upsell 2 stone test (v1_fb_u2_stone_2026), arms B (crackle) and C (rose) ONLY. Same rule
+// as the magnet arm: a failed call, or a reply that breaks one of its prompt's hard rules
+// (stoneReplyProblem), answers NO messages, so the page plays the script's own fallback line
+// (client/src/lib/upsellCopy/fbU2Crackle.ts / fbU2Rose.ts), never today's generic lines. At
+// most three bubbles reach her.
+async function stoneReply(
+  prompt: string,
+  arm: 'crackle' | 'rose',
+  kind: 'reveal' | 'personalize',
+): Promise<ClaudeResponse> {
+  const r = await callClaude(prompt, () => [])
+  const messages = r.messages.slice(0, 3)
+  const problem = stoneReplyProblem(messages, arm, kind)
+  if (problem) {
+    if (problem !== 'empty') logger.warn('U2 stone reply dropped, playing the fallback line', { arm, kind, problem })
+    return { messages: [] }
+  }
+  return { messages }
+}
+
+export async function generateManifestRevealCrackle(userData: UserData, concern: string): Promise<ClaudeResponse> {
+  return stoneReply(buildManifestRevealCracklePrompt(userData, concern), 'crackle', 'reveal')
+}
+
+export async function generateManifestPersonalizeCrackle(userData: UserData, concern: string): Promise<ClaudeResponse> {
+  return stoneReply(buildManifestPersonalizeCracklePrompt(userData, concern), 'crackle', 'personalize')
+}
+
+export async function generateManifestRevealRose(userData: UserData, concern: string): Promise<ClaudeResponse> {
+  return stoneReply(buildManifestRevealRosePrompt(userData, concern), 'rose', 'reveal')
+}
+
+export async function generateManifestPersonalizeRose(userData: UserData, concern: string): Promise<ClaudeResponse> {
+  return stoneReply(buildManifestPersonalizeRosePrompt(userData, concern), 'rose', 'personalize')
 }
 
 // Palm "quiz bridge" Version C — LLM-generated opening reading from the tapped

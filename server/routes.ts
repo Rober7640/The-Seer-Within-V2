@@ -85,6 +85,10 @@ import {
   generateManifestPersonalize,
   generateManifestRevealMagnet,
   generateManifestPersonalizeMagnet,
+  generateManifestRevealCrackle,
+  generateManifestPersonalizeCrackle,
+  generateManifestRevealRose,
+  generateManifestPersonalizeRose,
   generatePalmOpener,
   generatePalmReflect,
   generateTarotReflect,
@@ -126,6 +130,8 @@ import {
   V1_FB_U1_COPY_EXPERIMENT_KEY,
   resolveFbU2Copy,
   V1_FB_U2_COPY_EXPERIMENT_KEY,
+  resolveFbU2Stone,
+  V1_FB_U2_STONE_EXPERIMENT_KEY,
   logExposure,
   exposureSign,
   hashEmail,
@@ -141,6 +147,13 @@ import { TAROT_C_PATH, shouldRedirectTarotC, tarotBTarget } from "./lib/tarotRed
 import { ensureVisitorId, readVisitorId } from "./lib/visitorCookie";
 import { fbU1CopyForOrder, FB_U1_COPY_TODAY, type FbU1CopyDeps } from "./lib/fbU1Copy";
 import { fbU2CopyForOrder, FB_U2_COPY_TODAY, type FbU2CopyDeps } from "./lib/fbU2Copy";
+import {
+  chargeBraceletFor,
+  fbU2StoneForOrder,
+  FB_U2_STONE_MANIFESTATION,
+  type FbU2StoneDeps,
+} from "./lib/fbU2Stone";
+import { parseU2Bracelet, u2BraceletInfo, type U2Bracelet } from "@shared/u2Bracelets";
 import { cleanEarlier } from "./lib/fbChatFlowPrompts";
 import {
   V1_BUMP_CENTS,
@@ -339,6 +352,10 @@ const upsell2ChargeSchema = z.object({
   type: z.enum(["full", "downsell"]),
   funnel: funnelSchema,
   trackdeskClickId: z.string().nullable().optional(),
+  // /fb Upsell 2 stone test (v1_fb_u2_stone_2026): the bracelet the page SHOWED ("crackle" |
+  // "rose"). Absent ⇒ manifestation (arm A and every other funnel send none). Loose on
+  // purpose: an odd value must never 400 a charge; chargeBraceletFor() decides.
+  bracelet: z.string().max(40).optional(),
 });
 
 const upsell2FallbackSchema = z.object({
@@ -348,6 +365,8 @@ const upsell2FallbackSchema = z.object({
   originalSessionId: z.string().min(1),
   type: z.enum(["full", "downsell"]),
   funnel: funnelSchema,
+  // See upsell2ChargeSchema.bracelet.
+  bracelet: z.string().max(40).optional(),
 });
 
 const upsell2ReadingSchema = z.object({
@@ -467,6 +486,30 @@ function fbifyAweberTags(tags: string[], funnel: FunnelId): string[] {
       ? `${t}${suffix}`
       : t,
   );
+}
+
+// /fb Upsell 2 stone test (v1_fb_u2_stone_2026): the bracelet an Upsell 2 charge is FOR. The
+// page sends the bracelet it showed; anything but a stone is manifestation with NO lookup, so
+// arm A and every other funnel run exactly as before. A stone is accepted only for an order
+// the test could have shown one to (chargeBraceletFor); otherwise manifestation + a warning.
+// The price never depends on it.
+async function upsell2ChargeBracelet(requested: unknown, orderId: string): Promise<U2Bracelet> {
+  if (requested !== "crackle" && requested !== "rose") return "manifestation";
+  try {
+    const { bracelet, warning } = chargeBraceletFor(requested, await getConversationByStripeSession(orderId));
+    if (warning) logger.warn(`Upsell2 bracelet: ${warning} — charging manifestation`, { orderId });
+    return bracelet;
+  } catch (err) {
+    logger.warn("Upsell2 bracelet: order lookup failed — charging manifestation", { orderId, err: String(err) });
+    return "manifestation";
+  }
+}
+
+// The extra AWeber tag (list 6939683) for a stone buyer. Empty for manifestation, so today's
+// tags are sent unchanged. Never fbified: it is a new tag, matched exactly by its own campaigns.
+function upsell2BraceletTags(bracelet: unknown): string[] {
+  const tag = u2BraceletInfo(bracelet).aweberTag;
+  return tag ? [tag] : [];
 }
 
 // The routes.ts-private funnel helpers the Payments.AI half of the split needs, so it
@@ -1944,6 +1987,30 @@ export async function registerRoutes(
     }
   });
 
+  // /fb UPSELL 2 STONE A/B/C (v1_fb_u2_stone_2026) — which bracelet this /fb buyer's Upsell 2
+  // sells: today's eight-stone Manifestation Bracelet (A), clear crackle quartz (B) or rose
+  // quartz (C). Built like /api/fb/u2-copy: asked by the client when the Upsell 2 chat starts,
+  // BEFORE the first bubble; the exposure is logged in the same call with the path, topic,
+  // candle and bracelet. Who is in is read off HER ORDER ROW (server/lib/fbU2Stone.ts reuses
+  // the copy test's eligibility). `candle` (rose only) picks RITUAL_INSTRUCTION bubble 1.
+  // Every failure path answers manifestation. ⛔ The page asks this OR /api/fb/u2-copy, never both.
+  const fbU2StoneDeps: FbU2StoneDeps = {
+    findOrder: (orderId) => getConversationByStripeSession(orderId),
+    resolveArm: (email) => resolveFbU2Stone(email),
+    sawCandle: (ids) => fbChatFlowShowedCandle(ids),
+    logExposure: (subjectId, variant, context) =>
+      logExposure(V1_FB_U2_STONE_EXPERIMENT_KEY, subjectId, variant, "upsell2_chat_start", { ...context }),
+  };
+  app.get("/api/fb/u2-stone", async (req: Request, res: Response) => {
+    res.set("Cache-Control", "no-store");
+    try {
+      return res.json(await fbU2StoneForOrder(req.query.session_id, readVisitorId(req), fbU2StoneDeps));
+    } catch (error) {
+      logger.warn("fb u2-stone assign failed (falling back to manifestation):", error);
+      return res.json(FB_U2_STONE_MANIFESTATION);
+    }
+  });
+
   // HOME (base V1) chat-flow A/B (v1_home_chat_flow_2026). Same shape as /api/fb/chat-flow
   // but its OWN experiment key, so the two tests never share an exposure row. No lane
   // handling — the base funnel has no belief lanes. The exposure is logged in the same call
@@ -2811,6 +2878,9 @@ export async function registerRoutes(
         upsellAmount: conversation.upsellAmount || null,
         upsell2Purchased: conversation.upsell2Purchased || false,
         upsell2Amount: conversation.upsell2Amount || null,
+        // /fb Upsell 2 stone test: which bracelet she bought, for the /success summary line.
+        // NULL (every order before the test, and arm A) ⇒ manifestation.
+        upsell2Bracelet: parseU2Bracelet(conversation.upsell2Bracelet),
       });
     } catch (error) {
       logger.error("Get order details error:", error);
@@ -3807,8 +3877,23 @@ export async function registerRoutes(
         personName: userData.personName,
       };
 
+      // The /fb Upsell 2 stone test's arms B (crackle) and C (rose) get their own prompt pair,
+      // with the same "no messages on any failure" rule as the magnet arm, so the page plays
+      // the script's own fallback line, never today's generic "energy" lines.
+      const stone = copy === "crackle" || copy === "rose" ? copy : null;
+
       let result;
-      if (magnet) {
+      if (stone) {
+        const c = concern || userData.concern || "";
+        result =
+          stone === "crackle"
+            ? type === "manifest_reveal"
+              ? await generateManifestRevealCrackle(userDataForClaude as any, c)
+              : await generateManifestPersonalizeCrackle(userDataForClaude as any, c)
+            : type === "manifest_reveal"
+              ? await generateManifestRevealRose(userDataForClaude as any, c)
+              : await generateManifestPersonalizeRose(userDataForClaude as any, c);
+      } else if (magnet) {
         // Never the generic "energy" fallback lines: on any failure (or a reply that breaks
         // the script's rules) this answers no messages, and the page plays the script's own
         // fallback line (fbU2Magnet.ts).
@@ -3857,6 +3942,9 @@ export async function registerRoutes(
       const { checkoutSessionId, email, firstName, type, funnel, trackdeskClickId } =
         parseResult.data;
       const amount = type === "full" ? 4700 : 3000;
+      // /fb Upsell 2 stone test: the bracelet the page showed, checked against her order.
+      // Absent (arm A, every other funnel) ⇒ manifestation, no lookup. Never moves the price.
+      const bracelet = await upsell2ChargeBracelet(parseResult.data.bracelet, checkoutSessionId);
 
       // A Payments.AI order (`txn_…`) is charged on ITS saved card — same price, same
       // reply shape. Stripe orders (`cs_…`) never take this branch.
@@ -3869,6 +3957,7 @@ export async function registerRoutes(
             funnel: parseFunnel(funnel),
             trackdeskClickId: trackdeskClickId ?? undefined,
             type,
+            bracelet,
           },
           paiLiveDeps,
         );
@@ -3964,10 +4053,9 @@ export async function registerRoutes(
         return res.json({ success: false, fallback: true });
       }
 
-      const baseProductName =
-        type === "full"
-          ? "Manifestation Bracelet"
-          : "Manifestation Bracelet (Standard)";
+      // Today's "Manifestation Bracelet" / "Manifestation Bracelet (Standard)" for arm A and
+      // every other funnel; the stone's own name for a stone (shared/u2Bracelets.ts).
+      const baseProductName = u2BraceletInfo(bracelet).stripeName[type];
       // The session is already retrieved above, so the /fb-read instrument is read
       // straight off it. Non-read funnels ignore the argument.
       const productName = `${baseProductName}${fbSuffix(funnel, readDeviceFromSession(session))}`;
@@ -3992,6 +4080,8 @@ export async function registerRoutes(
         metadata: {
           product: "manifestation_bracelet",
           type,
+          // Which bracelet ships (/fb Upsell 2 stone test). product stays the same on every arm.
+          bracelet,
           originalSession: checkoutSessionId,
           // See protection_ritual note: 1-click marker prevents the
           // fallback-Checkout double-fire of the FB event.
@@ -4039,6 +4129,7 @@ export async function registerRoutes(
           upsell2Payment.id,
           amount,
           type,
+          bracelet,
         );
 
         // Trackdesk affiliate conversion — 1-click upsell 2 (server-side, reliable).
@@ -4064,6 +4155,8 @@ export async function registerRoutes(
             funnel: fbPosthogName(funnel),
             step: "upsell2",
             product: "manifestation_bracelet",
+            // /fb Upsell 2 stone test: which bracelet (product is kept so insights hold).
+            bracelet,
             payment_method: "stripe_1click",
             // The order's language (2026-12-07), same as the main sale event.
             locale: resolveLocale(session.metadata?.locale),
@@ -4118,6 +4211,7 @@ export async function registerRoutes(
                   metadata: {
                     product: "manifestation_bracelet",
                     type,
+                    bracelet,
                     originalSession: checkoutSessionId,
                     shipping_name: conversation.shipping2Name || "",
                     shipping_line1: conversation.shipping2Line1 || "",
@@ -4143,6 +4237,7 @@ export async function registerRoutes(
                   metadata: {
                     product: "manifestation_bracelet",
                     type,
+                    bracelet,
                     originalSession: checkoutSessionId,
                     shipping_name: conversation.shippingName || "",
                     shipping_line1: conversation.shippingLine1 || "",
@@ -4174,7 +4269,8 @@ export async function registerRoutes(
                     ? ["seer-within-upsell2", `bracelet-${type}`, "noemail"]
                     : ["seer-within-upsell2", `bracelet-${type}`],
                   funnel,
-                ),
+                ).concat(upsell2BraceletTags(bracelet)),
+                bracelet,
                 shipping:
                   hasShipping2 && conversation
                     ? {
@@ -4276,11 +4372,20 @@ export async function registerRoutes(
           parseResult.data;
         const trackdeskClickId = req.body?.trackdeskClickId as string | undefined;
         const amount = type === "full" ? 4700 : 3000;
+        // /fb Upsell 2 stone test: the bracelet the page showed (see /api/upsell2/charge).
+        const bracelet = await upsell2ChargeBracelet(parseResult.data.bracelet, originalSessionId);
+        const braceletInfo = u2BraceletInfo(bracelet);
 
-        // A Payments.AI order: the second chance is OUR card page (see upsell 1).
+        // A Payments.AI order: the second chance is OUR card page (see upsell 1). A stone rides
+        // the URL (the card page sends it back with the payment); manifestation adds nothing.
         if (isPaiOrderId(originalSessionId)) {
           return res.json({
-            url: `/pai/pay?${new URLSearchParams({ order: originalSessionId, step: "upsell2", type }).toString()}`,
+            url: `/pai/pay?${new URLSearchParams({
+              order: originalSessionId,
+              step: "upsell2",
+              type,
+              ...(bracelet !== "manifestation" ? { bracelet } : {}),
+            }).toString()}`,
           });
         }
 
@@ -4291,10 +4396,9 @@ export async function registerRoutes(
           });
         }
 
-        const baseProductName =
-          type === "full"
-            ? "Manifestation Bracelet (Attuned)"
-            : "Manifestation Bracelet (Standard)";
+        // Today's "Manifestation Bracelet (Attuned)" / "(Standard)" for arm A and every other
+        // funnel; the stone's own name for a stone (shared/u2Bracelets.ts).
+        const baseProductName = braceletInfo.hostedName[type];
 
         // Inherit the no-optin flag from the original purchase so a fallback
         // upsell-2 charge is marked internally like the 1-click path. `src` rides
@@ -4336,11 +4440,9 @@ export async function registerRoutes(
               price_data: {
                 currency: inheritCurrency,
                 product_data: {
-                  name: customerProductName("Manifestation Bracelet", productName, inheritLocale),
-                  description: customerLineDescription(
-                    "Eight-stone manifestation bracelet attuned to your energy",
-                    inheritLocale,
-                  ),
+                  // Stones are English-only (/fb), so their names never reach the catalog.
+                  name: customerProductName(braceletInfo.successTitle, productName, inheritLocale),
+                  description: customerLineDescription(braceletInfo.hostedLine, inheritLocale),
                 },
                 unit_amount: amount,
               },
@@ -4353,6 +4455,7 @@ export async function registerRoutes(
             metadata: {
               product: "manifestation_bracelet",
               type,
+              bracelet,
               originalSession: originalSessionId,
               firstName,
               email,
@@ -4372,6 +4475,8 @@ export async function registerRoutes(
             app: "the-seer-within",
             product: "manifestation_bracelet",
             type,
+            // Read back by /api/upsell2/confirm-fallback and the webhook's purchase event.
+            bracelet,
             originalSession: originalSessionId,
             firstName,
             ...(email && { email }),
@@ -4466,7 +4571,10 @@ export async function registerRoutes(
                   ...(shipping2Noemail ? ["noemail"] : []),
                 ],
                 shipping2Funnel,
-              ).concat(paiUpsell2 ? [PAI_TAG] : []),
+              )
+                .concat(paiUpsell2 ? [PAI_TAG] : [])
+                .concat(upsell2BraceletTags(conversation.upsell2Bracelet)),
+              bracelet: conversation.upsell2Bracelet ?? undefined,
               shipping: {
                 name: address.name,
                 line1: address.line1,
@@ -4502,6 +4610,9 @@ export async function registerRoutes(
                   metadata: {
                     product: "manifestation_bracelet",
                     type: conversation.upsell2Type || "full",
+                    // A metadata update MERGES keys, but keep the bracelet in the same write
+                    // as the address so the shipper reads both off one object.
+                    bracelet: conversation.upsell2Bracelet || "manifestation",
                     originalSession: sessionId,
                     shipping_name: address.name,
                     shipping_line1: address.line1,
@@ -4597,6 +4708,9 @@ export async function registerRoutes(
         }
 
         const braceletType = session.metadata?.type || "full";
+        // /fb Upsell 2 stone test: the bracelet the hosted checkout was created for (absent on
+        // every order before the test ⇒ manifestation). The product check above is unchanged.
+        const bracelet: U2Bracelet = parseU2Bracelet(session.metadata?.bracelet);
         const amount =
           session.amount_total || (braceletType === "full" ? 4700 : 3000);
 
@@ -4609,6 +4723,7 @@ export async function registerRoutes(
           session.payment_intent as string,
           amount,
           braceletType,
+          bracelet,
         );
         logger.info("markUpsell2Purchased completed");
 
@@ -4686,7 +4801,8 @@ export async function registerRoutes(
             tags: fbifyAweberTags(
               ["seer-within-upsell2", `bracelet-${braceletType}`],
               upsell2FallbackFunnel,
-            ),
+            ).concat(upsell2BraceletTags(bracelet)),
+            bracelet,
             shipping: shippingDetails?.address
               ? {
                   name: shippingDetails.name || "",

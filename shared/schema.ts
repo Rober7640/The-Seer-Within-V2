@@ -144,6 +144,12 @@ export const conversations = pgTable("conversations", {
   upsell2PaymentId: text("upsell2_payment_id"),
   upsell2Amount: integer("upsell2_amount"),
   upsell2Type: text("upsell2_type"),
+  // Which bracelet Upsell 2 sold (/fb Upsell 2 stone test, v1_fb_u2_stone_2026):
+  // 'manifestation' | 'crackle' | 'rose'. NULL ⇒ manifestation (every order before the test).
+  // ⛔ Added by hand: improve-v1/add-conversations-upsell2-bracelet-column-2026-12-07.sql must be
+  // applied BEFORE the deploy (Drizzle names every column, so every conversations read fails
+  // without it). Never db:push.
+  upsell2Bracelet: text("upsell2_bracelet"),
   
   // Shipping address (for upsell physical products)
   shippingName: text("shipping_name"),

@@ -146,6 +146,12 @@ export function buildPurchaseEvent(input: PurchaseEventInput): PurchaseEvent | n
       // localeMetadata; absent on English orders) → always present: 'en' | 'fr-FR' |
       // 'es-US'. Additive, so every existing insight keeps working untouched.
       locale: resolveLocale(md.locale),
+
+      // bracelet: which bracelet an Upsell 2 order ships (/fb Upsell 2 stone test,
+      // v1_fb_u2_stone_2026), from metadata.bracelet. `product` stays
+      // 'manifestation_bracelet' on every arm so existing insights hold. Only on Upsell 2
+      // orders that carry it, so every other event's properties are exactly as before.
+      ...(info.product === 'manifestation_bracelet' && md.bracelet ? { bracelet: md.bracelet } : {}),
     },
   };
 }
