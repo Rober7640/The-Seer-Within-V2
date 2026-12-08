@@ -168,7 +168,30 @@ export const conversations = pgTable("conversations", {
   shipping2State: text("shipping2_state"),
   shipping2Postal: text("shipping2_postal"),
   shipping2Country: text("shipping2_country"),
-  
+
+  // Thank-you page deck (v1_ty_deck_2026, 2026-12-08): a free Classic Rider-Waite deck,
+  // $9.99 postage, charged 1-tap on the /fb thank-you page (server/lib/tyDeck.ts).
+  // Its OWN columns, never shipping_* (Upsell 1's) or shipping2_* (Upsell 2's).
+  // ty_deck_ships_with says which box it goes in: 'u1' (with the stone, shipping_*),
+  // 'u2' (with the bracelet, shipping2_*) or 'fe' (on its own, ty_deck_ship_* below).
+  // The ty_deck_ship_* address is filled ONLY for 'fe' (front-end-only) buyers.
+  // All nullable, no default: every existing row reads exactly as before.
+  // 🔴 Apply improve-v1/add-conversations-ty-deck-columns-2026-12-08.sql to a database
+  // BEFORE deploying this code to it: Drizzle names every schema column in its
+  // SELECTs and INSERTs, so without the columns every conversations read fails.
+  tyDeckPurchased: boolean("ty_deck_purchased"),
+  tyDeckPaymentId: text("ty_deck_payment_id"),
+  tyDeckAmount: integer("ty_deck_amount"),
+  tyDeckShipsWith: text("ty_deck_ships_with"),
+  tyDeckPurchasedAt: timestamp("ty_deck_purchased_at"),
+  tyDeckShipName: text("ty_deck_ship_name"),
+  tyDeckShipLine1: text("ty_deck_ship_line1"),
+  tyDeckShipLine2: text("ty_deck_ship_line2"),
+  tyDeckShipCity: text("ty_deck_ship_city"),
+  tyDeckShipState: text("ty_deck_ship_state"),
+  tyDeckShipPostal: text("ty_deck_ship_postal"),
+  tyDeckShipCountry: text("ty_deck_ship_country"),
+
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
