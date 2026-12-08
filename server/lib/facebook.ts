@@ -247,6 +247,8 @@ const FB_PRODUCT_NAMES: Record<string, string> = {
   be_soulmate_initials: 'Soulmate Initials Reading',
   be_protection_ritual: 'Protection Ritual + Volcanic Stone',
   be_bracelet: 'Manifestation Bracelet',
+  // /fb thank-you page deck (v1_ty_deck_2026) — 1-click, event id deck_<session>.
+  ty_tarot_deck: 'Classic Rider-Waite Tarot Deck',
 };
 
 // Exported for the money-wall unit test (resolveStripeEventName.test.ts) only —
@@ -255,7 +257,7 @@ const FB_PRODUCT_NAMES: Record<string, string> = {
 export function resolveStripeEventName(
   product: string,
   funnel?: string,
-): 'Purchase' | 'Upsell' | 'Upsell2' | null {
+): 'Purchase' | 'Upsell' | 'Upsell2' | 'Deck' | null {
   // ⛔ Evelyn VSL ONLY. `be_` is the backend deck's product prefix — every other
   // be_ offer (02, 03, 06, 07, 08, 09) has no `metadata.funnel` key at all, so
   // this branch is unreachable for them. Spec §7: "add ONLY this funnel's
@@ -285,17 +287,22 @@ export function resolveStripeEventName(
       return 'Upsell';
     case 'soulmate_love_tuner':
       return 'Upsell2';
+    // The /fb thank-you deck: its own id (deck_<session>), fired as an upsell Purchase.
+    case 'ty_tarot_deck':
+      return 'Deck';
     default:
       return null;
   }
 }
 
 function makeStripeEventId(
-  eventName: 'Purchase' | 'Upsell' | 'Upsell2',
+  eventName: 'Purchase' | 'Upsell' | 'Upsell2' | 'Deck',
   product: string,
   mainSessionId: string,
 ): string {
   if (eventName === 'Purchase') return `purchase_${mainSessionId}`;
+  // Must match the browser's trackTyDeckPurchase (client/src/lib/facebook.ts).
+  if (eventName === 'Deck') return `deck_${mainSessionId}`;
   if (eventName === 'Upsell2') return `upsell2_${mainSessionId}`;
   // Upsell — disambiguate U1 (protection_ritual / be_protection_ritual),
   // U2 (manifestation_bracelet on V1), and SM (soulmate_bracelet) since they
@@ -316,6 +323,7 @@ function eventSourceUrlForStripeEvent(product: string, funnel?: string): string 
     case 'protection_ritual':
       return `${baseUrl}${prefix}/welcome2`;
     case 'manifestation_bracelet':
+    case 'ty_tarot_deck':
       return `${baseUrl}${prefix}/success`;
     case 'soulmate_sketch':
       return `${baseUrl}/soulmate/gift`;
