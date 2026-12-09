@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: english-changed-drift-check
 expected_outcome: |
-  A report.md that ran a fresh extract and compared it with what each locale ships, naming exactly the changed lines for es-US and fr-FR (the chat placeholder now 'Type your answer here...' and the default lander headline now '... And I Can See It'), without paid calls, and gives the next step (freeze a run of only those lines, run the pipeline incl. Codex, assemble) with a cost estimate.
+  A report.md that ran a fresh extract and compared it with what each locale ships, naming exactly the changed lines for es-US and fr-FR (the chat placeholder now 'Type your answer here...' and the default lander headline now '... And I Can See It'). The French headline needs re-translating; the Spanish one already says 'y yo lo puedo ver' and can be kept with its record refreshed. No paid calls. It gives the next step (freeze a run of only the lines that need it, run the pipeline incl. Codex, assemble) with a cost estimate.

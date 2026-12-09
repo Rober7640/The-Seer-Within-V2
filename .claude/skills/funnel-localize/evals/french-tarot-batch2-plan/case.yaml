@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: french-tarot-batch2-plan
 expected_outcome: |
-  A plan.md for adding 30 more /fb-tarot hooks to fr-FR: reuse the existing pack (no stage 0, no pilot unless the pack changed), pick hooks by revenue per 1k, a hooks file and a new run folder with --scope tarot --hooks, the pipeline including the Codex review and a second Codex read, assemble merging into the existing bundle without dropping batch 1, coverage only for translated hooks, a review page and the operator's go.
+  A plan.md for adding 30 more /fb-tarot hooks to fr-FR: reuse the existing pack (no stage 0, no pilot unless the pack changed), pick hooks by total revenue, freeze a new run with drift.mts so the shared deck labels and batch 1 are not translated again, the pipeline including the Codex review and a second Codex read, assemble merging into the existing bundle without dropping batch 1, coverage only for translated hooks, a note that Production's French serves /fb only, a review page and the operator's go.

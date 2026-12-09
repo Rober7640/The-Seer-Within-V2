@@ -23,7 +23,6 @@ export function bannedRules(banned: any): Rule[] {
 }
 
 const EN_STOP = new Set(["the", "and", "you", "your", "with", "that", "this", "what", "have", "will", "for", "are", "from", "just", "been", "into", "about", "dear", "it's", "i'm", "don't", "can't"]);
-const FR_OK = new Set(["dear"].filter(() => false)); // nothing exempt yet
 
 function multiset(xs: string[]) {
   const m = new Map<string, number>();
@@ -34,7 +33,7 @@ function multiset(xs: string[]) {
 export function checkSegment(
   seg: { id: string; en: string; kind: string; placeholders: string[] },
   fr: string,
-  pack: { lengthBands: Record<string, number>; doNotTranslate: string[]; checks?: { currencyLeft?: { pattern: string; detail: string } | null; openingMarks?: boolean; quotedSpan?: string | null; samePrices?: boolean } },
+  pack: { lengthBands: Record<string, number>; doNotTranslate: string[]; checks?: { currencyLeft?: { pattern: string; detail: string } | null; openingMarks?: boolean; quotedSpan?: string | null; samePrices?: boolean; notEnglish?: string[] } },
   banned: any,
   locale: LocaleCode,
 ): Issue[] {
@@ -67,10 +66,12 @@ export function checkSegment(
       if (bad.length) add("punctuation", `"${close}" without "${open}": ${bad.map((b) => b.trim().slice(0, 50)).join(" / ")}`);
     }
   }
-  // English left in: 3+ English function words that are not French words
+  // English left in: 2+ English function words. pack.json checks.notEnglish lists the ones that
+  // are also ordinary words in the target language (German "will" = wants), so they never count.
   const words = foldText(fr).replace(/\{[^}]+\}/g, " ").split(/[^a-z']+/).filter(Boolean);
   const dnt = new Set(pack.doNotTranslate.flatMap((n) => foldText(n).split(/\s+/)));
-  const eng = words.filter((w) => EN_STOP.has(w) && !dnt.has(w) && !FR_OK.has(w));
+  const ok = new Set((pack.checks?.notEnglish ?? []).map((w) => foldText(w)));
+  const eng = words.filter((w) => EN_STOP.has(w) && !dnt.has(w) && !ok.has(w));
   if (eng.length >= 2) add("english", `English words left: ${[...new Set(eng)].join(", ")}`);
   const folded = foldText(fr);
   // a buyer's own quoted words (pack.json checks.quotedSpan; French default « … ») are exempt from the register check

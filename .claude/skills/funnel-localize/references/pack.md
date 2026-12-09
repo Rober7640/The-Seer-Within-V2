@@ -23,10 +23,10 @@ explain each choice.
 | `market` | `country`, `currency`, `stripeLocale`, `intl`, `hotline`, `shipping`, `legal` | US, USD, `es-419`, `es-US`, 988 press 2 … |
 | `prices` + `priceRule` | The price table and how prices are written. The model reads `priceRule` | US prices unchanged; "keep `${x}` as is, never 'dólares'" |
 | `suffix` | Stripe product and AWeber suffixes. Mirror them in `shared/locales.ts` | `" - ES"`, `"-es"` (French uses `"-frnch"`) |
-| `lengthBands` | How much longer the translation may be than the English, per kind of line | cta 1.2 … legal 1.5 |
+| `lengthBands` | How much longer the translation may be than the English, per kind of line. Set them from the pilot (below): German and Portuguese run longer than French or Spanish | cta 1.2 … legal 1.5 |
 | `doNotTranslate` | Names and brands that stay exactly as they are | Evelyn Cross, The Seer Within, Stripe, STOP, HELP |
 | `prompts` | The wording the shared prompts need in this language | see below |
-| `checks` | The language's mechanical checks | `currencyLeft` regex, `samePrices`, `openingMarks` (¿ ¡), `quotedSpan` |
+| `checks` | The language's mechanical checks | `currencyLeft` regex, `samePrices`, `openingMarks` (¿ ¡), `quotedSpan`, `notEnglish` |
 | `review` | Labels for the review page: `lawName`, and `risk`, the market rule behind each risk tag | "US law"; danger → "FTC Act §5 …" |
 
 The `prompts` block holds:
@@ -41,6 +41,29 @@ Market is not the same as language. Code that needs a market fact (currency, shi
 reads `market`, never the language code. Some locales share the US market's law: es-US runs under
 the same law as the English. For those, keep the English's claims at the English strength and only
 tag them. A new legal regime, such as France or the EU, brings rules that change the copy.
+
+## Tune the free checks on the pilot
+
+`check.mts` (stage 4) was tuned on French and Spanish. Its "English left in" test counts English
+function words (`the`, `and`, `you`, `will`, `for`…), and some of those are ordinary words in other
+languages: German "will" means "wants", so every German line with two of them fails as leftover
+English. Its length test uses `lengthBands`, and a CTA over its band is a hard fail.
+
+So once the pilot has run (stage 2), put arm A through the checker before you grade it:
+
+```bash
+node -e 'const p=require("path"),a=require(p.resolve(process.argv[1]));console.log(JSON.stringify(Object.fromEntries(Object.entries(a).map(([k,v])=>[k,v.fr])),null,1))' <pilot dir>/armA.json > <pilot dir>/armA.flat.json
+npx tsx scripts/l10n/check.mts <pilot dir>/segments.jsonl <pilot dir>/armA.flat.json --locale <code>
+```
+
+Read every issue. Fix a false alarm in the pack, never in the script:
+- **A word the language shares with English** goes in `checks.notEnglish` (`["will"]` for German).
+- **Length:** widen a band only when good translations trip it. A long button is a real problem on
+  a phone, so for `cta` shorten the wording before you widen the band.
+- **A banned rule that fires on a correct line** gets a narrower `pattern`.
+
+Then rerun the checker until only real problems are left. A full run with false alarms sends
+hundreds of correct lines to the final-call stage to be "fixed".
 
 ## style.md: Evelyn's voice in this language
 

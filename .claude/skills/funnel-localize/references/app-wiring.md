@@ -9,6 +9,19 @@ Before you start, read `git log --oneline origin/development | grep -iE "l10n|es
 Spanish and French launches are the worked examples, and their commit messages say why each piece
 exists.
 
+**Some places name French in code instead of reading the locale.** Find them all with:
+
+```bash
+grep -rn "'fr-FR'\|\"fr-FR\"" server client/src shared --include=*.ts --include=*.tsx | grep -v "/l10n/\|\.test\.\|shared/lang/fr\|shared/locales.ts"
+```
+
+Each hit is a decision for the new locale, not something to copy blindly. On 2026-12-09 they were:
+- **The withdrawal-consent line at payment** (EU law): Stripe's `custom_text` in `server/routes.ts`
+  and the card form's `consentNotice` in `client/src/pages/PaiCheckoutPage.tsx`. Needed for any EU market.
+- **Stripe-only checkout** (`server/lib/paiLive.ts`, section 6).
+- **The chat-flow test key** (`server/lib/experiments.ts`) and its dashboard lists (section 7).
+- **Typography** (`shared/typography.ts`, section 1).
+
 ## 1. Register the locale
 
 - **`shared/locales.ts`:**
@@ -33,6 +46,15 @@ Copy `shared/lang/es.ts` and translate the *mechanisms*, not just the words. It 
   - `minor` / `notMinor`, `inappropriate`, `injection`, `harassment`;
   - `foreignWords` and `foreignThreshold` (what counts as "not this language").
 - **The intent pack:** positive, decline, price objection, skepticism, AI question, and the rest.
+  - **`intent.englishMask`.** The English patterns in `client/src/lib/intent.ts` still run on the
+    buyer's reply in every language, and most of them match *inside* words: "bs" (skepticism) is in
+    German "Abschied" and "Herbst" and in French "obstacle" and "absence"; "cost" (price objection)
+    is in Spanish "costumbre". A buyer saying goodbye to someone would be answered as a sceptic.
+    The mask blanks such words before the English patterns run (see `shared/lang/es.ts`). Find them with
+    `npx tsx "$SKILL/scripts/intent-collisions.mts" --locale <code> [--words <frequency list>]`,
+    after assemble, and run it again once the mask is written: "INSIDE a longer word" should be
+    empty. French has no mask: on 2026-12-09 "Il y a un obstacle entre nous" came out as
+    skepticism in a French session.
 - **Prediction rewrites:** guarantee, medical, legal, financial.
 - **Name intro stripping.** "Je m'appelle Marie" must capture Marie, not "Je".
 - **Accented vowels for the gibberish check.**
@@ -63,6 +85,11 @@ The English entry is never changed.
 - US Spanish: 988 press 2, or AYUDA to 988 or 741741, and 911.
 
 **Check each number from a primary source before launch.** One directory said HOLA instead of AYUDA.
+
+The hotline is chosen by the buyer's **country**, not the language. A country with no entry in the
+directory (`HOTLINE_BY_CODE` in the same file) gets the US 988. So list every country the
+language's buyers will come from and check each has an entry. For German, Germany has one, but
+Austria and Switzerland do not, so Austrian and Swiss buyers in crisis would be shown 988.
 
 ## 4. Bundles
 
@@ -108,6 +135,10 @@ The English entry is never changed.
 - The /fb chat-flow A/B test has its **own key per language** (`fbChatFlowKeyForLocale` in
   `server/lib/experiments.ts`).
 - A new language needs a decision: no test, or its own key with a draft row, deployed dark.
+  - Its own key also goes in the client's list of locales that enrol (`client/src/lib/fbChatFlow.ts`).
+  - It also goes in both lists in `server/routes/admin/experiments.ts`: the funnel tests the
+    dashboard tallies, and the visitor-keyed ones. Without them the test runs but the dashboard
+    shows no sales for it (French hit this, fixed in c7dab145).
 - Experiment rows in the live DB are created by the operator (SQL in `improve-v1/`).
 
 ## 8. The paid reading: n8n
@@ -132,7 +163,10 @@ The English entry is never changed.
 
 - `npx vitest run tests/l10n` plus the new language's tests: all green.
 - `tsc` error count equals development's baseline. It isn't zero today, so compare the counts.
-- `bash scripts/l10n/en-snapshot.sh`: every English page identical.
+- `bash scripts/l10n/en-snapshot.sh`: every English page identical. It compares against the commit
+  your branch started from on `origin/development`, so fetch development the way "Before any job"
+  says first. In a clone where `origin/development` is stale the base is weeks old, and every
+  English change made since shows up as a difference.
 - `npx playwright test tests/<language>-funnel.spec.ts`, modelled on `tests/spanish-funnel.spec.ts`:
   `?lang=` sets the locale, the legal pages swap, English is unchanged, prices are right, and the
   chat is in the language.

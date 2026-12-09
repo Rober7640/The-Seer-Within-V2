@@ -30,11 +30,14 @@ approves at two gates:
 | Assembled copy the site loads | `shared/l10n/<code>/{catalog,data,jsx}.ts` + `meta.json` (id → hash of the English it came from) |
 | Locale registry + go-live switch | `shared/locales.ts` (`LOCALES[code].live`, `serves`, `market`, `suffix`) |
 | Language logic (safety, intent, names, reply cleanup) | `shared/lang/<lang>.ts`, listed in `shared/lang/packs.ts` |
-| Bundled helpers | `$SKILL/scripts/run-pipeline.sh` (stages 3–7b), `$SKILL/scripts/drift.mts` (job C). `$SKILL` = this skill's base directory (absolute path); the commands below run from `~/tsw-l10n` |
+| Bundled helpers | `$SKILL/scripts/run-pipeline.sh` (stages 3–7b), `$SKILL/scripts/drift.mts` (jobs B and C, and the Production check), `$SKILL/scripts/intent-collisions.mts` (stage 9). `$SKILL` = this skill's base directory (absolute path); the commands below run from `~/tsw-l10n` |
 | Original plan + history | `~/.claude/plans/greedy-wobbling-otter.md` |
 
-The locales built so far are fr-FR (/fb plus 20 tarot hooks) and es-US (/fb only). Read
-`shared/locales.ts` for which ones are `live` today: don't assume.
+The locales built so far are fr-FR (/fb plus 20 tarot hooks) and es-US (/fb only). **What is live
+is decided on Production, not development**, so read it there:
+`git fetch origin Production && git show origin/Production:shared/locales.ts | grep -nE '^  "?[a-z]{2}(-[A-Z]{2})?"?: \{|serves:|live:'`.
+On 2026-12-09 Production served fr-FR and es-US live, both on /fb only. development still had both
+at `live: false`, with fr-FR also serving tarot.
 
 ## Before any job
 
@@ -42,15 +45,28 @@ The locales built so far are fr-FR (/fb plus 20 tarot hooks) and es-US (/fb only
    - OneDrive can overwrite files under git.
    - The OneDrive `.env` holds the live Stripe key and the live database.
    - The clone's `.env` is local only: local Postgres `seer_l10n`, Stripe test keys, port 5077.
-   - Start a branch off development: `cd ~/tsw-l10n && git status && git fetch origin development && git switch -c l10n/<job> FETCH_HEAD`. If `git status` shows someone's uncommitted work, stop and ask.
-   - Branch from `FETCH_HEAD`, not `origin/development`: the clone's fetch settings leave `origin/development` weeks behind (it pointed at d0623088 on 2026-12-09).
+   - Start a branch off development: `cd ~/tsw-l10n && git status && git fetch origin +development:refs/remotes/origin/development && git switch -c l10n/<job> origin/development`. If `git status` shows someone's uncommitted work, stop and ask.
+   - Fetch with that exact refspec. The clone tracks only Production, so a plain `git fetch origin development` leaves `origin/development` where it was (it sat weeks behind, at d0623088, until 2026-12-09). `en-snapshot.sh` measures English against `origin/development`, so a stale one makes every recent English change look like your doing.
    - l10n work lands on **development**. development and Production have separate histories, so never merge one into the other. Replay commits instead.
 2. **Anthropic key.** The scripts read one line from `--env .env`, chosen by `--key-var`, and never print it.
    - The main `ANTHROPIC_API_KEY` ran out of credit in November 2026, and every run since used `ANTHROPIC_API_KEY_BACKUP_1` (then `_BACKUP_2`).
    - If a batch is refused for credit, switch to the next key. Don't stop the run.
 3. **Codex quota.** Run the `codex-status` skill first. Image jobs share the quota, and the pipeline runs 2 Codex calls at a time.
 4. **Fresh extract.** Run `npx tsx scripts/l10n/extract.mts`. Every stage reads it, and an old extract silently translates old English.
-5. **Pick the job:** A (new language), B (more pages), or C (English changed).
+5. **Check Production's English for the pages in scope.** English fixes often go straight to
+   Production and reach development later, by hand. Translating development's copy then
+   translates the old English. Extract Production in a throwaway worktree and compare, in one shell:
+   ```bash
+   P=$(mktemp -d)/prod && git fetch origin Production && git worktree add --quiet --detach "$P" origin/Production && ln -s "$PWD/node_modules" "$P/node_modules" \
+     && (cd "$P" && npx tsx scripts/l10n/extract.mts >/dev/null) \
+     && npx tsx "$SKILL/scripts/drift.mts" --locale <code> --scope <scope> --english-vs "$P/localize/runs/extract/segments.jsonl" | sed -n '/^ENGLISH vs/,$p'; \
+     git worktree remove --force "$P"
+   ```
+   (For a new language, use any existing `--locale`: only the English is compared.) If Production's
+   English differs on a line in scope, ask the operator to have that fix replayed to development
+   first. On 2026-12-09, cards-meant-alone's rewritten opener (Production 29bcb427) was missing from
+   development, so French batch 1 holds a translation of the old opener.
+6. **Pick the job:** A (new language), B (more pages), or C (English changed).
 
 ## Job A: a new language
 
@@ -81,7 +97,7 @@ finding with a reason (French had 40 findings with 35 taken; Spanish had 36, mos
 
 ### Stage 2: pilot with a control arm, then Gate G2
 
-The pilot translates the same ~77–120 lines twice:
+The pilot translates the same lines twice: 58 lines, or 44 with `--scope fb`, on 2026-12-09:
 - **arm A** uses the pack;
 - **arm C** is a plain "translate into X", given only the technical rules.
 
@@ -93,6 +109,16 @@ npx tsx scripts/l10n/pilot-grade.mts <pilot dir> --locale <code> --out <scratchp
 cd <that dir> && perl -e 'alarm shift; exec @ARGV' 900 codex exec --skip-git-repo-check -s read-only --ephemeral -C "$PWD" --output-schema schema.json -o out.json - < prompt.txt
 cd ~/tsw-l10n && npx tsx scripts/l10n/pilot-grade.mts <pilot dir> --locale <code> --out <that dir> --score
 ```
+
+The pilot picks its lines by scene name (`pilotSegments` in `scripts/l10n/translate.mts`), and a
+renamed function silently drops its scene: when `handlePermission` became `runPermission`, the
+pilot lost all 18 pitch lines. If it prints far fewer lines than above, fix the selector before
+spending.
+
+Before grading, put arm A through the free checks and tune the pack until only real problems are
+left (see "Tune the free checks on the pilot" in [references/pack.md](references/pack.md)). The
+checks were tuned on French and Spanish: German "will" reads as leftover English, and longer
+languages trip the length bands.
 
 The pack should win clearly: French won 32–11 and Spanish 35–10, the rest ties. If it doesn't,
 fix the pack and pilot again on `--set holdout`, scenes the pack wasn't tuned on.
@@ -179,17 +205,34 @@ G3 is the operator's go. Shipping goes like this:
 Example: French /fb-tarot batch 2. The pack is already proven, so skip stage 0. Skip the pilot
 too, unless the pack changed since its last pilot.
 
-1. Pick the pages. For tarot, rank hooks by revenue per 1,000 visitors over the last 120 days and
-   write a hooks file (`["hook-id", …]`), as `localize/runs/fr-FR/batch1-hooks.json` did.
-2. Run the pipeline on a new run folder:
-   `bash "$SKILL/scripts/run-pipeline.sh" fr-FR localize/runs/fr-FR/run2 --scope tarot --hooks <hooks.json>`
-   - Scopes: `fb` (funnel copy and jsx), `tarot` (needs `--hooks`), `legal`. They combine, as in `fb,tarot`.
+1. **Pick the pages by total revenue.** For tarot, rank hooks by their revenue over the last 120
+   days, not by revenue per 1,000 visitors: at these volumes per-1k is noise (the top per-1k hook in
+   the 2026-11-19 ranking had one viewer and one buyer). The ranking is
+   `localize/runs/fr-FR/hook-ranking-120d.json` (`rows: {hook, viewers, buyers, rev in cents,
+   per1k}`), and batch 1 was its top 20 by `rev`. If it's more than a month old, refresh it
+   read-only from the OneDrive checkout with the `v1-funnel-live-audit` skill's live-db library
+   (its definition of a sale), never from the clone, whose `.env` is local. Write the *new* hooks to
+   a file (`["hook-id", …]`), such as `localize/runs/fr-FR/batch2-hooks.json`.
+2. **Freeze the run with drift, not with a fresh scope:**
+   ```bash
+   npx tsx "$SKILL/scripts/drift.mts" --locale fr-FR --scope tarot --hooks localize/runs/fr-FR/batch2-hooks.json --write localize/runs/fr-FR/run2
+   bash "$SKILL/scripts/run-pipeline.sh" fr-FR localize/runs/fr-FR/run2
+   ```
+   drift adds the hooks the locale already ships, so the deck labels every lander shares and
+   batch 1's lines count as covered and are skipped. A fresh `run-pipeline.sh --scope tarot --hooks
+   batch2-hooks.json` would translate the 48 shared deck labels again, and assemble would write
+   those new, unreviewed versions over batch 1's reviewed ones. For the next 30 hooks on 2026-12-09:
+   704 lines in 30 calls through drift, against 752 in 33 the other way. Any batch-1 line whose
+   English changed comes along as CHANGED, which is what you want.
 3. Do the second read and rule on it as in job A, then assemble. Assemble merges.
-4. A tarot lander serves in the language only when its hook and deck are in the bundle
-   (`client/src/l10n/coverage.ts`). Other landers stay fully English, so pages are never half
-   translated. If the job adds a new *funnel* rather than more pages, add it to `serves` in
-   `shared/locales.ts`.
+4. **Serving.** A tarot lander serves in the language only when its hook and deck are in the
+   bundle (`client/src/l10n/coverage.ts`). Other landers stay fully English, so pages are never half
+   translated. The funnel must also be in the locale's `serves` in `shared/locales.ts` **on
+   Production**. Production's fr-FR serves /fb only (78668c09, 2026-12-04), so no French tarot page
+   reaches a buyer until the operator says to add tarot there.
 5. Walk the new pages, build a review page for this run, and get a G3 for these pages.
+
+Scopes are `fb` (funnel copy and jsx), `tarot` and `legal`, and they combine, as in `fb,tarot`.
 
 ## Job C: the English copy changed
 
@@ -198,21 +241,30 @@ translation yet, and the visitor sees English there.
 
 ```bash
 npx tsx scripts/l10n/extract.mts
-npx tsx "$SKILL/scripts/drift.mts" --locale <code> --scope fb [--hooks <file>]
-npx tsx "$SKILL/scripts/drift.mts" --locale <code> --scope fb --write localize/runs/<code>/drift-<date>
+npx tsx "$SKILL/scripts/drift.mts" --locale <code> --scope <scope>
+npx tsx "$SKILL/scripts/drift.mts" --locale <code> --scope <scope> [--accept <id,…>] --write localize/runs/<code>/drift-<date>
 bash "$SKILL/scripts/run-pipeline.sh" <code> localize/runs/<code>/drift-<date>
 ```
 
-Use the same `--scope` and `--hooks` the locale was built with (fr-FR: `fb,tarot` plus its hooks
-file; es-US: `fb`). Run it once per locale. On 2026-12-09 both locales showed 0 new and 0 changed
-for `fb`.
+Use the scope the locale was built with: fr-FR `fb,tarot,legal`, es-US `fb,legal`. The tarot
+hooks it already ships are found from its assembled copy, so no hooks file is needed. Run it once
+per locale. On 2026-12-09 both locales showed 0 new and 0 changed.
 
-`drift.mts` lists three kinds of line:
+`drift.mts` lists these kinds of line:
 - **new:** no translation for this English;
-- **changed:** a data or jsx line whose English hash moved;
-- **gone:** translated lines whose English no longer exists. That's harmless, so just report the count.
+- **changed:** a data or jsx line whose English moved. It prints the translation the line has now;
+- **gone:** translated lines whose English no longer exists. That's harmless, so just report the count;
+- **legal:** pages, not lines. For each legal page it lists the English commits made after the
+  locale's page was last committed. es-US's pages are translations: rebuild them whole from a
+  fresh `--scope legal` run with `build-legal-pages.mts`. fr-FR's are rewrites under French law, so carry
+  the change over by hand and tell the operator.
 
-`--write` freezes a run of only the new and changed lines, and the pipeline continues from it.
+**A changed line may already be right.** An English edit can add what the translation already
+says: a test edit that put "And" into the /fb headline left the Spanish "— y yo lo puedo ver"
+correct as it was. Read each changed line's `now:`. If it still says the new English, pass its id
+to `--accept`: that refreshes its record in `meta.json`, and nothing is translated.
+
+`--write` freezes a run of the remaining new and changed lines, and the pipeline continues from it.
 Keep the Codex stages even on a small drift run: it costs one packet. Then rule on the second
 read, assemble, test, and give the operator a short before/after.
 
@@ -268,8 +320,13 @@ How to run it:
   Evelyn's break-character rule. Don't loop past that plateau without asking.
 - **Each market has its own crisis line.** France uses 3114, never 988. Spanish US uses 988
   (press 2) or AYUDA to 741741. Recheck the numbers before launch.
-- **English must stay byte-identical.** Run `bash scripts/l10n/en-snapshot.sh`. The `.sh` file
-  lost its executable bit, so call it through `bash`.
+- **English must stay byte-identical.** Run `bash scripts/l10n/en-snapshot.sh` after fetching
+  development as "Before any job" says, so its base is the commit your branch started from. The
+  `.sh` file lost its executable bit, so call it through `bash`.
+- **Every language runs the English intent patterns too,** and they match inside words: "bs" is in
+  French "obstacle" and German "Abschied". On 2026-12-09 a French "Il y a un obstacle entre nous"
+  was read as skepticism. Run
+  `intent-collisions.mts` and write the pack's `englishMask` ([references/app-wiring.md](references/app-wiring.md), section 2).
 
 ## Reporting
 

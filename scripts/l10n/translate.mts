@@ -98,7 +98,8 @@ export function pilotSegments(all: Segment[]): Segment[] {
   return [
     ...take((s) => s.twin === "landing.variants" && s.path?.[0] === "default"),
     ...take((s) => /handleNameCapture/.test(s.scene)),
-    ...take((s) => /handlePermission/.test(s.scene), 18),
+    // the permission step was handlePermission until the chat-flow refactor renamed it runPermission
+    ...take((s) => /(handle|run)Permission\b/.test(s.scene), 18),
     ...take((s) => /shared\/orderBump\.ts › (bumpOfferCopy|BUMP_ACCEPT_LABEL|BUMP_DECLINE_LABEL)/.test(s.scene) || (s.file === "shared/orderBump.ts" && /^(Yes, double it|No, just my reading)$/.test(s.en))),
     ...take((s) => /UPSELL_RITUAL$/.test(s.scene)),
     ...take((s) => (s.twin === "tarot.headlines" || s.twin === "tarot.questions") && s.path?.[0] === "cards-love-again"),
