@@ -57,10 +57,10 @@ export const U2_BRACELET_INFO: Readonly<Record<U2Bracelet, U2BraceletInfo>> = {
   },
   // Names: the brief's §4 proposals (Joel's decision 1). /success: §4.6.
   crackle: {
-    stripeName: { full: 'Clear Sight Bracelet', downsell: 'Clear Sight Bracelet (Standard)' },
-    hostedName: { full: 'Clear Sight Bracelet', downsell: 'Clear Sight Bracelet (Standard)' },
+    stripeName: { full: 'Clear Sight Bracelet (Crackle Quartz)', downsell: 'Clear Sight Bracelet (Crackle Quartz, Standard)' },
+    hostedName: { full: 'Clear Sight Bracelet (Crackle Quartz)', downsell: 'Clear Sight Bracelet (Crackle Quartz, Standard)' },
     hostedLine: 'Clear crackle quartz bracelet',
-    paiName: { full: 'Clear Sight Bracelet', downsell: 'Clear Sight Bracelet (Standard)' },
+    paiName: { full: 'Clear Sight Bracelet (Crackle Quartz)', downsell: 'Clear Sight Bracelet (Crackle Quartz, Standard)' },
     shippingLabel: 'Clear Sight Bracelet',
     successTitle: 'Clear Sight Bracelet',
     successLine: 'Your crackle quartz bracelet ships within 48 hours',
