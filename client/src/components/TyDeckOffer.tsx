@@ -9,6 +9,9 @@
 
 import { useState } from "react";
 import { Layers } from "lucide-react";
+
+/** The deck photo Joel supplied (9 Dec), 720px web copy. */
+export const TY_DECK_IMAGE = "/products/rider-waite-deck-1.jpg";
 import {
   EMPTY_TY_DECK_ADDRESS,
   TY_DECK_COPY,
@@ -107,6 +110,15 @@ export function TyDeckOffer({ ship, purchased, sessionId, email, demo, onPurchas
         <Layers className="w-5 h-5 text-purple-300 mt-0.5 flex-shrink-0" />
         <p className="text-white font-semibold">{TY_DECK_COPY.heading}</p>
       </div>
+      {/* Joel, 9 Dec: the deck photo goes BELOW the headline. */}
+      <img
+        src={TY_DECK_IMAGE}
+        alt="The Rider-Waite Tarot Deck"
+        width={720}
+        height={720}
+        className="w-full h-auto rounded-lg mb-4"
+        data-testid="ty-deck-image"
+      />
       <p className="text-purple-200/80 text-sm mb-3">{TY_DECK_COPY.p1}</p>
       <p className="text-purple-200/80 text-sm mb-3">{TY_DECK_COPY.p2}</p>
       <p className="text-purple-200/80 text-sm mb-4">{TY_DECK_COPY.p3}</p>

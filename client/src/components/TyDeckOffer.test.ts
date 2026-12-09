@@ -33,6 +33,17 @@ describe("TyDeckOffer", () => {
     expect(html).toContain("No thanks, I'll skip my deck");
   });
 
+  it("deck photo (Joel, 9 Dec): below the headline, above the first paragraph, on every box", () => {
+    for (const ship of ["u1", "u2", "fe"] as const) {
+      const html = render(ship);
+      const img = html.indexOf('data-testid="ty-deck-image"');
+      expect(img).toBeGreaterThan(-1);
+      expect(html).toContain('src="/products/rider-waite-deck-1.jpg"');
+      expect(html.indexOf("One more thing, a gift from me.")).toBeLessThan(img);
+      expect(img).toBeLessThan(html.indexOf("A new tarot deck takes on the energy"));
+    }
+  });
+
   it("Upsell 1: 'your stone' small print, no address form", () => {
     const html = render("u1");
     expect(html).toContain("It comes in the same box as your stone. Charged to the card you just used. Nothing to fill in.");
