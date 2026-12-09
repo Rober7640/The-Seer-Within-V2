@@ -16,7 +16,9 @@ import {
   TY_DECK_PRODUCT,
   V1_TY_DECK_EXPERIMENT_KEY,
   resolveTyDeck,
+  tyDeckListSubscriber,
   tyDeckSessionFacts,
+  TY_DECK_LIST_ENV,
   type TyDeckChargeDeps,
   type TyDeckDeps,
   type TyDeckPurchase,
@@ -114,6 +116,20 @@ function tagTyDeckSubscriber(p: TyDeckPurchase): void {
     .catch((err) => logger.error('ty-deck: AWeber error', { error: String(err) }));
 }
 
+/** The dedicated TSW TY Deck list (its welcome email = "your deck is on its way"). */
+function addToTyDeckList(p: TyDeckPurchase): void {
+  const sub = tyDeckListSubscriber(p, process.env[TY_DECK_LIST_ENV]);
+  if (!sub) {
+    if (!process.env[TY_DECK_LIST_ENV]) logger.info('ty-deck: AWEBER_TY_DECK_LIST_ID not set, TY Deck list skipped');
+    return;
+  }
+  addSubscriberToList({ ...sub, locale: 'en' })
+    .then((r) => {
+      if (!r.success) logger.warn('ty-deck: TY Deck list add failed', { list: sub.listId, error: r.error });
+    })
+    .catch((err) => logger.error('ty-deck: TY Deck list error', { error: String(err) }));
+}
+
 function afterTyDeckPurchase(p: TyDeckPurchase): void {
   const email = p.row.email;
   // PostHog revenue, like the 1-click upsells.
@@ -142,6 +158,7 @@ function afterTyDeckPurchase(p: TyDeckPurchase): void {
     void logBeBookingConversion(hashEmail(email), p.amountCents, V1_TY_DECK_EXPERIMENT_KEY, TY_DECK_CONVERSION_EVENT);
   }
   tagTyDeckSubscriber(p);
+  addToTyDeckList(p);
   logger.info('ty-deck purchased', { orderId: p.row.stripeSessionId, pi: p.paymentIntentId, ship: p.ship });
 }
 

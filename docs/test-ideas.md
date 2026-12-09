@@ -2615,3 +2615,9 @@ Preview (never logged, never charged): `/fb/success?demo=true&tydeck=b&tyship=u1
 - [ ] The webhook fires a server Purchase with event id `deck_<session>` that dedups with the browser Pixel fire
 - [ ] Her subscriber gets the AWeber tag `ty-deck` (U1 list / U2 list / paid list for front-end-only)
 - [ ] Each preview link shows the right small print and the Evelyn card, and makes no `/api/ty-deck` call
+
+## TY deck: TSW TY Deck AWeber list (9 Dec)
+
+- [ ] Deck bought with AWEBER_TY_DECK_LIST_ID set: she is on the TY Deck list with tags ty-deck + ty-deck-ships-<u1|u2|fe> and her shipping address; the welcome email arrives
+- [ ] AWEBER_TY_DECK_LIST_ID unset: the deck still charges and tags as before, no error
+- [ ] Stone (crackle) Upsell 2 charge: Stripe description reads "Clear Sight Bracelet (Crackle Quartz)"; downsell "(Crackle Quartz, Standard)"
