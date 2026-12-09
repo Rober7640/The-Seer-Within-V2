@@ -97,10 +97,13 @@ function openerClose(opener: FbOpener, bucket: Bucket): string {
   if (opener === 'name') {
     return `1. Close the loop on the name that came with hers: say whose it was, and that what came in with it is this block. If she is asking about a person (their name above, or someone she named or described), it was theirs, and this block is what is tangled into the tie between them. If not, it belonged to whoever this weight first came from, as she told you where it started; never invent a name or a letter. ${picture}`
   }
-  const green = bucket === 'money' || bucket === 'purpose'
-    ? 'why the green one would not move: this block is holding her ' + OVER[bucket] + ' in place'
-    : 'why the green one stayed still while her heart did all the moving'
-  return `1. Close the loop on the candles: say what the red candle's jumping and leaning toward the door meant for her heart, and ${green}. It was this block. ${picture}`
+  // ONE candle per topic, in a whole sentence. Asked to close both, the model crammed
+  // them into one 25-word line, opened most diagnoses with the same "Red leaned…: /
+  // Green…:" labels, and left green as a bare fragment or "the path was fine"
+  // (offline run on 10 real chats, 2026-12-09).
+  return bucket === 'money' || bucket === 'purpose'
+    ? `1. Close the loop on the green candle: say why it would not move when you said her name. This block has been holding her ${OVER[bucket]} in place. Speak of this one candle only, in a whole sentence. ${picture}`
+    : `1. Close the loop on the red candle: say what its jumping and leaning toward the door meant, what her heart has been waiting at that door for. It was this block. Speak of this one candle only, in a whole sentence. ${picture}`
 }
 
 /** Caps what the client sends, so a hand-crafted request cannot balloon the prompt. */

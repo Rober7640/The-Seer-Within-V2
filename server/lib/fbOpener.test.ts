@@ -78,9 +78,10 @@ describe('B prompts per opener', () => {
       assert.match(x, /red for the heart, green for the path ahead/)
       assert.doesNotMatch(x, /smoke/i)
     }
-    assert.match(love[3], /Close the loop on the candles/)
+    assert.match(love[3], /Close the loop on the red candle/)
     const money = buildFbBDiagnosisPrompt({ ...base, bucket: 'money', opener: 'candles' } as UserData, [])
-    assert.match(money, /this block is holding her money in place/)
+    assert.match(money, /Close the loop on the green candle/)
+    assert.match(money, /This block has been holding her money in place/)
   })
 
   it('a lane ignores the opener entirely', () => {
