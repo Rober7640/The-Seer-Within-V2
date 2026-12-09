@@ -117,6 +117,9 @@ import {
   resolveTarotMethod,
   resolveFbChatFlow,
   fbChatFlowKeyForLocale,
+  resolveFbOpener,
+  fbOpenerEligible,
+  V1_FB_OPENER_EXPERIMENT_KEY,
   resolveHomeChatFlow,
   V1_HOME_CHAT_FLOW_EXPERIMENT_KEY,
   V1_HOME_FUNNEL_SCOPE,
@@ -1882,7 +1885,23 @@ export async function registerRoutes(
           ...(locale !== "en" && { locale }),
         });
       }
-      return res.json({ flow: a.b ? "b" : "a" });
+      // /fb chat OPENER test (v1_fb_opener_2026): an English, non-lane chat-B visitor is
+      // also assigned an opener, in this same call so it is logged before the greeting.
+      // Any lane param at all (even an unknown one) sits out: the client gives a ?lane=
+      // visit the lane's own opener. A failure here never costs her chat B.
+      let opener: string | undefined;
+      if (fbOpenerEligible({ flowB: a.b, locale, hasLane: req.query.lane !== undefined })) {
+        try {
+          const o = await resolveFbOpener(visitorId);
+          if (o.enrolled && o.variant) {
+            await logExposure(V1_FB_OPENER_EXPERIMENT_KEY, visitorId, o.variant, "fb_chat_opener", { funnel: "v1-fb" });
+          }
+          opener = o.opener ?? undefined;
+        } catch (error) {
+          logger.warn("fb opener assign failed (falling back to today's B opener):", error);
+        }
+      }
+      return res.json({ flow: a.b ? "b" : "a", ...(opener && { opener }) });
     } catch (error) {
       logger.warn("fb chat-flow assign failed (falling back to flow a):", error);
       return res.json({ flow: "a" });

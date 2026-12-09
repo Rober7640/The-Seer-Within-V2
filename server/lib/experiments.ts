@@ -36,6 +36,7 @@ import {
 // the version test overrule a URL the redirect deliberately let through. tarotRedirect
 // imports nothing, so this adds no import cycle.
 import { TAROT_C_EXEMPT_HOOKS } from './tarotRedirect';
+import { asFbOpener, type FbOpener } from '@shared/fbOpener';
 // 04's price test: the control price and the closed set of arm prices. The catalog imports
 // nothing from the server, so this adds no import cycle.
 import { TEA_READING_PRICE_CENTS, TEA_READING_TEST_CENTS } from '@shared/backendOffers';
@@ -2135,6 +2136,41 @@ export async function resolveFbChatFlow(
   const a = await assign(key, visitorId, { funnel: 'v1-fb' });
   if (!a) return { b: false, variant: null, enrolled: false };
   return { b: a.applied && a.payload?.flow === 'b', variant: a.variant, enrolled: a.enrolled };
+}
+
+// ── /fb CHAT OPENER (v1_fb_opener_2026) ─────────────────────────────────────────
+// Joel 2026-12-09. Chat B won v1_fb_chat_flow_2026 and is rolled out as the declared
+// winner; this test challenges B's OPENER, the lines right after her name. Arms
+// (shared/fbOpener.ts): A 50% control = today's B (the candle bends and smokes),
+// B 25% {"opener":"name"} (a second name came with hers), C 25% {"opener":"candles"}
+// (red and green candles). Everything after the opener is B's chat; the opener only
+// changes the topic lines, the someone-name reply, and the open loop the reading
+// prompts carry and the diagnosis closes (server/lib/fbChatFlowPrompts.ts).
+//
+// Same terms as the chat-flow test: VISITOR-keyed, assigned at chat start in the same
+// GET /api/fb/chat-flow call (before the greeting), tallied through
+// conversations.ab_visitor_id. English, plain /fb only: the route asks only when the
+// visitor got chat B, her locale is English and there is no belief lane.
+export const V1_FB_OPENER_EXPERIMENT_KEY = 'v1_fb_opener_2026';
+
+/** Is this /fb chat-flow request one the opener test may enrol? Pure. */
+export function fbOpenerEligible(o: { flowB: boolean; locale: string; hasLane: boolean }): boolean {
+  return o.flowB && o.locale === 'en' && !o.hasLane;
+}
+
+/**
+ * Which opener should this /fb chat-B visitor get? `opener` is set only when the arm
+ * is applied AND its payload is exactly a known opener, so a draft / paused test, a
+ * missing cookie or a malformed payload all give today's B. `enrolled` tells the
+ * caller to log the exposure.
+ */
+export async function resolveFbOpener(
+  visitorId: string | null | undefined,
+  key: string = V1_FB_OPENER_EXPERIMENT_KEY, // overridable so tests never touch the live experiment
+): Promise<{ opener: FbOpener | null; variant: string | null; enrolled: boolean }> {
+  const a = await assign(key, visitorId, { funnel: 'v1-fb' });
+  if (!a) return { opener: null, variant: null, enrolled: false };
+  return { opener: (a.applied && asFbOpener(a.payload?.opener)) || null, variant: a.variant, enrolled: a.enrolled };
 }
 
 // ── /fb CHAT FLOW, MEXICAN SPANISH (es-US) — its OWN test ────────────────────────

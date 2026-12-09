@@ -2575,3 +2575,18 @@ Checkout (Phase 4):
 - [ ] The order bump starts unticked; the pay button states the obligation to pay
 - [ ] FR shipping address accepted for upsell 1 and upsell 2
 - [ ] The authentication-required EUR test card goes through the upsell `needs_action` path
+
+## /fb chat B opener test (v1_fb_opener_2026) — 2026-12-09
+
+Assignment:
+- [x] Server: only an English, chat-B, non-lane request can enrol; a forged/unknown opener is control *(server/lib/fbOpener.test.ts)*
+- [x] Client: the server's opener is taken only with flow B; forged opener dropped; failure ⇒ flow A; `?opener=name|candles` forces B + that opener and never calls the server *(client/src/lib/fbChatFlow.test.ts)*
+- [ ] Live: with the row RUNNING, `/api/fb/chat-flow` on English /fb answers `opener` for ~half the visitors and logs ONE `v1_fb_opener_2026` exposure per visitor; French, Spanish and `?lane=` requests never get one
+- [ ] Live: a draft or paused row ⇒ no visitor ever gets an opener (today's smoke)
+
+Copy:
+- [x] Control (no opener) is today's B line for line; both arms word for word; no arm mentions smoke *(client/src/content/fbChatFlowB.test.ts)*
+- [x] Prompts: control and lane prompts unchanged; each arm carries its own loop and closes it in the diagnosis *(server/lib/fbOpener.test.ts)*
+- [ ] Walk `/fb/chat?opener=name` with "Someone specific": after his name Evelyn says "Yes. That's the sound I heard."
+- [ ] Walk `/fb/chat?opener=candles` with Money: "So that's why the green one wouldn't move" and the diagnosis says why the green candle stayed still
+- [ ] A restored session (reload mid-chat) keeps its opener through the diagnosis

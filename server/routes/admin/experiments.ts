@@ -48,6 +48,7 @@ import {
   V1_HOME_CHAT_FLOW_EXPERIMENT_KEY,
   V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY,
   V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY,
+  V1_FB_OPENER_EXPERIMENT_KEY,
   V1_FB_U1_COPY_EXPERIMENT_KEY,
   V1_FB_U2_COPY_EXPERIMENT_KEY,
   PERSONA_PROMPT_KEY_PREFIX,
@@ -249,6 +250,8 @@ const V1_MAIN_FUNNEL_KEYS: readonly string[] = [
   V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY,
   // The same test on the French /fb (its own key) — visitor-keyed like the rest.
   V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY,
+  // /fb chat B's opener: smoke (control) vs second name vs two candles (2026-12-09).
+  V1_FB_OPENER_EXPERIMENT_KEY,
 ];
 
 // Which v1_main_funnel tests are keyed on a VISITOR COOKIE assigned at the lander
@@ -262,6 +265,7 @@ const VISITOR_KEYED_V1_MAIN_KEYS: readonly string[] = [
   V1_HOME_CHAT_FLOW_EXPERIMENT_KEY,
   V1_FB_CHAT_FLOW_ES_EXPERIMENT_KEY,
   V1_FB_CHAT_FLOW_FR_EXPERIMENT_KEY,
+  V1_FB_OPENER_EXPERIMENT_KEY,
 ];
 
 // Only the PRICE test's arms carry a price payload. The commitment gate and the

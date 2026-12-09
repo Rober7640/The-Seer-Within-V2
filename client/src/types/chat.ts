@@ -1,6 +1,7 @@
 // /client/src/types/chat.ts
 
 import type { BumpCopyVariant, BumpTier } from '@shared/orderBump'
+import type { FbOpener } from '@shared/fbOpener'
 
 export type ConversationState =
   | 'INIT'
@@ -180,6 +181,10 @@ export interface UserData {
   // three reading steps, diagnosis). Assigned on the visitor cookie at CHAT START,
   // before the name, because B changes the name step. Absent ⇒ today's flow.
   chatFlow?: 'b'
+  // /fb chat OPENER test (v1_fb_opener_2026, shared/fbOpener.ts). Only a chat-B,
+  // English, non-lane visitor gets one, in the same GET /api/fb/chat-flow call.
+  // Absent ⇒ today's B opener (the candle bends and smokes).
+  opener?: FbOpener
 }
 
 export interface ShippingAddress {

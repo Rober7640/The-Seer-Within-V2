@@ -93,6 +93,10 @@ export interface UserData {
   // Set client-side at chat start (GET /api/fb/chat-flow, or the ?flow=b preview).
   // Absent ⇒ today's flow, byte-identical. Client-side counterpart: client/src/types/chat.ts.
   chatFlow?: 'b'
+  // /fb chat OPENER test (v1_fb_opener_2026). 'name' | 'candles' picks the open loop the
+  // B prompts carry and the diagnosis closes. The server re-checks it with asFbOpener
+  // (shared/fbOpener.ts) and ignores it on lane traffic. Absent ⇒ today's candle smoke.
+  opener?: string
   // Her answer to "where did this start?" — the client has always posted it (it is on
   // client UserData), but only /fb chat-flow B's diagnosis reads it server-side.
   blockSource?: string | null
