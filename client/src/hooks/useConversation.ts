@@ -38,8 +38,9 @@ import {
 import { trackLead, trackInitiateCheckout, getTrackdeskClickId } from '@/lib/facebook'
 import { purchaseCurrency } from '@/lib/locale'
 import { currentFunnel, funnelPath, getPostHogFunnel, linkParams, skipEmail } from '@/lib/funnel'
-import { fetchAssignedFbChatFlow, fetchAssignedHomeChatFlow, fbBEarlier } from '@/lib/fbChatFlow'
-import { fbBNameLines, fbBTopicLines } from '@/content/fbChatFlowB'
+import { fetchAssignedFbChatFlow, fetchAssignedFbChatFlowAndOpener, fetchAssignedHomeChatFlow, fbBEarlier } from '@/lib/fbChatFlow'
+import { fbBNameLines, fbBTopicLines, fbBPersonLines } from '@/content/fbChatFlowB'
+import type { FbOpener } from '@shared/fbOpener'
 import { goToPaiCheckout } from '@/lib/paiCheckout'
 import { track as trackPH, identifyUser as identifyPH, getDistinctId } from '@/lib/posthog'
 import { trackCheckoutViewed } from '@/lib/checkoutSteps'
@@ -452,6 +453,14 @@ export function useConversation() {
   useEffect(() => {
     chatFlowRef.current = chat.userData.chatFlow
   }, [chat.userData.chatFlow])
+  // /fb chat OPENER test (v1_fb_opener_2026): which opener a chat-B visitor gets after
+  // her name. Same pattern as chatFlowRef: set in startGreeting, kept on userData so a
+  // restored session keeps it, mirrored here for the handlers with no chat snapshot
+  // (name and person-name capture). Undefined ⇒ today's candle smoke.
+  const openerRef = useRef<FbOpener | undefined>(undefined)
+  useEffect(() => {
+    openerRef.current = chat.userData.opener
+  }, [chat.userData.opener])
 
   // === GREETING SEQUENCE (for new sessions) ===
 
@@ -637,10 +646,13 @@ export function useConversation() {
       // BEFORE the greeting because the server logs the exposure as it answers, so assigned
       // and shown are the same instant. Any failure, or a draft test, answers 'a'.
       if (currentFunnel() === 'v1-fb') {
-        const flow = await fetchAssignedFbChatFlow()
+        // The same call also answers the opener test (v1_fb_opener_2026) for an English
+        // chat-B visitor, so both are assigned and logged before the greeting.
+        const { flow, opener } = await fetchAssignedFbChatFlowAndOpener()
         if (flow === 'b') {
           chatFlowRef.current = 'b'
-          updateUserData({ chatFlow: 'b' })
+          openerRef.current = opener
+          updateUserData({ chatFlow: 'b', ...(opener && { opener }) })
         }
       }
 
@@ -1042,7 +1054,7 @@ export function useConversation() {
     // "It's lovely to meet you". Same topic buttons after it.
     await sendBotMessages(
       chatFlowRef.current === 'b'
-        ? fbBNameLines(capitalized)
+        ? fbBNameLines(capitalized, openerRef.current)
         : [
             t("It's lovely to meet you, {capitalized}.", { capitalized }),
             t("Everything we discuss stays between us... our secret."),
@@ -1212,9 +1224,13 @@ export function useConversation() {
       return
     }
 
+    // Opener test arms (v1_fb_opener_2026) answer the name with their own payoff line;
+    // control is today's lines, untouched.
+    const opener = chatFlowRef.current === 'b' ? openerRef.current : undefined
     await sendBotMessages([
-      `${capitalized}...`,
-      t("The moment you typed that name, I felt something shift."),
+      ...(opener
+        ? fbBPersonLines(capitalized, opener)
+        : [`${capitalized}...`, t("The moment you typed that name, I felt something shift.")]),
       t("Before I look deeper, I need to anchor our connection..."),
       t("Where should I send any visions that come after we speak?"),
     ])
@@ -2247,7 +2263,7 @@ export function useConversation() {
 
     // /fb chat-flow B: the topic lines pick up the candle smoke instead.
     await sendBotMessages(
-      chat.userData.chatFlow === 'b' ? fbBTopicLines(bucket, firstName || 'dear') : bucketResponses[bucket],
+      chat.userData.chatFlow === 'b' ? fbBTopicLines(bucket, firstName || 'dear', chat.userData.opener) : bucketResponses[bucket],
     )
 
     if (bucket === 'someone') {

@@ -22,6 +22,7 @@
 import type { UserData } from '../../shared/types'
 import { EVELYN_BASE_PROMPT, laneDirective } from './prompts'
 import { getLane } from '../../shared/beliefLanes'
+import { asFbOpener, type FbOpener } from '../../shared/fbOpener'
 
 const CUT = EVELYN_BASE_PROMPT.indexOf('## Cold Reading Techniques')
 const END = EVELYN_BASE_PROMPT.indexOf('## Response Format')
@@ -65,6 +66,43 @@ What she buys later: you clear that interference, and she gets a written reading
 
 const OVER: Record<Bucket, string> = { love: 'heart', money: 'money', purpose: 'path', someone: 'heart' }
 
+/**
+ * The opener test arm (v1_fb_opener_2026) this chat runs, or undefined for today's
+ * candle smoke. Re-checked against the closed set, and never on lane traffic: a lane
+ * keeps its own opener, so its prompt must never mention any of these.
+ */
+function openerOf(u: UserData): FbOpener | undefined {
+  return getLane(u.lane) ? undefined : asFbOpener(u.opener)
+}
+
+// ── The open loop each opener sets, in the words the prompts carry ──────────────
+// Scripted client-side (client/src/content/fbChatFlowB.ts); the prompts only know it
+// happened. Each states the MECHANISM of the payoff and quotes no sample line, so the
+// diagnosis is written from her words, not copied (prompt-examples-become-templates).
+function openerLoop(u: UserData, opener: FbOpener, bucket: Bucket): string {
+  if (opener === 'name') {
+    const someoneElses = bucket === 'money' || bucket === 'purpose'
+      ? ` You said it is something of someone else's.`
+      : ''
+    const confirmed = u.personName
+      ? ` She then told you their first name, ${u.personName}, and you told her that is the sound you heard.`
+      : ` If she names a person in her words, you may tell her once that it matches the sound you heard. Never claim a letter or a sound she did not give you.`
+    return `- At the start, when you said her name to your candle, the flame leaned toward you, and another name came with hers. Not clearly: only its first sound, soft, like a breath. You told her someone is tied to her right now, closer than she thinks. You also told her something is sitting over her ${OVER[bucket]} that was never hers to carry.${someoneElses}${confirmed} You have NOT said what the tie is. Do not explain it until the diagnosis.`
+  }
+  return `- At the start you told her you keep two candles lit when you read: red for the heart, green for the path ahead. When you said her name, the green one did not move, and the red one jumped, tall, then low, then tall again, then leaned toward the door like it was waiting for someone.${u.personName ? ` When she typed ${u.personName}'s name, the red flame stood straight up.` : ''} You also told her something is sitting over her ${OVER[bucket]} that was never hers to carry. You have NOT told her what the candles mean. Do not explain them until the diagnosis.`
+}
+
+function openerClose(opener: FbOpener, bucket: Bucket): string {
+  const picture = `Name the block in one clear picture taken from her own words or life (not a coat, chair, ledger or contract), and where it came from, using what she told you about where it started.`
+  if (opener === 'name') {
+    return `1. Close the loop on the name that came with hers: say whose it was, and that what came in with it is this block. If she is asking about a person (their name above, or someone she named or described), it was theirs, and this block is what is tangled into the tie between them. If not, it belonged to whoever this weight first came from, as she told you where it started; never invent a name or a letter. ${picture}`
+  }
+  const green = bucket === 'money' || bucket === 'purpose'
+    ? 'why the green one would not move: this block is holding her ' + OVER[bucket] + ' in place'
+    : 'why the green one stayed still while her heart did all the moving'
+  return `1. Close the loop on the candles: say what the red candle's jumping and leaning toward the door meant for her heart, and ${green}. It was this block. ${picture}`
+}
+
 /** Caps what the client sends, so a hand-crafted request cannot balloon the prompt. */
 export function cleanEarlier(earlier: unknown): string[] {
   if (!Array.isArray(earlier)) return []
@@ -87,7 +125,9 @@ function session(u: UserData, earlier: string[]): string {
     // that page. No candle/smoke words may reach a lane prompt.
     getLane(u.lane)
       ? `- At the start, from the page she came on, you already sensed something sitting over her ${OVER[bucket]} that was never hers to carry. You told her you can see it, but you have NOT yet named what it is. Do not name it until the diagnosis.`
-      : `- At the start, when you said her name, your candle bent and gave off a thin line of black smoke. You told her you know what that means, but you have NOT told her what it means yet. You also told her something is sitting over her ${OVER[bucket]} that was never hers to carry. Do not explain the smoke until the diagnosis.`,
+      : openerOf(u)
+        ? openerLoop(u, openerOf(u)!, bucket)
+        : `- At the start, when you said her name, your candle bent and gave off a thin line of black smoke. You told her you know what that means, but you have NOT told her what it means yet. You also told her something is sitting over her ${OVER[bucket]} that was never hers to carry. Do not explain the smoke until the diagnosis.`,
   ]
   if (u.concern) lines.push(`- Her concern, in her words: "${u.concern}"`)
   if (u.desires) lines.push(`- What she wants, in her words: "${u.desires}"`)
@@ -139,9 +179,12 @@ export function buildFbBDiagnosisPrompt(u: UserData, earlier: string[]): string 
   const name = u.firstName || 'dear'
   // Close the open loop set at the start. Plain /fb closes the candle/smoke; a belief-lane
   // visitor never saw a candle, so she closes the block she arrived sensing (no candle/smoke).
+  const opener = openerOf(u)
   const closeLoop = getLane(u.lane)
     ? `1. Name what you sensed from the start: the block that has been sitting over her ${OVER[u.bucket ?? 'love']}. It was this. Name it in one clear picture taken from her own words or life (not a coat, chair, ledger or contract), and where it came from, using what she told you about where it started.`
-    : `1. Close the loop on the smoke: tell her what the black smoke was when you said her name. It was this block. Name the block in one clear picture taken from her own words or life (not a coat, chair, ledger or contract), and where it came from, using what she told you about where it started.`
+    : opener
+      ? openerClose(opener, u.bucket ?? 'love')
+      : `1. Close the loop on the smoke: tell her what the black smoke was when you said her name. It was this block. Name the block in one clear picture taken from her own words or life (not a coat, chair, ledger or contract), and where it came from, using what she told you about where it started.`
   return wrap(u, earlier, `## Task: the DIAGNOSIS
 She just said yes. Before this you have already said: "Thank you, ${name}. I'm honored you trust me with this." and "Now that you've opened this door, I can see it more clearly..."
 Write exactly 3 messages. NONE of them is a question, and none ends with a question mark.
