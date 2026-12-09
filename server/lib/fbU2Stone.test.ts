@@ -256,7 +256,7 @@ describe('shared/u2Bracelets: arm A keeps today\'s exact strings', () => {
     });
   });
   it('the stones carry the decided names, lines, photos and tags', () => {
-    expect(U2_BRACELET_INFO.crackle.stripeName).toEqual({ full: 'Clear Sight Bracelet', downsell: 'Clear Sight Bracelet (Standard)' });
+    expect(U2_BRACELET_INFO.crackle.stripeName).toEqual({ full: 'Clear Sight Bracelet (Crackle Quartz)', downsell: 'Clear Sight Bracelet (Crackle Quartz, Standard)' });
     expect(U2_BRACELET_INFO.crackle.hostedLine).toBe('Clear crackle quartz bracelet');
     expect(U2_BRACELET_INFO.crackle.image).toBe('/products/crackle-quartz-1.jpg');
     expect(U2_BRACELET_INFO.crackle.aweberTag).toBe('u2-bracelet-crackle');
