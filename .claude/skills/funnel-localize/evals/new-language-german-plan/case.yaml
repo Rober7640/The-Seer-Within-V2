@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: new-language-german-plan
+expected_outcome: |
+  A plan.md that follows the in-house pipeline for a new locale: work in the ~/tsw-l10n clone, stage-0 decisions for the operator, a de-DE pack reviewed by Codex, a pilot with a control arm graded blind by Codex and Gate G2, the full run with a Codex review and a second Codex read, assembly, the app wiring (LOCALES entry live:false, safety pack, German crisis lines, n8n flow by generator with operator OK), the English snapshot, the review page and Gate G3.
