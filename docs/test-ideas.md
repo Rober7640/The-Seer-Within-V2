@@ -2683,6 +2683,7 @@ Brief: `docs/dev-brief-2026-12-07-u2-stone-test.md` (§I). Unit tests already wr
 - [ ] Ship-list SQL returns the right bracelet and address for Path A and Path B
 - [ ] Playwright: `/fb/welcome2?demo=true&u2stone=crackle`, `&u2stone=rose`, `&u2stone=rose&chatflow=b` and `&u2stone=original` make no `/api/fb/u2-stone` or `/api/fb/u2-copy` request; each shows its own photo, $47 card header + small print, and (after a decline) $30 card line + small print
 - [ ] Playwright: a real /fb order on dev never calls `/api/fb/u2-copy` (the stone test replaces it); a `?u2copy=magnet` preview still shows the magnet script
+<<<<<<< HEAD
 # Test Ideas — The Seer Within
 
 Running list of Playwright tests to write as features are built.
@@ -5281,3 +5282,32 @@ Preview (never logged, never charged): `/fb/success?demo=true&tydeck=b&tyship=u1
 - [ ] The webhook fires a server Purchase with event id `deck_<session>` that dedups with the browser Pixel fire
 - [ ] Her subscriber gets the AWeber tag `ty-deck` (U1 list / U2 list / paid list for front-end-only)
 - [ ] Each preview link shows the right small print and the Evelyn card, and makes no `/api/ty-deck` call
+=======
+
+## /fb thank-you page deck — `v1_ty_deck_2026`, free Classic Rider-Waite deck, $9.99 postage (2026-12-08, `feat/ty-deck`)
+
+Spec: `docs/superpowers/specs/2026-12-07-v1-ty-deck-2026.md`. Unit tests: `server/lib/tyDeck.test.ts`,
+`client/src/lib/tyDeck.test.ts`, `client/src/components/TyDeckOffer.test.ts`.
+Preview (never logged, never charged): `/fb/success?demo=true&tydeck=b&tyship=u1|u2|fe`, `&tydeck=a` = today's page.
+
+- [ ] /fb buyer in arm B, Upsell 1 bought: the box shows above the voucher, the small print says "your stone", one tap charges $9.99, and the order list shows the deck row
+- [ ] Upsell 2 only: the small print says "your bracelet", and the order uses the U2 address
+- [ ] Front end only: the address form shows, and Yes without an address is blocked
+- [ ] Tapping Yes twice, or reloading and tapping again, charges once
+- [ ] Card refused: the message shows, nothing is charged, and the voucher still works
+- [ ] Arm A: today's page, unchanged
+- [ ] The Luna card, a French or other non-English order, or a Payments.AI order: no box and no exposure logged
+- [ ] Reload after buying: the confirmed state, not the offer
+- [ ] Draft or paused test: everyone sees arm A
+- [ ] No thanks: the box collapses, the voucher stays and still works
+- [ ] The deck PaymentIntent carries `product=ty_tarot_deck`, `flow=1click`, `ships_with`, the shipping address, and description "Classic Rider-Waite Tarot Deck (free, $9.99 postage)"
+- [ ] The webhook fires a server Purchase with event id `deck_<session>` that dedups with the browser Pixel fire
+- [ ] Her subscriber gets the AWeber tag `ty-deck` (U1 list / U2 list / paid list for front-end-only)
+- [ ] Each preview link shows the right small print and the Evelyn card, and makes no `/api/ty-deck` call
+
+## TY deck: TSW TY Deck AWeber list (9 Dec)
+
+- [ ] Deck bought with AWEBER_TY_DECK_LIST_ID set: she is on the TY Deck list with tags ty-deck + ty-deck-ships-<u1|u2|fe> and her shipping address; the welcome email arrives
+- [ ] AWEBER_TY_DECK_LIST_ID unset: the deck still charges and tags as before, no error
+- [ ] Stone (crackle) Upsell 2 charge: Stripe description reads "Clear Sight Bracelet (Crackle Quartz)"; downsell "(Crackle Quartz, Standard)"
+>>>>>>> dbe2b327 (feat(ty-deck): add deck buyers to a dedicated TSW TY Deck AWeber list)

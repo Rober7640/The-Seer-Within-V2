@@ -473,3 +473,41 @@ export async function chargeTyDeck(
     release();
   }
 }
+
+// ── the TSW TY Deck AWeber list (our addition, 9 Dec; not in the 7 Dec brief) ─────────────
+// Every deck buyer is ALSO added to one dedicated list, whose welcome email tells her the
+// deck is on its way, and which gives support one place to see every deck order and its
+// address. The list id comes from AWEBER_TY_DECK_LIST_ID; unset ⇒ skipped, so the code can
+// deploy before the list exists. The `ty-deck` tag on her U1 / U2 / paid list stays as is.
+
+export const TY_DECK_LIST_ENV = 'AWEBER_TY_DECK_LIST_ID';
+
+export interface TyDeckListSubscriber {
+  email: string;
+  name?: string;
+  listId: string;
+  tags: string[];
+  customFields: Record<string, string>;
+}
+
+/**
+ * Who to add to the TY Deck list for this purchase, or null (no list id, no email).
+ * Tags: `ty-deck` plus where it ships (`ty-deck-ships-u1` = stone's box, `-u2` = bracelet's
+ * box, `-fe` = on its own). Only non-empty address fields are sent (AWeber's wipe guard).
+ */
+export function tyDeckListSubscriber(p: TyDeckPurchase, listId: string | undefined | null): TyDeckListSubscriber | null {
+  const id = (listId ?? '').trim();
+  const email = (p.row.email ?? '').trim();
+  if (!id || !/^\d+$/.test(id) || !email) return null;
+  const customFields: Record<string, string> = {};
+  for (const [k, v] of Object.entries(p.shipTo ?? {})) {
+    if (typeof v === 'string' && v.trim()) customFields[k] = v.trim();
+  }
+  return {
+    email,
+    name: p.row.firstName ?? undefined,
+    listId: id,
+    tags: ['ty-deck', `ty-deck-ships-${p.ship}`],
+    customFields,
+  };
+}
