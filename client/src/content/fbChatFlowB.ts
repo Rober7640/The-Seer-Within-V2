@@ -8,6 +8,7 @@
 // Copy approved by the operator 2026-11-21 (candle + number). Never edit these lines
 // while the test runs: arm B must read the same for every woman in it.
 import type { Bucket } from '@/types/chat'
+import type { FbOpener } from '@shared/fbOpener'
 import { t } from '@/lib/i18n'
 
 /** Pythagorean letter values: A=1 … I=9, J=1 … R=9, S=1 … Z=8. */
@@ -47,8 +48,88 @@ function numberLine(n: number): string {
   }
 }
 
+// ── The opener test (v1_fb_opener_2026, shared/fbOpener.ts) ─────────────────────
+// Two challengers to the candle smoke, ENGLISH ONLY: the server hands an opener only to
+// an English, non-lane chat-B visitor. So these lines are plain strings, not t(): they
+// must never enter the translation catalogs, and French/Spanish keep today's B.
+// Opener lines are the operator's (2026-12-09), word for word, except one added line in
+// `candles` ("Or is something else weighing on you?") so the four topic buttons under
+// it make sense. Never edit them while the test runs.
+
+function numberLines(name: string): string[] {
+  const n = nameNumber(name)
+  return n ? [`Your name holds a number too. ${name} comes to a ${n}.`, numberLine(n)] : []
+}
+
+function openerNameLines(name: string, opener: FbOpener): string[] {
+  if (opener === 'name') {
+    return [
+      `${name}...`,
+      'I said your name to the candle. The flame leaned toward me.',
+      'And then something odd. Another name came with yours.',
+      'Not clearly. Just the first sound of it, soft, like a breath.',
+      `Someone is tied to you right now, ${name}. Closer than you think.`,
+      ...numberLines(name),
+      'Who have you been thinking about, dear?',
+      'Or is something else weighing on your heart?',
+      'Whatever you share stays between the two of us.',
+    ]
+  }
+  return [
+    `${name}...`,
+    'I keep two candles lit when I read. Red for the heart. Green for the path ahead.',
+    "When I said your name, the green one didn't move.",
+    'The red one jumped. Tall, then low, then tall again.',
+    'Then it leaned toward the door. Like it was waiting for someone.',
+    ...numberLines(name),
+    `Tell me, ${name}. Who's on your heart right now?`,
+    'Or is something else weighing on you?',
+    'Whatever you share stays between the two of us.',
+  ]
+}
+
+function openerTopicLines(bucket: Bucket, name: string, opener: FbOpener): string[] {
+  if (opener === 'name') {
+    switch (bucket) {
+      case 'love':
+        return [`Love. I thought so, ${name}. That name came in close to your heart.`, 'And with it, something sitting over your heart that was never yours to carry.']
+      case 'money':
+        return [`Money. I didn't expect that, ${name}. But the name came in with it all the same.`, "Something of someone else's is sitting over your money. It was never yours to carry."]
+      case 'purpose':
+        return [`Your path. The name came in with that too, ${name}.`, "Something of someone else's is sitting over your path. It was never yours to carry."]
+      case 'someone':
+        return [`Someone's on your mind. I thought so, ${name}.`, "Tell me... what's their first name?"]
+    }
+  }
+  switch (bucket) {
+    case 'love':
+      return [`Love. The red candle knew before you said a word, ${name}.`, 'Something is sitting over your heart that was never yours to carry.']
+    case 'money':
+      return [`Money. So that's why the green one wouldn't move, ${name}.`, 'Something is sitting over your money that was never yours to carry.']
+    case 'purpose':
+      return [`Your path. So that's why the green one wouldn't move, ${name}.`, 'Something is sitting over your path that was never yours to carry.']
+    case 'someone':
+      return [`Someone's on your mind. That's who the red candle was leaning toward, ${name}.`, "Tell me... what's their first name?"]
+  }
+}
+
+/**
+ * After she types the person's first name ("Someone specific"), before the email ask,
+ * in the two opener arms (control keeps today's lines in the hook). `name` pays off
+ * "the first sound of it": soft, like a breath, fits almost any name, so Evelyn
+ * confirms it flat. The "tangled" line moves here from the topic step.
+ */
+export function fbBPersonLines(personName: string, opener: FbOpener): string[] {
+  return [
+    `${personName}...`,
+    opener === 'name' ? "Yes. That's the sound I heard." : 'The moment you typed that name, the red flame stood straight up.',
+    'Their energy is tangled with yours... and so is something else.',
+  ]
+}
+
 /** Replaces A's "It's lovely to meet you, {name}." through the topic question. */
-export function fbBNameLines(name: string): string[] {
+export function fbBNameLines(name: string, opener?: FbOpener): string[] {
+  if (opener) return openerNameLines(name, opener)
   const n = nameNumber(name)
   return [
     t('{name}...', { name }),
@@ -63,7 +144,8 @@ export function fbBNameLines(name: string): string[] {
 }
 
 /** Replaces A's per-topic lines ("warmth… flicker of shadow" and the rest). */
-export function fbBTopicLines(bucket: Bucket, name: string): string[] {
+export function fbBTopicLines(bucket: Bucket, name: string, opener?: FbOpener): string[] {
+  if (opener) return openerTopicLines(bucket, name, opener)
   switch (bucket) {
     case 'love':
       return [t("Love. That's where the smoke was pulling, {name}.", { name }), t('Something is sitting over your heart that was never yours to carry.')]

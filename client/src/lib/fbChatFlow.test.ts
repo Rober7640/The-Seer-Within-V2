@@ -55,3 +55,62 @@ describe("fb chat-flow assignment", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 });
+
+// /fb chat OPENER test (v1_fb_opener_2026): the same call answers the opener.
+import { fetchAssignedFbChatFlowAndOpener } from "./fbChatFlow";
+
+describe("fb chat opener assignment", () => {
+  beforeEach(() => {
+    (globalThis as { window?: unknown }).window = { location: { search: "" } };
+  });
+  afterEach(() => {
+    __setLocaleForTests(null);
+    vi.restoreAllMocks();
+    delete (globalThis as { window?: unknown }).window;
+  });
+  const serverSays = (body: unknown) =>
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: true, json: async () => body } as unknown as Response);
+
+  it("takes the server's opener for a chat-B visitor", async () => {
+    __setLocaleForTests("en");
+    serverSays({ flow: "b", opener: "candles" });
+    expect(await fetchAssignedFbChatFlowAndOpener()).toEqual({ flow: "b", opener: "candles" });
+  });
+
+  it("no opener from the server = today's B", async () => {
+    __setLocaleForTests("en");
+    serverSays({ flow: "b" });
+    expect(await fetchAssignedFbChatFlowAndOpener()).toEqual({ flow: "b" });
+  });
+
+  it("a forged opener is dropped, and flow A never carries one", async () => {
+    __setLocaleForTests("en");
+    serverSays({ flow: "b", opener: "ruby" });
+    expect(await fetchAssignedFbChatFlowAndOpener()).toEqual({ flow: "b" });
+    vi.restoreAllMocks();
+    serverSays({ flow: "a", opener: "name" });
+    expect(await fetchAssignedFbChatFlowAndOpener()).toEqual({ flow: "a" });
+  });
+
+  it("a failed call answers flow A with no opener", async () => {
+    __setLocaleForTests("en");
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("down"));
+    expect(await fetchAssignedFbChatFlowAndOpener()).toEqual({ flow: "a" });
+  });
+
+  it("?opener= previews force flow B + that opener and never call the server", async () => {
+    __setLocaleForTests("en");
+    (globalThis as { window?: unknown }).window = { location: { search: "?opener=name" } };
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    expect(await fetchAssignedFbChatFlowAndOpener()).toEqual({ flow: "b", opener: "name" });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("?chatflow=b alone still previews today's B with no opener", async () => {
+    __setLocaleForTests("en");
+    (globalThis as { window?: unknown }).window = { location: { search: "?chatflow=b" } };
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    expect(await fetchAssignedFbChatFlowAndOpener()).toEqual({ flow: "b" });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
