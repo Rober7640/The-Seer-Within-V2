@@ -616,6 +616,11 @@ export function buildResumeUrl(
   // The lead's locale — same source aweberLeadListId uses, so the recovery link
   // and the free list agree on language. Default to the request locale.
   locale: LocaleCode = requestLocale(),
+  // The /fb-tarot lander she opted in on. A translated tarot page is only served
+  // when ITS hook is translated (client/src/l10n/coverage.ts), and a link without
+  // one is checked against DEFAULT_HOOK — so a Spanish/French lead would resume in
+  // English. Non-English only: English links stay byte-identical.
+  tarot?: { hook?: string; deck?: string },
 ): string | undefined {
   if (!conversationId) return undefined;
 
@@ -634,7 +639,11 @@ export function buildResumeUrl(
   // resumes in English → her checkout loses metadata.locale and n8n sends the
   // English PDF / English paid list. English stays byte-identical (no lang param).
   const langParam = locale === "en" ? "" : `&lang=${localeDef(locale).param}`;
-  return `${base.replace(/\/+$/, "")}${prefix}/chat?resume=${conversationId}${langParam}&src=recovery`;
+  const tarotParam =
+    locale !== "en" && funnel === "v1-tarot" && tarot?.hook
+      ? `&hook=${encodeURIComponent(tarot.hook)}${tarot.deck ? `&deck=${encodeURIComponent(tarot.deck)}` : ""}`
+      : "";
+  return `${base.replace(/\/+$/, "")}${prefix}/chat?resume=${conversationId}${langParam}${tarotParam}&src=recovery`;
 }
 
 // Stripe client for the active account (A primary / B backup). Resolved at boot
@@ -2163,7 +2172,7 @@ export async function registerRoutes(
       // her email (the UUID is what keeps other people's readings private), her
       // price (a written commitment that could contradict her locked variant),
       // or her name (AWeber already has it).
-      const resumeUrl = buildResumeUrl(funnel, conversationId);
+      const resumeUrl = buildResumeUrl(funnel, conversationId, requestLocale(), tarotLander);
       // WHICH LIST THIS LEAD LANDED ON. Nothing recorded this until 2026-08-21, which
       // is why the money cutover could only be confirmed by watching a live walk and
       // then reading AWeber by hand. With two lander families now diverging from the

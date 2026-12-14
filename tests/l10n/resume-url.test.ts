@@ -25,3 +25,31 @@ describe("buildResumeUrl carries the lead's language", () => {
     expect(buildResumeUrl("v1-fb", "abc123", "es-US")).toContain("lang=es");
   });
 });
+
+describe("a translated /fb-tarot resume link carries its lander", () => {
+  const alone = { hook: "cards-meant-alone", deck: "return-mhf" };
+  it("Spanish tarot adds hook + deck after lang (else coverage falls back to DEFAULT_HOOK → English)", () => {
+    expect(buildResumeUrl("v1-tarot", "abc123", "es-US", alone)).toBe(
+      "https://www.theseerwithin.com/fb-tarot/chat?resume=abc123&lang=es&hook=cards-meant-alone&deck=return-mhf&src=recovery",
+    );
+  });
+  it("French tarot adds hook + deck", () => {
+    expect(buildResumeUrl("v1-tarot", "abc123", "fr-FR", alone)).toContain("&lang=fr&hook=cards-meant-alone&deck=return-mhf&");
+  });
+  it("English tarot is byte-identical — no hook even when known", () => {
+    expect(buildResumeUrl("v1-tarot", "abc123", "en", alone)).toBe(
+      "https://www.theseerwithin.com/fb-tarot/chat?resume=abc123&src=recovery",
+    );
+  });
+  it("non-tarot funnels never get a hook", () => {
+    expect(buildResumeUrl("v1-fb", "abc123", "es-US", alone)).toBe(
+      "https://www.theseerwithin.com/fb/chat?resume=abc123&lang=es&src=recovery",
+    );
+  });
+  it("hook is URL-encoded; no hook → no param", () => {
+    expect(buildResumeUrl("v1-tarot", "abc123", "es-US", { hook: "a&b" })).toContain("&hook=a%26b&src=recovery");
+    expect(buildResumeUrl("v1-tarot", "abc123", "es-US", {})).toBe(
+      "https://www.theseerwithin.com/fb-tarot/chat?resume=abc123&lang=es&src=recovery",
+    );
+  });
+});
