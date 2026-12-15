@@ -1226,6 +1226,7 @@ router.post('/stripe', async (req: Request, res: Response) => {
       if (noOptinEmail) {
         migrateAndEmailFunnelUser({
           email: noOptinEmail,
+          locale: resolveLocale(metadata.locale),
           firstName: metadata.firstName || 'Friend',
           bucket: metadata.bucket || undefined,
         }).catch((err) =>
