@@ -2399,6 +2399,7 @@ export async function registerRoutes(
       if (conversationState && isTier1State(conversationState) && userData.email) {
         migrateAndEmailFunnelUser({
           email: userData.email,
+          locale: requestLocale(),
           firstName: userData.firstName,
           bucket: userData.bucket,
           subBucket: userData.subBucket,

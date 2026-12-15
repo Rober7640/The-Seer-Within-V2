@@ -19,6 +19,7 @@ import logger from './logger';
 import { fireWithBreaker, resendBreaker, anthropicBreaker } from './circuitBreaker';
 import { buildFunnelTags } from './resendFunnelTags';
 import { minutesToCoins } from '@shared/types';
+import { DEFAULT_LOCALE, type LocaleCode } from '@shared/locales';
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
@@ -48,6 +49,8 @@ const TIER1_STATES = new Set([
 
 interface FunnelUserData {
   email: string;
+  // Required so a new caller cannot forget it and mail a Spanish lead in English.
+  locale: LocaleCode;
   firstName: string;
   bucket?: string;
   subBucket?: string;
@@ -77,6 +80,10 @@ export async function migrateAndEmailFunnelUser(
   userData: FunnelUserData,
   conversationId?: string,
 ): Promise<void> {
+  // The V2 chat and all 8 emails of this series are English only. Skipping here, before
+  // the account exists, also keeps emails 2-8 off: they only follow a sent Email 1.
+  if (userData.locale !== DEFAULT_LOCALE) return;
+
   const email = userData.email.toLowerCase();
 
   try {
