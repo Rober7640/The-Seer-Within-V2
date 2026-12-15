@@ -23,6 +23,13 @@ export const DEFAULT_LOCALE: LocaleCode = "en";
 /** The session cookie that carries the locale to the server. */
 export const LOCALE_COOKIE = "seer_locale";
 
+/**
+ * Sent by a translated page on every /api call. The cookie alone is not enough:
+ * the Facebook app on iPhone can lose it mid-chat, and the server then answered
+ * a Spanish buyer in English. English pages never send it.
+ */
+export const LOCALE_HEADER = "x-seer-locale";
+
 export interface LocaleMarket {
   /** ISO 3166-1 alpha-2 country the funnel sells into. */
   country: string;
