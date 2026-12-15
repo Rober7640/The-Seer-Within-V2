@@ -53,9 +53,11 @@ describe("es-US locale", () => {
     expect(d.htmlLang).toBe("es");
   });
   // Lewis 2026-12-02: the legal pages are translated too (faithful Spanish, same US law).
-  it("serves /fb and the three legal pages, nothing else", () => {
+  // Lewis 2026-12-14: + /fb-tarot for the alone lander (per-hook coverage keeps the rest English).
+  it("serves /fb, /fb-tarot and the three legal pages, nothing else", () => {
     expect(localeServesPath(ES, "/fb")).toBe(true);
-    expect(localeServesPath(ES, "/fb-tarot")).toBe(false);
+    expect(localeServesPath(ES, "/fb-tarot")).toBe(true);
+    expect(localeServesPath(ES, "/fb-palm")).toBe(false);
     for (const p of ["/privacy", "/terms", "/refund"]) expect(localeServesPath(ES, p), p).toBe(true);
     expect(localeServesPath(ES, "/login")).toBe(false);
   });

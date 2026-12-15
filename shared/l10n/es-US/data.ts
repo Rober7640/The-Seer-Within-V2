@@ -455,5 +455,63 @@ export const DATA: Readonly<Record<string, unknown>> = {
   "7": "Las del 7 ven a la gente tal como es. Siempre has sabido cosas que no podías explicar… y casi todo te lo has guardado.",
   "8": "Las del 8 están hechas para cargar peso. Has trabajado más que la mayoría por lo que debió llegarte más fácil.",
   "9": "Las del 9 dan y dan. Has acompañado con amor a personas en cosas que a otras las habrían quebrado… y estás cansada."
+ },
+ "tarot.decks": {
+  "return-mhf": {
+   "facing": "boca abajo",
+   "eyebrow": "Elige la carta que más te llame",
+   "instruction": "Piensa en ese hombre que tienes en mente. Toca la carta que más te llame.",
+   "beatNoun": "cartas",
+   "continueCta": "Esta carta me está mostrando algo más… empieza tu lectura gratis",
+   "chooseMoment": "el momento en que estiraste la mano hacia ella",
+   "options": {
+    "0": "a",
+    "1": "b",
+    "2": "c"
+   },
+   "mark": {
+    "a": "el Mago, la carta de la voluntad y la intención",
+    "b": "el Colgado, la carta de la pausa y de una nueva perspectiva",
+    "c": "el Loco, la carta de los nuevos comienzos"
+   },
+   "reading": {
+    "a": "voluntad e intención",
+    "b": "un momento en pausa, a punto de dar un giro",
+    "c": "un nuevo comienzo"
+   },
+   "cardPicture": {
+    "a": "Míralo. Tiene una mano levantada hacia el cielo y la otra apunta a la tierra. Todo lo que necesita ya está sobre la mesa.",
+    "b": "Míralo. Está colgado de cabeza, sostenido por un solo tobillo, y no se resiste.",
+    "c": "Mira. Ya tiene un pie en el aire, al borde del precipicio, la mirada puesta en el cielo y todo lo que tiene amarrado en un bultito."
+   },
+   "reads": {
+    "cards-meant-alone": {
+     "a": {
+      "0": "Volteaste la carta del Mago, querida. Fíjate: con una mano apunta hacia arriba y con la otra señala las flores.",
+      "1": "Viniste a preguntarme si estás destinada a estar sola. Y justamente elegiste al hombre que toma sus propias decisiones.",
+      "2": "Entonces, querida, nadie decidió esto por ti. No había nadie que pudiera hacerlo.\nY él crea las cosas con sus propias manos. Nadie se las entrega hechas.\nEstar sola hoy habla de tu presente, no de quién eres.\nPor eso esa palabra, «destinada», se te quedó tan grabada. Alguien más la dijo primero.",
+      "3": "Déjame ver qué te ha llevado a creer que así tenía que ser…"
+     },
+     "b": {
+      "0": "Volteaste la carta del Colgado, querida. Fíjate: el árbol del que cuelga todavía conserva su corteza.",
+      "1": "Viniste a preguntarme si estás destinada a estar sola. Y elegiste precisamente al hombre que cuelga de cabeza.",
+      "2": "Nadie decidió esto por ti, querida. Absolutamente nadie.\nY ahí lo tienes, suspendido. Tampoco nadie decidió eso por él.\nPero tú has estado viviendo como si alguien ya lo hubiera decidido.\nPor eso no tienes que resignarte a nada, ni luchar contra nada.",
+      "3": "Déjame descubrir de dónde viene esa sensación de que todo ya está decidido…"
+     },
+     "c": {
+      "0": "Volteaste la carta del Loco, querida. Fíjate en las montañas nevadas que hay detrás de él.",
+      "1": "Viniste a preguntarme si estás destinada a estar sola. Y elegiste precisamente la carta en la que no hay nada escrito.",
+      "2": "El Loco no tiene un destino escrito, querida. Y tú tampoco.\nÉl está en campo abierto, sin ningún camino trazado.\nPero llevas tiempo cargando con una sentencia que nadie dictó.\nPor eso sientes que todo ya está decidido, cuando en realidad nada lo está.",
+      "3": "Déjame descubrir por qué sigues cargando con esa sentencia…"
+     }
+    }
+   }
+  }
+ },
+ "tarot.headlines": {
+  "cards-meant-alone": "¿Estoy destinada a estar sola?"
+ },
+ "tarot.questions": {
+  "cards-meant-alone": "Me preguntaste si estás destinada a estar sola. Antes de seguir, dime algo… ¿qué esperabas que esta carta te revelara?"
  }
 };
