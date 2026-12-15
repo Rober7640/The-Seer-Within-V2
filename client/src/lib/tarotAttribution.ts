@@ -47,6 +47,7 @@ import {
   type TarotOption,
   type TarotVersion,
 } from '../content/tarotReads'
+import { linkParams } from './funnel'
 
 const STORAGE_KEY = 'seer_tarot_attribution'
 
@@ -169,7 +170,8 @@ function isBridgePath(path: string): boolean {
  */
 export function syncTarotAttribution(path: string, search: string): TarotEventProps {
   const stored = readStored()
-  const p = new URLSearchParams(search)
+  // linkParams: an emailed resume link can arrive with `&amp;`, which hides the hook.
+  const p = linkParams(search)
   const bridge = isBridgePath(path)
 
   // A clean ad URL carries no `&deck=`, so an absent param means the DEFAULT deck —
