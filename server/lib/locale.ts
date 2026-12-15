@@ -2,7 +2,9 @@
 //
 // The client sets the `seer_locale` session cookie when a visitor arrives with
 // `?lang=` (client/src/lib/locale.ts); every same-origin fetch carries it. No
-// cookie = English, so every existing request behaves exactly as today.
+// header and no cookie = English, so every existing request behaves exactly as today.
+// A translated page also names its locale in the x-seer-locale header, which wins: the
+// Facebook app on iPhone can lose the cookie mid-chat.
 //
 // Server copy uses the same catalogs as the client (shared/l10n/<code>/),
 // registered once at import from shared/l10n/serverBundles.ts. Stripe webhooks have no cookie: they read `metadata.locale`,
@@ -10,7 +12,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { NextFunction, Request, Response } from "express";
-import { DEFAULT_LOCALE, LOCALE_COOKIE, localeDef, resolveLocale, type LocaleCode } from "@shared/locales";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_HEADER, isKnownLocale, localeDef, resolveLocale, type LocaleCode } from "@shared/locales";
 import { pickData, registerCatalog, registerData, translate, type Vars } from "@shared/i18n";
 import { SERVER_BUNDLES } from "@shared/l10n/serverBundles";
 import { LANG_PACKS } from "@shared/lang/packs";
@@ -19,6 +21,8 @@ import type { LangPack } from "@shared/lang/types";
 import { parseCookies } from "./visitorCookie";
 
 export function localeFromRequest(req: Request): LocaleCode {
+  const header = req.headers[LOCALE_HEADER];
+  if (isKnownLocale(header)) return resolveLocale(header);
   return resolveLocale(parseCookies(req)[LOCALE_COOKIE]);
 }
 

@@ -8,11 +8,11 @@
 //
 //   ?lang=fr  → fr-FR, cookie set
 //   ?lang=en  → English, cookie cleared
-//   no param  → the cookie, else English
+//   no param  → the cookie, else this tab's copy of it, else English
 //
 // Captured once at boot (main.tsx) and cached: a page load has one locale.
 
-import { DEFAULT_LOCALE, LOCALE_COOKIE, isKnownLocale, localeDef, resolveLocale, type LocaleCode } from "@shared/locales";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_HEADER, isKnownLocale, localeDef, resolveLocale, type LocaleCode } from "@shared/locales";
 import { linkParams } from "./funnel";
 
 let cached: LocaleCode | null = null;
@@ -37,15 +37,32 @@ function writeCookie(name: string, value: string | null): void {
   }
 }
 
+// The tab's own copy, for browsers that drop the cookie (Facebook app on iPhone):
+// the upsell pages after Stripe carry no `?lang=` and would reopen in English.
+function readTab(): string | null {
+  try { return window.sessionStorage.getItem(LOCALE_COOKIE); } catch { return null; }
+}
+
+/** Cookie and tab copy always change together. null = English. */
+function remember(value: string | null): void {
+  writeCookie(LOCALE_COOKIE, value);
+  try {
+    if (value === null) window.sessionStorage.removeItem(LOCALE_COOKIE);
+    else window.sessionStorage.setItem(LOCALE_COOKIE, value);
+  } catch {
+    /* storage blocked — the cookie and the request header still carry it */
+  }
+}
+
 /** Resolve the locale from the entry URL / cookie and remember it. Call once at boot. */
 export function captureLocale(search?: string): LocaleCode {
   const p = linkParams(search);
   let locale: LocaleCode;
   if (p.has("lang") && isKnownLocale(p.get("lang"))) {
     locale = resolveLocale(p.get("lang"));
-    writeCookie(LOCALE_COOKIE, locale === DEFAULT_LOCALE ? null : locale);
+    remember(locale === DEFAULT_LOCALE ? null : locale);
   } else {
-    locale = resolveLocale(readCookie(LOCALE_COOKIE));
+    locale = resolveLocale(readCookie(LOCALE_COOKIE) ?? readTab());
   }
   cached = locale;
   return locale;
@@ -58,7 +75,26 @@ export function captureLocale(search?: string): LocaleCode {
  */
 export function settleLocale(locale: LocaleCode): void {
   cached = locale;
-  writeCookie(LOCALE_COOKIE, locale === DEFAULT_LOCALE ? null : locale);
+  remember(locale === DEFAULT_LOCALE ? null : locale);
+}
+
+/**
+ * Put the page's locale on every same-origin /api call, so the server never has to
+ * guess from a cookie. Called once at boot, and only on a translated page: an
+ * English page keeps the browser's own fetch, untouched.
+ */
+export function sendLocaleWithApiCalls(locale: LocaleCode): void {
+  if (locale === DEFAULT_LOCALE) return;
+  const original = window.fetch;
+  window.fetch = (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : null;
+    if (!url || !(url.startsWith("/api/") || url.startsWith(`${window.location.origin}/api/`))) {
+      return original.call(window, input, init);
+    }
+    const headers = new Headers(init?.headers);
+    headers.set(LOCALE_HEADER, locale);
+    return original.call(window, input, { ...init, headers });
+  };
 }
 
 /** The locale captured at boot (English if capture never ran). */
