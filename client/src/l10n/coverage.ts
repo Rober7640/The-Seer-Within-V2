@@ -10,6 +10,7 @@ import { funnelDefForPath } from "@shared/funnelConfig";
 import { localeDef, type LocaleCode } from "@shared/locales";
 import { twinFor } from "@shared/i18n";
 import { DEFAULT_DECK, DEFAULT_HOOK } from "@/content/tarotReads";
+import { linkParams } from "@/lib/funnel";
 
 export function localeServesPath(locale: LocaleCode, pathname: string): boolean {
   const serves = localeDef(locale).serves;
@@ -27,7 +28,8 @@ export function localeCoversPage(locale: LocaleCode, pathname: string, search: s
   // success page use the funnel's shared copy, and carry no hook in their URL.
   const tarotPage = funnelDefForPath(pathname)?.posthog === "tarot" && /^\/fb-tarot(\/(b|c|chat))?\/?$/.test(pathname);
   if (tarotPage) {
-    const q = new URLSearchParams(search);
+    // linkParams: an emailed resume link can arrive with `&amp;`, which hides the hook.
+    const q = linkParams(search);
     const hook = q.get("hook") || DEFAULT_HOOK;
     const deck = q.get("deck") || DEFAULT_DECK;
     const headlines = twinFor(locale, "tarot.headlines") as Record<string, string> | undefined;
