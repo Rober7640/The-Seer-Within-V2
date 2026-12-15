@@ -637,11 +637,31 @@ export function buildResumeUrl(
   // resumes in English → her checkout loses metadata.locale and n8n sends the
   // English PDF / English paid list. English stays byte-identical (no lang param).
   const langParam = locale === "en" ? "" : `&lang=${localeDef(locale).param}`;
-  const tarotParam =
-    locale !== "en" && funnel === "v1-tarot" && tarot?.hook
-      ? `&hook=${encodeURIComponent(tarot.hook)}${tarot.deck ? `&deck=${encodeURIComponent(tarot.deck)}` : ""}`
-      : "";
+  const tarotParam = localizedTarotParams(funnel, locale, tarot);
   return `${base.replace(/\/+$/, "")}${prefix}/chat?resume=${conversationId}${langParam}${tarotParam}&src=recovery`;
+}
+
+// `&hook=&deck=` for a non-English /fb-tarot visitor, "" for everyone else. Any
+// link that re-enters the tarot chat needs it: without a hook the page is checked
+// against DEFAULT_HOOK, is not translated, and the visit settles on English.
+function localizedTarotParams(
+  funnel: FunnelId,
+  locale: LocaleCode,
+  tarot?: { hook?: string; deck?: string },
+): string {
+  if (locale === "en" || funnel !== "v1-tarot" || !tarot?.hook) return "";
+  const deck = tarot.deck ? `&deck=${encodeURIComponent(tarot.deck)}` : "";
+  return `&hook=${encodeURIComponent(tarot.hook)}${deck}`;
+}
+
+// Where Stripe's back arrow returns a chat buyer. English is byte-identical to the
+// link it has always been.
+export function buildChatCancelPath(
+  funnel: FunnelId,
+  locale: LocaleCode = requestLocale(),
+  tarot?: { hook?: string; deck?: string },
+): string {
+  return `${funnelPath("/chat", funnel)}?cancelled=true${localizedTarotParams(funnel, locale, tarot)}`;
 }
 
 // Stripe client for the active account (A primary / B backup). Resolved at boot
@@ -1710,7 +1730,14 @@ export async function registerRoutes(
         cancel_url: `${getBaseUrl(req)}${
           (isRetarget && req.body?.returnTo === "lander"
             ? retargetLanderPath(funnel, tarotHook, { cancelled: true })
-            : null) ?? `${funnelPath("/chat", funnel)}?cancelled=true`
+            : null) ??
+          buildChatCancelPath(funnel, requestLocale(), {
+            hook: tarotHook,
+            deck:
+              typeof req.body?.tarotDeck === "string"
+                ? req.body.tarotDeck.trim().slice(0, 40) || undefined
+                : undefined,
+          })
         }`,
         metadata: {
           firstName,
