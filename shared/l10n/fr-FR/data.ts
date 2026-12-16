@@ -662,7 +662,7 @@ export const DATA: Readonly<Record<string, unknown>> = {
   "cards-wont-commit": "Avant de regarder de plus près, dites-moi… quand est-ce que vous vous êtes rendu compte, pour la première fois, que vous étiez la seule à construire quelque chose ?",
   "cards-come-back": "Avant de regarder de plus près, dites-moi… quelle est la dernière chose qui s'est passée entre vous avant qu'il ne donne plus de nouvelles ?",
   "cards-really-over": "Avant que je regarde de plus près, dites-moi… est-ce qu'à un moment, ça a été dit clairement ? Ou est-ce qu'on a seulement laissé les choses s'éteindre ?",
-  "cards-meant-alone": "Avant de regarder de plus près, dites-moi… qui, ou quoi, vous a mis en tête pour la première fois que c'était peut-être voulu ?",
+  "cards-meant-alone": "Vous m'avez demandé si vous étiez destinée à rester seule. Avant de regarder de plus près, dites-moi… qu'espériez-vous que cette carte vous dise ?",
   "cards-someone-else": "Avant de regarder de plus près, dites-moi… qu'est-ce qui a changé, sans que personne ne vous ait jamais expliqué pourquoi ?",
   "cards-feels-off": "Avant de regarder de plus près, dites-moi… quand est-ce que ça a commencé à vous sembler différent ? Il y a eu un jour précis, ou ça s'est installé petit à petit ?",
   "cards-met-already": "Avant de regarder de plus près, dites-moi… qu'est-ce qui vous a fait vous demander si c'était déjà arrivé ?",
