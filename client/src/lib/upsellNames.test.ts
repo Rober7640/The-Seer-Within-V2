@@ -12,11 +12,13 @@ afterEach(() => __setLocaleForTests(null));
 describe("fillNames", () => {
   it("English is unchanged", () => {
     expect(fillNames("It's done, {firstName}.", "")).toBe("It's done, dear.");
+    expect(fillNames("It's done, {firstName}.", "Friend")).toBe("It's done, Friend.");
     expect(fillNames("you and {personName}.", "Ann")).toBe("you and them.");
   });
   it("uses the name when there is one", () => {
     __setLocaleForTests("fr-FR");
     expect(fillNames("C'est fait, {firstName}.", "Marie")).toBe("C'est fait, Marie.");
+    expect(fillNames("C'est fait, {firstName}.", "Friend")).toBe("C'est fait.");
   });
   it.each([["fr-FR", fr], ["es-US", es]] as const)("%s: no English and no stray punctuation without names", (code, data) => {
     __setLocaleForTests(code);
