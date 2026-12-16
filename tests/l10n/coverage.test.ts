@@ -5,12 +5,12 @@ import { localeServesPath, localeCoversPage } from "@/l10n/coverage";
 beforeEach(() => __resetI18nForTests());
 
 describe("localeServesPath", () => {
-  it("French serves /fb and the legal pages", () => {
-    for (const p of ["/fb", "/fb/chat", "/fb/welcome2", "/privacy", "/terms/", "/refund"])
+  it("French serves /fb, /fb-tarot and the legal pages", () => {
+    for (const p of ["/fb", "/fb/chat", "/fb/welcome2", "/fb-tarot/chat", "/privacy", "/terms/", "/refund"])
       expect(localeServesPath("fr-FR", p), p).toBe(true);
   });
-  it("French never serves /fb-tarot or other funnels or the V2 app", () => {
-    for (const p of ["/fb-tarot", "/fb-tarot/chat", "/fb-palm", "/fb-palm/chat", "/fb2", "/gdn/chat", "/fb-read", "/login", "/reading", "/", "/chat"])
+  it("French never serves other funnels or the V2 app", () => {
+    for (const p of ["/fb-palm", "/fb-palm/chat", "/fb2", "/gdn/chat", "/fb-read", "/login", "/reading", "/", "/chat"])
       expect(localeServesPath("fr-FR", p), p).toBe(false);
   });
   it("English serves everything", () => {
@@ -18,19 +18,6 @@ describe("localeServesPath", () => {
   });
 });
 
-describe("localeCoversPage (tarot out of French scope)", () => {
-  it("tarot pages are never covered for French (fb-only scope)", () => {
-    // Even a fully-translated tarot hook+deck must report NOT covered, because the
-    // fb-only serves-gate fires before the translation check.
-    registerData("fr-FR", "tarot.headlines", { "cards-come-back": "Reviendra-t-il ?" });
-    registerData("fr-FR", "tarot.decks", { "return-mhf": { reads: { "cards-come-back": { a: ["…"] } } } });
-    expect(localeCoversPage("fr-FR", "/fb-tarot", "?hook=cards-come-back&deck=return-mhf")).toBe(false);
-    for (const p of ["/fb-tarot/checkout", "/fb-tarot/welcome1", "/fb-tarot/welcome2", "/fb-tarot/success"])
-      expect(localeCoversPage("fr-FR", p, "?session_id=cs_1"), p).toBe(false);
-  });
-});
-
-// Lewis 2026-12-15: Spanish only for now; French tarot waits for its own paid test.
 describe("localeCoversPage (tarot: per-hook)", () => {
   const translate = (loc: "es-US") => {
     registerData(loc, "tarot.headlines", { "cards-meant-alone": "…" });
@@ -59,5 +46,20 @@ describe("localeCoversPage (tarot: per-hook)", () => {
   }
   it("/fb pages are covered once the locale serves the funnel", () => {
     expect(localeCoversPage("fr-FR", "/fb/chat", "")).toBe(true);
+  });
+});
+
+// Lewis 2026-12-16: ~20 French tarot landers are translated, only this one is launched.
+describe("localeCoversPage (French tarot: the alone lander only)", () => {
+  it("opens cards-meant-alone, and keeps every other translated lander English", () => {
+    const hooks = ["cards-meant-alone", "cards-come-back"];
+    registerData("fr-FR", "tarot.headlines", Object.fromEntries(hooks.map((h) => [h, "…"])));
+    registerData("fr-FR", "tarot.decks", { "return-mhf": { reads: Object.fromEntries(hooks.map((h) => [h, { a: ["…"] }])) } });
+    for (const p of ["/fb-tarot", "/fb-tarot/b", "/fb-tarot/c", "/fb-tarot/chat"]) {
+      expect(localeCoversPage("fr-FR", p, "?hook=cards-meant-alone&deck=return-mhf"), p).toBe(true);
+      expect(localeCoversPage("fr-FR", p, "?hook=cards-come-back&deck=return-mhf"), p).toBe(false);
+    }
+    for (const p of ["/fb-tarot/checkout", "/fb-tarot/welcome1", "/fb-tarot/welcome2", "/fb-tarot/success"])
+      expect(localeCoversPage("fr-FR", p, "?session_id=cs_1"), p).toBe(true);
   });
 });
