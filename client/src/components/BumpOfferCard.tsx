@@ -1,5 +1,6 @@
 import { currentLocale } from "@/lib/locale";
 import {
+  bumpAmount,
   bumpCopy,
   bumpPriceLabel,
   V1_BUMP_CENTS,
@@ -50,7 +51,7 @@ export function BumpOfferCard({
 }: BumpOfferCardProps) {
   // 🔴 Derived from bumpCents, never a literal. A hardcoded 12.77 here was the one
   // place the card could show a total that disagreed with the Stripe charge.
-  const total = (mainDollars + bumpCents / 100).toFixed(2)
+  const total = bumpAmount(Math.round(mainDollars * 100) + bumpCents, currentLocale())
   const copy = bumpCopy(variant, paired, firstName, bumpCents, currentLocale())
 
   return (
@@ -82,7 +83,7 @@ export function BumpOfferCard({
         <div className="px-5 pb-4">
           <div className="flex items-baseline justify-center gap-2 text-sm text-gray-700">
             <span className="font-semibold text-gray-900">
-              + {bumpPriceLabel(bumpCents)}
+              + {bumpPriceLabel(bumpCents, currentLocale())}
             </span>
             <span className="text-gray-400">·</span>
             {/* Shown so the total is never a surprise on the Stripe page. */}
