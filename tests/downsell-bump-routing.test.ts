@@ -83,6 +83,21 @@ describe('bumpProductKeyFor — the tier argument', () => {
   });
 });
 
+describe('Spanish and French downsell bumps use the MAIN key (2026-12-16)', () => {
+  it.each(['es-US', 'fr-FR'] as const)('%s: same key as the main offer, and on the bump paid list', (locale) => {
+    const key = bumpProductKeyFor('v1-tarot', 'love', 'cards-meant-alone', 'downsell', locale);
+    expect(key).toBe(V1_BUMP_PRODUCT_KEY);
+    expect(bumpPaidListWanted(key)).toBe(true);
+    expect(bumpProductKeyFor('v1-tarot', 'love', 'cards-meant-alone', 'main', locale)).toBe(V1_BUMP_PRODUCT_KEY);
+  });
+
+  it('English is unchanged', () => {
+    const key = bumpProductKeyFor('v1-tarot', 'love', 'cards-meant-alone', 'downsell', 'en');
+    expect(key).toBe(V1_BUMP_PRODUCT_KEY_DOWNSELL);
+    expect(bumpPaidListWanted(key)).toBe(false);
+  });
+});
+
 describe('the lander families keep their own key on the downsell', () => {
   // 🔴 THE REGRESSION THIS FILE EXISTS FOR. If the downsell rename were applied
   // blindly, a money-lander downsell bump would stamp double_strength_reading_ob
@@ -119,6 +134,13 @@ describe('the lander families keep their own key on the downsell', () => {
   it('and both stay OFF the order-bump paid list on the downsell', () => {
     expect(bumpPaidListWanted(bumpProductKeyFor('v1-tarot', 'money', undefined, 'downsell'))).toBe(false);
     expect(bumpPaidListWanted(bumpProductKeyFor('v1-tarot', 'love', SOULMATE_HOOK, 'downsell'))).toBe(false);
+  });
+
+  it('in Spanish and French too', () => {
+    for (const locale of ['es-US', 'fr-FR'] as const) {
+      expect(bumpProductKeyFor('v1-tarot', 'money', undefined, 'downsell', locale)).toBe(V1_BUMP_PRODUCT_KEY_MONEY_LANDER);
+      expect(bumpProductKeyFor('v1-tarot', 'love', SOULMATE_HOOK, 'downsell', locale)).toBe(V1_BUMP_PRODUCT_KEY_SOULMATE_LANDER);
+    }
   });
 });
 
