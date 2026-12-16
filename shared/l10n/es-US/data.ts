@@ -513,5 +513,364 @@ export const DATA: Readonly<Record<string, unknown>> = {
  },
  "tarot.questions": {
   "cards-meant-alone": "Me preguntaste si estás destinada a estar sola. Antes de seguir, dime algo… ¿qué esperabas que esta carta te revelara?"
+ },
+ "twinflame.booking": {
+  "BUMP": {
+   "headline": "¡Sí! ¡Quiero quitarme el karma negativo para siempre!",
+   "body": "Usa mi ritual Astro Force para disipar el karma negativo que has ido acumulando a lo largo de tu vida, ese karma que no deja llegar tu buena suerte y que te trae desgracias. Una guía sencilla y clara que puedes empezar esta noche."
+  },
+  "CHAT_BUMP": {
+   "body": "Antes de tirar tus doce cartas… hay un karma viejo pesando sobre tu suerte, y va a opacar todo lo que te muestren. ¿Quieres el ritual que te lo quita? Solo $12.77, y puedes empezar esta noche.",
+   "totalLine": "$47.77 en total",
+   "accept": "Sí, primero quítalo",
+   "decline": "No, solo mi lectura"
+  },
+  "CHECKOUT": {
+   "totalLabel": "Total a pagar hoy",
+   "button": "Tira mis doce cartas",
+   "reassurance": "Un solo pago. Sin cargos recurrentes. Tu lectura te llega en las próximas 24 horas."
+  },
+  "PAGE_HEADER": {
+   "title": "La lectura de tarot de la llama gemela: tu reservación"
+  },
+  "PAGE_STATEMENTS": {
+   "0": {
+    "lead": "Sí, tenías razón, Evelyn.",
+    "body": "Lo leíste bien, y quiero ver el resto de lo que viste."
+   },
+   "1": {
+    "lead": "Sí, le doy permiso a Evelyn Cross para sacar las cartas de mi destino.",
+    "body": "Las doce completas, una en cada casa, a partir de las tres que se le quedaron en la mano. Mi futuro ya está trazado. Prefiero verlo a que me tome por sorpresa."
+   },
+   "2": {
+    "lead": "Sí, entiendo que esto lo hace una profesional y que sus indicaciones no se toman a la ligera.",
+    "body": "Si la tirada me pide algo, lo voy a hacer; por eso la pido."
+   },
+   "3": {
+    "lead": "Sí, entiendo que Evelyn no echa una tirada de doce solo porque se la pidan.",
+    "body": "La echa cuando una primera tirada lo pide, y la mía lo pidió. Entiendo que una tirada que sale sola puede que no se me vuelva a presentar."
+   },
+   "4": {
+    "lead": "Sí, entiendo que esta es la lectura más exigente que hace.",
+    "body": "Le lleva una noche entera y no se puede apresurar. Mi lectura va a tardar como mínimo 24 horas en llegar."
+   },
+   "5": {
+    "lead": "Sí, acepto hacer un pago único y modesto de $35.00 por esto.",
+    "body": "Entiendo que tiene este precio porque son doce de los veintidós arcanos mayores, uno en cada casa, y porque ella dedica una noche entera a hacerla."
+   }
+  },
+  "PAGE_REQUEST": {
+   "0": "Evelyn, ya tienes en tus manos mi tirada completa.",
+   "1": "Por eso te pido que tires mis doce cartas y me hagas mi lectura completa. Dime claramente sobre qué se levanta mi Torre: su nombre, su cara y qué tan cerca está. Dime cuál de los dos me entregaron los Enamorados, y por qué puerta llegan las ganancias inesperadas.",
+   "2": "Dame el día, la puerta y quién está parado en ella —",
+   "3": "para dejar de ser la última en enterarme."
+  },
+  "PAGE_GIFT": "Y entiendo que esta noche también vas a tirar mi primera casa, la casa del yo, y que me vas a mandar esa carta sin costo, mucho antes de que esté listo el resto de la tirada. Gracias, Evelyn. Voy a estar pendiente.",
+  "CHAT_SCRIPT": {
+   "0": {
+    "lines": {
+     "0": "Viniste.",
+     "1": "Entonces déjame anotarlo todo como se debe. Son tres cosas que tienes que aceptar, y empiezo esta noche."
+    }
+   },
+   "2": {
+    "lines": {
+     "0": "Muy bien. Tus doce cartas quedaron reservadas y las tiro esta noche.",
+     "1": "Antes de empezar, una cosa."
+    }
+   }
+  },
+  "CHAT_GATE": {
+   "heading": "Antes de tender tus doce cartas",
+   "statements": {
+    "0": "Sí, tenías razón, Evelyn. Quiero ver el resto de lo que viste.",
+    "1": "Sí, te doy permiso de sacar las cartas de mi destino. Las doce completas, una para cada casa.",
+    "2": "Sí, acepto pagar $35.00, un pago único y modesto. Doce arcanos mayores y una noche entera de tu trabajo."
+   },
+   "lockedHint": "Marca las tres casillas para continuar"
+  },
+  "CHAT_RESUME": {
+   "refreshed": {
+    "0": "Regresaste.",
+    "1": "Te guardé el lugar, querida. No se perdió nada."
+   },
+   "cancelled": {
+    "0": "Regresaste.",
+    "1": "Te lo he estado guardando. La oferta sigue en pie, y todavía no he empezado."
+   }
+  }
+ },
+ "twinflame.upsell1": {
+  "CONFIRMATION": {
+   "0": "Ya quedó, {firstName}. Tus doce cartas ya están apartadas y esta noche te las echo.",
+   "1": "En las próximas 24 horas vas a tener la tirada completa: cada casa, incluida la casa donde está parada tu Torre.",
+   "2": "Pero antes de despedirme, hay algo que necesito decirte sobre esa tercera carta."
+  },
+  "GAP": {
+   "0": "La tirada te va a decir qué es tu Torre. Su nombre, su cara y qué tan cerca está. Para eso me pagaste y eso es lo que vas a recibir.",
+   "1": "Pero hay algo que la mayoría de las mujeres no entiende, {firstName}…",
+   "2": "Ver venir algo y poder plantarte frente a ello son dos cosas muy distintas.",
+   "3": "Una lectura te da la primera. No te da la segunda."
+  },
+  "RISK": {
+   "0": "Y hay una parte de todo esto de la que nadie te avisa.",
+   "1": "Durante las próximas semanas, mientras lo esperas, estás más expuesta que antes de que yo sacara las cartas, no menos.",
+   "2": "Porque ahora estás pendiente. Y una mujer que está pendiente de una sola cosa tiene la guardia puesta en un solo lugar.",
+   "3": "Lo he visto demasiadas veces, {firstName}. Ella ve venir la Torre, se prepara muy bien para recibirla, y otra cosa se le mete en la vida por donde ella no estaba mirando.",
+   "4": "La carta te dijo que llega en forma de persona. No te prometió que fuera solo una.",
+   "5": "Y esto ya lo has vivido antes. Viste venir algo, acertaste, y aun así, cuando llegó, no pudiste hacerle frente.",
+   "6": "No es que te haya fallado la visión. Lo viste. Saberlo y poder hacerle frente son dos cosas distintas, y nunca nadie te enseñó la segunda.",
+   "7": "Esta vez no quiero eso para ti."
+  },
+  "QUESTION_1": "Dime con sinceridad: ¿alguna vez viste venir algo, supiste que tenías razón, y aun así no pudiste evitar que te alcanzara?",
+  "QUESTION_1_REPLIES": {
+   "0": {
+    "text": "Sí, más de una vez"
+   },
+   "1": {
+    "text": "Creo que sí"
+   },
+   "2": {
+    "text": "No estoy segura"
+   }
+  },
+  "AFTER_Q1": {
+   "default": {
+    "0": "Verlo venir y sobrevivirlo son dos trabajos distintos, y tú solo compraste el primero."
+   }
+  },
+  "SOLUTION": {
+   "0": "Por eso hago un segundo trabajo, y es lo único que ofrezco aparte de la lectura. Un ritual de protección.",
+   "1": "No toca lo que viene. Te protege de lo que pueda alcanzarte mientras lo esperas.",
+   "2": "Y anclo esa protección a algo físico, para que siga firme cuando no sea yo la que esté pensando en ti."
+  },
+  "LAVA_INTRO": {
+   "0": "Para la protección, trabajo con piedra volcánica.",
+   "1": "No la escojo de adorno, {firstName}.",
+   "2": "La lava es lo que hace la tierra cuando destruye el suelo viejo y pone suelo nuevo en su lugar. Y eso, ni más ni menos, es lo que describen tus doce cartas.",
+   "3": "Y la piedra es porosa. Absorbe las cosas antes de que lleguen a ti: en esa simple propiedad física se basa el trabajo, y por eso uso esta y no algo más bonito."
+  },
+  "RITUAL": {
+   "0": "Te cuento exactamente lo que hago, {firstName}.",
+   "1": "Esta madrugada, entre las 2 y las 4 —las mismas horas en que voy a extender tus doce cartas—, empiezo.",
+   "2": "Tu piedra va en mi altar, junto a una vela blanca y un recipiente con agua bendecida.",
+   "3": "Trabajo con tus propias cartas. Doce casas me muestran más de ti de lo que la mayoría de la gente llega a poner en mis manos, y es más que suficiente para traerte a ti aquí.",
+   "4": "Luego digo la invocación de protección. Esas palabras me llegaron de generación en generación por parte de mi abuela, y nunca las he escrito en ninguna parte.",
+   "5": "Paso humo de salvia alrededor de la piedra siete veces, y así te sello en ella.",
+   "6": "Me lleva unas dos horas y a mí me cuesta. Para una mujer con una casa doce como la tuya, vale la pena hacerlo bien.",
+   "7": "Cuando termino, la piedra se queda bajo la luz de la luna hasta el amanecer, para que la energía quede sellada en ella."
+  },
+  "FEEL": {
+   "0": "Puede que esta noche sientas algo, {firstName}.",
+   "1": "Un calorcito en el pecho. Sueños mucho más vívidos de lo normal.",
+   "2": "La sensación de que alguien vela por ti.",
+   "3": "Soy yo, trabajando a distancia. No te asustes: quiere decir que la carga ya hizo efecto."
+  },
+  "DELIVERY": {
+   "0": "Cuando termine el trabajo, te envío tu piedra cargada de energía.",
+   "1": "Te llega en una bolsita protectora de terciopelo, con una tarjeta que explica cómo despertarla.",
+   "2": "Cuando la recibas, tómala con las dos manos, cierra los ojos y di: 'Estoy protegida. Me estoy transformando.'",
+   "3": "Esa frase sella el vínculo entre tú y la piedra.",
+   "4": "La protección se mantiene firme por lo menos treinta días, y en la mayoría de las mujeres dura más. Lo suficiente para acompañarte durante el periodo que describe tu tirada."
+  },
+  "OFFER": {
+   "0": "El ritual de protección cuesta {upsellPrice}, {firstName}.",
+   "1": "Eso incluye el ritual y la piedra cargada de energía, enviada hasta tu puerta.",
+   "2": "La mayoría de las mujeres a las que les echo una tirada de doce me piden las dos cosas la misma noche. La lectura te dice lo que viene; esto es lo que está contigo mientras llega.",
+   "3": "¿Pongo tu piedra en el altar esta noche, junto a tus cartas?"
+  },
+  "SUCCESS": {
+   "0": "Muy bien, {firstName}.",
+   "1": "Las dos cosas ya quedaron listas: tus doce y tu piedra.",
+   "2": "Esta noche las hago juntas. Así el trabajo sale mejor; ya voy a estar mirándote.",
+   "3": "Tu piedra cargada de energía se envía en un plazo de 48 horas.",
+   "4": "Nada más necesito saber a dónde mandártela."
+  },
+  "SHIPPING_CONFIRMED": {
+   "0": "Tu piedra ya va en camino, {firstName}.",
+   "1": "Cuando te llegue, tómala en tus manos y di: 'Estoy protegida. Me estoy transformando.'",
+   "2": "Con eso lo sellas.",
+   "3": "Esta noche, mientras trabajo, puede que sientas calor o que tengas sueños muy vívidos. Es normal. Soy yo.",
+   "4": "Mantente pendiente de tu correo electrónico: tus doce llegan en las próximas 24 horas.",
+   "5": "Gracias por confiarme esto, {firstName}.",
+   "6": "Esta noche voy a estar en mi mesa."
+  },
+  "SOFT_DECLINE": {
+   "0": "Te entiendo, {firstName}. Es tu camino y te toca a ti decidir.",
+   "1": "Nada más ten cuidado estas próximas semanas. Es todo lo que te voy a decir.",
+   "2": "Si algo empieza a llegarte por un lado mientras tú miras al frente… ya sabes dónde encontrarme.",
+   "3": "La piedra va a seguir aquí.",
+   "4": "Por ahora, revisa tu correo electrónico. Tus doce te llegan en las próximas 24 horas.",
+   "5": "Cuídate mucho, querida. Esta noche voy a estar en la mesa."
+  },
+  "chain": {
+   "CONFIRMATION": "GAP",
+   "GAP": "RISK",
+   "RISK": "SOLUTION",
+   "AFTER_Q1": "SOLUTION",
+   "SOLUTION": "LAVA_INTRO",
+   "LAVA_INTRO": "RITUAL",
+   "AFTER_Q2": "RITUAL",
+   "RITUAL": "FEEL",
+   "FEEL": "BUCKET",
+   "AFTER_Q3": "BUCKET",
+   "BUCKET": "DELIVERY",
+   "DELIVERY": "OFFER"
+  },
+  "pauses": {
+   "RISK": "Sigue",
+   "RITUAL": "Te escucho",
+   "BUCKET": "Dime"
+  },
+  "acceptLabel": "Sí, protégeme mientras espero",
+  "placeholderNames": {
+   "0": "Amiga"
+  }
+ },
+ "twinflame.upsell2": {
+  "PATH_A_OPEN": {
+   "0": "{firstName}… ya quedaron confirmadas las dos cosas. Tus doce y tu piedra. El trabajo de esta noche va a ser pesado, y me alegra que lo hagas como se debe.",
+   "1": "Tu piedra volcánica va a resguardar tu lado izquierdo —el lado por donde recibes— mientras se abre la tirada. Nada que no quieras te llega por esa mano.",
+   "2": "Pero hay algo que quiero decirte antes de irme, y es lo último.",
+   "3": "Cuando ya sabes lo que viene… y nada te puede alcanzar… ¿entonces qué?",
+   "4": "Porque la tirada lee tu futuro, {firstName}, y la piedra lo protege. Ninguna de las dos ATRAE nada hacia ti.",
+   "5": "La tirada habla de lo que llega. La protección, de lo que no llega. Pero ¿qué pasa con lo que tú quieres?"
+  },
+  "PATH_B_OPEN": {
+   "0": "{firstName}… respeto tu decisión sobre la piedra. Tus doce cartas van a tener mucha fuerza sin ella, y esta noche las voy a tender igual.",
+   "1": "Pero antes de empezar, hay algo en tu tirada que todavía no te he dicho.",
+   "2": "No tiene que ver con la Torre. Toda la tirada apunta hacia esa carta, y con razón.",
+   "3": "Tiene que ver con tu quinta casa."
+  },
+  "REVEAL": {
+   "0": "Cuando miré lo que venía hacia ti, no vi solamente eso para lo que tienes que prepararte.",
+   "1": "Vi algo EN CAMINO. Ya está en movimiento, ya viene directo hacia ti.",
+   "2": "El Carro cayó en tu quinta casa, {firstName}, y el Carro es la carta de algo que ya viene en camino. No se queda quieto.",
+   "3": "No es un desconocido, y no está lejos.",
+   "4": "Y aquí está lo difícil. Viene hacia ti y todavía no logra encontrarte. No es que algo le cierre el paso. Es que tú no le das nada que lo oriente hacia ti."
+  },
+  "PERSONALIZE": {
+   "0": "Y si quieres saber cuál de ellas importa más para tu tirada, {firstName}, la respuesta no es difícil.",
+   "1": "La venturina verde, para la quinta casa. Es la piedra que más atrae de toda la pulsera, y tu quinta casa es lo único de esta tirada que ya viene en camino.",
+   "2": "Luego la amatista, porque lo que viene llega un día cualquiera, con ropa de todos los días, y todo el reto está en reconocerlo.",
+   "3": "Y el ojo de tigre para tu segunda casa, que rinde en los próximos dos meses y no se va a quedar esperando con paciencia mientras lo piensas."
+  },
+  "GAP": {
+   "0": "Tus doce casas te van a decir lo que viene. Eso te lo prometo.",
+   "1": "Pero que te digan que algo viene en camino no es lo mismo que estar donde pueda encontrarte cuando llegue, {firstName}.",
+   "2": "Puedes saber por qué cuarto entra. Puedes cuidar la puerta por donde entra. Si tú no proyectas nada hacia afuera, igual tiene que encontrarte por pura suerte.",
+   "3": "Y el Carro advierte justo sobre esto. Que algo llegue y que se reconozca son dos cosas distintas.",
+   "4": "Tú ya conoces la diferencia. Ya te han pasado cosas muy cerca que solo reconociste después, cuando ya eran de alguien más.",
+   "5": "No quiero que tu quinta casa sea una de esas."
+  },
+  "INTRODUCE": {
+   "0": "Por eso hice algo justo para este momento.",
+   "1": "No es para protegerte. Tampoco es para una consulta. Es para que te encuentren.",
+   "2": "Una pulsera de ocho piedras, cada una elegida por lo que atrae hacia ti.",
+   "3": "Yo la llamo pulsera de manifestación, y solo se la ofrezco a las mujeres cuya tirada dice que algo ya se está moviendo.",
+   "4": "La tuya sí, {firstName}. Está justo en tu quinta casa."
+  },
+  "STONES": {
+   "0": "Ocho piedras, {firstName}. Cada una atrae hacia ti un pedacito distinto de todo eso.",
+   "1": "Aventurina verde — la piedra de la suerte. De todas las piedras con las que he trabajado, es la que más atrae. Esta abre puertas. Conexiones nuevas. Oportunidades inesperadas. Eso que llevas tiempo pidiendo… esta piedra lo ayuda a encontrarte.",
+   "2": "Citrino — la piedra de los mercaderes. Desde hace siglos la llevan consigo comerciantes y quienes buscan la abundancia. No solo atrae la riqueza… atrae la seguridad para recibirla. La sensación de que mereces lo que viene.",
+   "3": "Amatista — la que amplifica tu intuición. Tu segunda casa rinde frutos dentro de los próximos dos meses y tu quinta casa ya se está moviendo, y lo que traen las dos llega primero como pequeñas señales y después como hechos. Esta piedra te ayuda a VERLAS.",
+   "4": "Ojo de tigre — la piedra de la acción valiente. Atrae las oportunidades que piden valor, esas ante las que normalmente dudarías. Tu Rueda de la Fortuna premia una respuesta rápida y castiga una lenta; esta es la piedra para eso.",
+   "5": "Y cuatro más que trabajan juntas — el cuarzo cristal, para potenciar cada intención que te propongas… la hematita, para aterrizar lo que manifiestas en la realidad física… la pirita, para irradiar hacia afuera la frecuencia de la abundancia… y la malaquita, para atraer hacia ti la transformación y el crecimiento como un imán.",
+   "6": "Ocho piedras. Ocho señales. Todas sintonizadas contigo esta noche, mientras tus doce están frente a mí."
+  },
+  "RITUAL_INSTRUCTION": {
+   "0": "Esta pulsera la vas a usar en la muñeca derecha, {firstName}. Siempre en la derecha.",
+   "1": "Tu lado derecho es el lado que transmite. Por ahí sale tu energía al mundo: a cada lugar donde entras, a cada persona que conoces, a cada intención que fijas.",
+   "2": "La pulsera amplifica esa transmisión. Toma la frecuencia de lo que deseas y la lleva más lejos, más fuerte, más clara… para que eso que ya viene hacia ti tenga algo que lo guíe.",
+   "3": "Ahora mismo, estás susurrando. Con ella, vas a hablar a todo volumen."
+  },
+  "RITUAL_PATH_A_EXTRA": "Y con tu piedra volcánica en la izquierda, filtrando lo que ENTRA… y la pulsera de manifestación en la derecha, amplificando lo que SALE… vas a tener un circuito completo. Recibir y transmitir en perfecta armonía.",
+  "WHAT_RECEIVE": {
+   "0": "Esta noche sintonizo cada piedra contigo, mientras tengo tus doce cartas frente a mí. Para cuando la pulsera te llegue, ya va a llevar lo que señala tu tirada.",
+   "1": "También vas a recibir una guía de manifestación: un ritual diario de 3 minutos para despertar la pulsera cada mañana. Es sencillo. Pero las mujeres que acompaño me dicen que es el momento más poderoso de su día.",
+   "2": "La mayoría empieza a notar cambios durante la primera semana. Primero cosas pequeñas: una sensación, una coincidencia, una conversación que llega en un momento casi demasiado perfecto. Luego, cosas más grandes.",
+   "3": "No te voy a preguntar si estás lista, {firstName}. Tu quinta casa ya respondió eso."
+  },
+  "SOCIAL_PROOF": {
+   "0": "Ya he enviado estas pulseras a cientos de personas que buscan respuestas. Las que las usan todos los días… sus historias todavía me enchinan la piel.",
+   "1": "No solo me dicen que algo cambió. Me dicen que todo cambió. Como si el universo por fin las hubiera escuchado."
+  },
+  "PRICE": {
+   "0": "La pulsera de manifestación, completamente cargada de energía y sintonizada con lo que deseas, cuesta $47. Con envío directo a tu domicilio.",
+   "1": "La misma garantía de reembolso de 30 días. Si no sientes el cambio… si nada empieza a moverse hacia ti… recuperas hasta el último centavo.",
+   "2": "Nunca nadie me ha devuelto una."
+  },
+  "URGENCY": {
+   "0": "Solo puedo sintonizar las piedras mientras tengo tus doce cartas frente a mí, {firstName}. En cuanto cierre la tirada esta noche, se acaba la oportunidad de cargarlas para ti.",
+   "1": "Tu lectura va a tener mucha fuerza de todos modos. Eso te lo prometo.",
+   "2": "Pero si quieres que lo de tu quinta casa te encuentre cuando llegue, este es el momento."
+  },
+  "DOWNSELL": {
+   "0": "{firstName}… te entiendo.",
+   "1": "Déjame hacer algo que normalmente no hago.",
+   "2": "Tengo una pulsera que ya pasó por una limpia y ya está preparada… solo que todavía no está sintonizada con nadie. No va a llevar toda la carga energética de esta noche como la llevaría una recién hecha…",
+   "3": "Pero todavía puedo conectarla contigo antes de empezar. No va a quedar tan unida a tu propia tirada, pero las piedras, por sí solas, tienen mucho poder para atraer.",
+   "4": "En lugar de eso, te la puedo mandar por $30. Las mismas ocho piedras. El mismo trabajo. Solo que preparada de otra forma.",
+   "5": "Es lo menos que puedo cobrarte. Nada más las piedras me cuestan casi eso."
+  },
+  "SUCCESS": {
+   "0": "Muy bien, {firstName}.",
+   "1": "Tu pulsera de manifestación va a quedar sintonizada esta noche, mientras tengo tus doce cartas frente a mí.",
+   "2": "Ocho piedras, cada una con lo que señala tu tirada.",
+   "3": "Se envía en un plazo de 48 horas."
+  },
+  "SUCCESS_HAS_SHIPPING": {
+   "0": "Muy bien, {firstName}.",
+   "1": "Tu pulsera de manifestación va a quedar sintonizada esta noche, mientras tengo tus doce cartas frente a mí.",
+   "2": "Ocho piedras, cada una con lo que señala tu tirada.",
+   "3": "Te la voy a mandar a la misma dirección que tu piedra."
+  },
+  "SUCCESS_NEEDS_SHIPPING": {
+   "0": "Muy bien, {firstName}.",
+   "1": "Tu pulsera de manifestación se va a sintonizar esta noche, mientras tengo tus doce cartas frente a mí.",
+   "2": "Son ocho piedras, y cada una lleva lo que señala tu tirada.",
+   "3": "Se envía en un plazo de 48 horas.",
+   "4": "Solo necesito saber a dónde enviártela."
+  },
+  "SHIPPING_CONFIRMED": {
+   "0": "Tu pulsera de manifestación ya va en camino, {firstName}.",
+   "1": "Acuérdate: póntela en la muñeca derecha. Siempre en la derecha.",
+   "2": "Cada mañana, tómala en la mano y pon tu intención para el día. Tres minutos. Con eso basta.",
+   "3": "Revisa tu correo electrónico: tus doce te llegan en un plazo de 24 horas.",
+   "4": "Gracias por confiarme esto, {firstName}.",
+   "5": "Esta noche voy a estar en la mesa."
+  },
+  "SOFT_DECLINE": {
+   "0": "Te entiendo, {firstName}. Solo con tus doce cartas ya tengo una noche de mucho trabajo.",
+   "1": "Las piedras saben esperar. Si algún día quieres que lo tuyo te encuentre, aquí voy a estar.",
+   "2": "Revisa tu correo electrónico: tu lectura por escrito te llega en las próximas 24 horas.",
+   "3": "Cuídate mucho, querida. Ya casi empiezo."
+  },
+  "chain": {
+   "PATH_A_OPEN": "MANIFEST_REVEAL",
+   "PATH_B_OPEN": "MANIFEST_REVEAL",
+   "MANIFEST_REVEAL": "GAP",
+   "GAP": "INTRODUCE",
+   "AFTER_Q1": "INTRODUCE",
+   "INTRODUCE": "STONES",
+   "STONES": "MANIFEST_PERSONALIZE",
+   "AFTER_Q2": "MANIFEST_PERSONALIZE",
+   "MANIFEST_PERSONALIZE": "RITUAL_INSTRUCTION",
+   "RITUAL_INSTRUCTION": "WHAT_RECEIVE",
+   "WHAT_RECEIVE": "SOCIAL_PROOF",
+   "AFTER_Q3": "SOCIAL_PROOF",
+   "SOCIAL_PROOF": "PRICE",
+   "PRICE": "URGENCY"
+  },
+  "pauses": {
+   "MANIFEST_REVEAL": "Sigue",
+   "STONES": "Te escucho",
+   "WHAT_RECEIVE": "Cuéntame"
+  },
+  "downsellDeclineLabel": "No, gracias, solo mis doce",
+  "placeholderNames": {
+   "0": "Amiga"
+  }
  }
 };
