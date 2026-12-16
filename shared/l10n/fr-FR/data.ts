@@ -1337,11 +1337,11 @@ export const DATA: Readonly<Record<string, unknown>> = {
   },
   "CHECKOUT": {
    "totalLabel": "Total aujourd'hui",
-   "button": "Posez mes douze",
-   "reassurance": "Un seul paiement. Aucun abonnement. Votre étude vous parvient sous 24 heures."
+   "button": "Posez mes douze cartes",
+   "reassurance": "Un seul paiement. Aucun abonnement. Votre lecture vous parvient sous 24 heures."
   },
   "PAGE_HEADER": {
-   "title": "Tirage de tarot Flamme jumelle — votre réservation"
+   "title": "Tirage de tarot de la Flamme jumelle — votre réservation"
   },
   "PAGE_STATEMENTS": {
    "0": {
@@ -1354,7 +1354,7 @@ export const DATA: Readonly<Record<string, unknown>> = {
    },
    "2": {
     "lead": "Oui — je comprends que ce tirage est réalisé par une professionnelle, et que ses consignes ne sont pas à prendre à la légère.",
-    "body": "Si le tirage me demande quelque chose, je compte bien le faire : c'est pour ça que je le demande."
+    "body": "Si le tirage me demande quelque chose, je compte bien le faire : c'est bien pour cela que je demande ce tirage."
    },
    "3": {
     "lead": "Oui — je comprends qu'Evelyn ne fait pas de tirage en douze cartes sur simple demande.",
@@ -1371,7 +1371,7 @@ export const DATA: Readonly<Record<string, unknown>> = {
   },
   "PAGE_REQUEST": {
    "0": "Evelyn, vous avez maintenant entre les mains toutes mes cartes.",
-   "1": "Je vous demande donc de poser mes douze cartes et de rédiger mon étude complète. Dites-moi clairement sur quoi repose ma Tour : son nom, son visage, et à quel point c'est proche. Dites-moi lequel des deux les Amoureux m'ont donné, et par quelle porte arrivent les rentrées d'argent inattendues.",
+   "1": "Je vous demande donc de poser mes douze cartes et de me livrer ma lecture complète. Dites-moi clairement sur quoi repose ma Tour : son nom, son visage, et à quel point elle est proche. Dites-moi lequel des deux les Amoureux m'ont donné, et par quelle porte arrivent l'argent inattendu.",
    "2": "Donnez-moi le jour, la porte, et qui se tient devant —",
    "3": "pour que je cesse d'être la dernière à savoir."
   },
@@ -1391,7 +1391,7 @@ export const DATA: Readonly<Record<string, unknown>> = {
    }
   },
   "CHAT_GATE": {
-   "heading": "Avant d'étaler vos douze cartes",
+   "heading": "Avant de poser vos douze cartes",
    "statements": {
     "0": "Oui — vous aviez raison, Evelyn. Je veux voir la suite de ce que vous avez vu.",
     "1": "Oui — je vous autorise à tirer les cartes de mon destin. Les douze, une pour chaque maison.",
@@ -1510,7 +1510,7 @@ export const DATA: Readonly<Record<string, unknown>> = {
    "1": "Faites simplement attention ces prochaines semaines. Je n'en dirai pas plus.",
    "2": "Si quelque chose commence à entrer dans votre vie par où vous ne regardez pas… vous savez où me trouver.",
    "3": "La pierre sera toujours là.",
-   "4": "En attendant, surveillez votre boîte de réception. Vos douze arrivent d'ici 24 heures.",
+   "4": "En attendant, surveillez votre boîte mail. Vos douze arrivent d'ici 24 heures.",
    "5": "Prenez soin de vous, ma chère. Je serai à ma table cette nuit."
   },
   "chain": {
@@ -1613,7 +1613,7 @@ export const DATA: Readonly<Record<string, unknown>> = {
   },
   "URGENCY": {
    "0": "Je ne peux accorder les pierres que tant que vos douze cartes sont devant moi, {firstName}. Une fois le tirage refermé ce soir, il ne sera plus possible de les charger pour vous.",
-   "1": "Votre étude aura toute sa force dans tous les cas. Ça, je vous le promets.",
+   "1": "Votre lecture aura toute sa force dans tous les cas. Ça, je vous le promets.",
    "2": "Mais si vous voulez qu'on puisse vous trouver quand la cinquième maison arrivera… c'est le moment."
   },
   "DOWNSELL": {
@@ -1638,8 +1638,8 @@ export const DATA: Readonly<Record<string, unknown>> = {
   },
   "SUCCESS_NEEDS_SHIPPING": {
    "0": "Très bien, {firstName}.",
-   "1": "Votre bracelet de manifestation sera harmonisé ce soir, pendant que vos douze cartes sont devant moi.",
-   "2": "Huit pierres, et chacune porte ce vers quoi votre tirage vous oriente.",
+   "1": "Votre bracelet de manifestation sera accordé ce soir, pendant que vos douze cartes sont devant moi.",
+   "2": "Huit pierres, et chacune porte en elle ce que votre tirage annonce.",
    "3": "Il part sous 48 heures.",
    "4": "J'ai juste besoin de savoir où vous l'envoyer."
   },
@@ -1647,14 +1647,14 @@ export const DATA: Readonly<Record<string, unknown>> = {
    "0": "Votre bracelet de manifestation est en route, {firstName}.",
    "1": "N'oubliez pas : portez-le au poignet droit. Toujours le droit.",
    "2": "Chaque matin, prenez-le dans la main et posez votre intention pour la journée. Trois minutes. Il n'en faut pas plus.",
-   "3": "Surveillez votre boîte de réception : vos douze arrivent dans les 24 heures.",
+   "3": "Surveillez votre boîte mail : vos douze arrivent dans les 24 heures.",
    "4": "Merci de m'avoir confié ça, {firstName}.",
    "5": "Je serai à ma table ce soir."
   },
   "SOFT_DECLINE": {
    "0": "Je comprends, {firstName}. Vos douze cartes, à elles seules, me demandent déjà une longue nuit de travail.",
    "1": "Les pierres savent attendre. Si un jour vous voulez qu'on puisse vous trouver, je serai là.",
-   "2": "Surveillez votre boîte mail : votre étude arrive sous 24 heures.",
+   "2": "Surveillez votre boîte mail : votre lecture arrive sous 24 heures.",
    "3": "Prenez soin de vous, ma chère. Je commence bientôt."
   },
   "chain": {
@@ -1680,7 +1680,7 @@ export const DATA: Readonly<Record<string, unknown>> = {
   },
   "downsellDeclineLabel": "Non merci, juste mes douze",
   "placeholderNames": {
-   "0": "Madame"
+   "0": "chère amie"
   }
  }
 };

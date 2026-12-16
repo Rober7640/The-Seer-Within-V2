@@ -15,7 +15,7 @@ describe("French Twin Flame bundle", () => {
   });
   it("the booking twin carries the French CTA and no English leaked", () => {
     const b = DATA["twinflame.booking"] as any;
-    expect(b?.CHECKOUT?.button).toBe("Posez mes douze");
+    expect(b?.CHECKOUT?.button).toBe("Posez mes douze cartes");
     expect(JSON.stringify(b)).not.toMatch(/LAY MY TWELVE|Secure checkout|Online Now/);
   });
   it("both upsell twins are present", () => {
