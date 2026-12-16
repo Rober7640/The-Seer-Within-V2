@@ -1,5 +1,6 @@
 import type { Bucket } from '@shared/types'
 import { packReply } from "./langPack";
+import { fillNames } from "./upsellNames";
 
 // ============================================
 // TYPES
@@ -336,11 +337,7 @@ export function personalizeMessages(
   firstName: string,
   personName?: string
 ): string[] {
-  return messages.map((msg) =>
-    msg
-      .replace(/{firstName}/g, firstName || 'dear')
-      .replace(/{personName}/g, personName || 'them')
-  )
+  return messages.map((msg) => fillNames(msg, firstName, personName))
 }
 
 export function personalizeMessage(
@@ -348,9 +345,7 @@ export function personalizeMessage(
   firstName: string,
   personName?: string
 ): string {
-  return message
-    .replace(/{firstName}/g, firstName || 'dear')
-    .replace(/{personName}/g, personName || 'them')
+  return fillNames(message, firstName, personName)
 }
 
 // ============================================

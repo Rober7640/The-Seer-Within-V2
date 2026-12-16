@@ -1,6 +1,7 @@
 import type { Bucket } from '@shared/types'
 import { packReply } from "./langPack";
 import { purchaseCurrency } from "./locale";
+import { fillNames } from "./upsellNames";
 
 // ============================================
 // TYPES
@@ -348,9 +349,7 @@ export function personalizeMessage(
   upsellPrice?: string,
   downsellPrice?: string
 ): string {
-  return message
-    .replace(/{firstName}/g, firstName || 'dear')
-    .replace(/{personName}/g, personName || 'them')
+  return fillNames(message, firstName, personName)
     .replace(/{upsellPrice}/g, upsellPrice || '$47')
     .replace(/{downsellPrice}/g, downsellPrice || '$30')
 }

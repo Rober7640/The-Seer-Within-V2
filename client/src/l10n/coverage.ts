@@ -32,6 +32,8 @@ export function localeCoversPage(locale: LocaleCode, pathname: string, search: s
     const q = linkParams(search);
     const hook = q.get("hook") || DEFAULT_HOOK;
     const deck = q.get("deck") || DEFAULT_DECK;
+    const launched = localeDef(locale).serves?.tarotHooks;
+    if (launched && !launched.includes(hook)) return false;
     const headlines = twinFor(locale, "tarot.headlines") as Record<string, string> | undefined;
     const decks = twinFor(locale, "tarot.decks") as Record<string, { reads?: Record<string, unknown> }> | undefined;
     return Boolean(headlines?.[hook] && decks?.[deck]?.reads?.[hook]);

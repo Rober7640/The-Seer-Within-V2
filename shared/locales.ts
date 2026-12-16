@@ -67,9 +67,10 @@ export interface LocaleDef {
    * (another funnel, the V2 app) gets English for that visit, so no page is
    * ever half translated. `funnels` = FunnelDef.posthog keys
    * (shared/funnelConfig.ts); `paths` = exact non-funnel paths (legal pages).
-   * English serves everything (null).
+   * `tarotHooks` = the only /fb-tarot landers this locale may open; left out, every
+   * lander with a translation opens. English serves everything (null).
    */
-  serves: null | { funnels: readonly string[]; paths: readonly string[] };
+  serves: null | { funnels: readonly string[]; paths: readonly string[]; tarotHooks?: readonly string[] };
   /**
    * The go-live switch (gate G3). false = the bundle is served by the dev server
    * and the PREVIEW_HOSTS (the Railway development site) only, so merging a
@@ -100,7 +101,8 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     register: "vous",
     market: { country: "FR", currency: "eur", stripeLocale: "fr", intl: "fr-FR", hotlineCountry: "FR" },
     suffix: { product: " - FR", aweber: "-frnch" },
-    serves: { funnels: ["fb"], paths: ["/privacy", "/terms", "/refund"] },
+    // ~20 tarot landers are translated; only the alone one is launched (Lewis 2026-12-16).
+    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"], tarotHooks: ["cards-meant-alone"] },
     live: true,
   },
   // Mexican Spanish for Mexican and Mexican-American women living in the US: the
