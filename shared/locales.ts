@@ -106,7 +106,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     market: { country: "FR", currency: "eur", stripeLocale: "fr", intl: "fr-FR", hotlineCountry: "FR" },
     suffix: { product: " - FR", aweber: "-frnch" },
     // ~20 tarot landers are translated; only the alone one is launched (Lewis 2026-12-16).
-    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"], tarotHooks: ["cards-meant-alone"] },
+    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"], backendOffers: ["/tarot/twin-flame"], tarotHooks: ["cards-meant-alone"] },
     live: false,
   },
   // Mexican Spanish for Mexican and Mexican-American women living in the US: the
