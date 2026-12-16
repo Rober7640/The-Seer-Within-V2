@@ -32,6 +32,12 @@ const ENTRY_FILES = [
   "client/src/pages/Upsell2Page.tsx",
   "client/src/pages/SuccessPage.tsx",
   "client/src/pages/TarotBridge.tsx",
+  // 02 Twin Flame backend offer — booking (page + chat treatments) and receipt.
+  // Its upsells reuse UpsellPage/Upsell2Page above; its copy twins are in twins.json.
+  "client/src/pages/TwinFlameBooking.tsx",
+  "client/src/pages/TwinFlameBookingPage.tsx",
+  "client/src/pages/TwinFlameBookingChat.tsx",
+  "client/src/pages/TwinFlameThankYouPage.tsx",
   "client/src/pages/FAQPage.tsx",
   "client/src/pages/PrivacyPage.tsx",
   "client/src/pages/TermsPage.tsx",
