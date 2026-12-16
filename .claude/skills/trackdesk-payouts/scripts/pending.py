@@ -90,31 +90,43 @@ def main():
     if "--reconcile" in sys.argv:
         reconcile = json.loads(sys.argv[sys.argv.index("--reconcile") + 1])
 
-    rows = []
+    # One row PER AFFILIATE (not a lump sum) — each is a separate affiliate the
+    # manager runs, paid separately to its own Wise destination.
+    accts = []
     for a in affiliates():
         email = (a.get("email") or "").lower()
         if want_all or email in RAY:
-            label = RAY.get(email, a.get("publicId") or email)
-            rows.append((label, a.get("publicId"), a.get("accountId"), email))
+            pid = a.get("publicId")
+            nm = a.get("name") or ""
+            if not nm or nm == pid:          # API name is a slug → use the clean label
+                nm = RAY.get(email) or pid or email
+            accts.append({
+                "name": nm, "code": RAY.get(email, ""), "pid": pid, "email": email,
+                "bal": balance(a.get("accountId")),
+            })
+    accts.sort(key=lambda x: x["bal"]["open"], reverse=True)  # biggest owed first
 
-    cols = "{:14}{:22}{:>14}{:>10}{:>10}{:>8}"
-    print(cols.format("Account", "publicId", "Pending(open)", "On-hold", "Settled", "Via"))
-    print("-" * 78)
+    cols = "{:26}{:>13}{:>11}{:>11}{:>7}"
+    print("PENDING AFFILIATE COMMISSION — per affiliate (each paid separately)\n")
+    print(cols.format("Affiliate", "Pending", "On-hold", "Settled", "Via"))
+    print("-" * 68)
     tot_open = tot_hold = 0.0
     recon_lines = []
-    for label, pid, acc, email in sorted(rows):
-        b = balance(acc)
-        tot_open += b["open"]; tot_hold += b["hold"]
-        print(cols.format(label, pid or "", "$%.2f" % b["open"], "$%.2f" % b["hold"],
-                          "$%.2f" % b["settled"], b["method"]))
-        if label in reconcile:
-            diff = b["open"] - float(reconcile[label])
-            tag = "MATCH" if abs(diff) < 0.01 else f"MISMATCH ({'+' if diff>0 else ''}{diff:.2f})"
-            recon_lines.append(f"  {label}: ours $%.2f vs Ray $%.2f -> {tag}" % (b["open"], float(reconcile[label])))
-    print("-" * 78)
-    print(cols.format("TOTAL", "", "$%.2f" % tot_open, "$%.2f" % tot_hold, "", ""))
+    for x in accts:
+        b = x["bal"]; tot_open += b["open"]; tot_hold += b["hold"]
+        print(cols.format(x["name"][:25], "$%.2f" % b["open"],
+                          "$%.2f" % b["hold"], "$%.2f" % b["settled"], b["method"]))
+        key = next((k for k in (x["code"], x["name"], x["pid"]) if k in reconcile), None)
+        if key is not None:
+            diff = b["open"] - float(reconcile[key])
+            tag = "MATCH" if abs(diff) < 0.01 else "MISMATCH (%s%.2f)" % ("+" if diff > 0 else "", diff)
+            recon_lines.append("  %-22s ours $%.2f vs reported $%.2f -> %s"
+                               % (x["name"], b["open"], float(reconcile[key]), tag))
+    print("-" * 68)
+    print(cols.format("%d affiliates · TOTAL" % len(accts),
+                      "$%.2f" % tot_open, "$%.2f" % tot_hold, "", ""))
     if recon_lines:
-        print("\nReconcile vs Ray's figures:")
+        print("\nReconcile vs reported figures (keys: NUM/ATV/SPL/Brain Trust/IGT/Arcana Vox):")
         print("\n".join(recon_lines))
 
 
