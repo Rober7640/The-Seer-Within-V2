@@ -48,3 +48,18 @@ describe("localeCoversPage (tarot: per-hook)", () => {
     expect(localeCoversPage("fr-FR", "/fb/chat", "")).toBe(true);
   });
 });
+
+// Lewis 2026-12-16: ~20 French tarot landers are translated, only this one is launched.
+describe("localeCoversPage (French tarot: the alone lander only)", () => {
+  it("opens cards-meant-alone, and keeps every other translated lander English", () => {
+    const hooks = ["cards-meant-alone", "cards-come-back"];
+    registerData("fr-FR", "tarot.headlines", Object.fromEntries(hooks.map((h) => [h, "…"])));
+    registerData("fr-FR", "tarot.decks", { "return-mhf": { reads: Object.fromEntries(hooks.map((h) => [h, { a: ["…"] }])) } });
+    for (const p of ["/fb-tarot", "/fb-tarot/b", "/fb-tarot/c", "/fb-tarot/chat"]) {
+      expect(localeCoversPage("fr-FR", p, "?hook=cards-meant-alone&deck=return-mhf"), p).toBe(true);
+      expect(localeCoversPage("fr-FR", p, "?hook=cards-come-back&deck=return-mhf"), p).toBe(false);
+    }
+    for (const p of ["/fb-tarot/checkout", "/fb-tarot/welcome1", "/fb-tarot/welcome2", "/fb-tarot/success"])
+      expect(localeCoversPage("fr-FR", p, "?session_id=cs_1"), p).toBe(true);
+  });
+});
