@@ -10,7 +10,9 @@ const THAT_PERSON: Record<string, string> = { "fr-FR": "cette personne", "es-US"
 export function fillNames(message: string, firstName: string, personName?: string): string {
   const locale = currentLocale();
   let out = message;
-  if (!firstName && locale !== "en") {
+  // "Friend" is what the server sends when the order carried no name.
+  const noName = !firstName || firstName === "Friend";
+  if (noName && locale !== "en") {
     out = out
       .replace(/,\s*\{firstName\}/g, "")
       .replace(
