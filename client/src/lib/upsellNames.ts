@@ -14,7 +14,7 @@ export function fillNames(message: string, firstName: string, personName?: strin
     out = out
       .replace(/,\s*\{firstName\}/g, "")
       .replace(
-        /(^|[.!?]\s+)\{firstName\}(?:…|\.\.\.)\s*([¿¡]?)(\p{L})/gu,
+        /(^|[.!?]\s+)\{firstName\}(?:…|\.\.\.)\s*([¿¡]?)(.)/g,
         (_m, before: string, mark: string, letter: string) => before + mark + letter.toUpperCase(),
       )
       .replace(/\s*\{firstName\}/g, "");

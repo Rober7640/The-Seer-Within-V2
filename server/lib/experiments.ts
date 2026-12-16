@@ -25,6 +25,7 @@ import {
 } from '@shared/schema';
 import { eq, and, sql, desc, inArray } from 'drizzle-orm';
 import logger from './logger';
+import { requestLocale } from './locale';
 import type { PaywallVariant } from '@shared/paywall';
 import {
   bumpCopyFromPayload,
@@ -1926,6 +1927,8 @@ export async function resolvePalmGate(
   sign?: string | null,
   key: string = PALM_GATE_EXPERIMENT_KEY, // overridable so tests never touch the live experiment
 ): Promise<{ gate: boolean; variant: string | null; enrolled: boolean }> {
+  // French is in no gate test; also covers a chat reopened from the emailed link.
+  if (requestLocale() === 'fr-FR') return { gate: false, variant: null, enrolled: false };
   const subject = typeof email === 'string' ? email.trim().toLowerCase() : null;
   const a = await assign(key, subject, { funnel: funnel ?? null, sign: sign ?? null });
   if (!a) return { gate: false, variant: null, enrolled: false };
@@ -1999,6 +2002,10 @@ export async function resolveV1Bump(
   sign?: string | null,
   key: string = v1BumpKeyFor(funnel), // overridable so tests never touch the live experiment
 ): Promise<{ bump: boolean; variant: string | null; enrolled: boolean; copy: BumpCopyVariant }> {
+  // French and Spanish /fb never carry a bump, whatever the /fb test says (Lewis 2026-12-16).
+  if (funnel === 'v1-fb' && requestLocale() !== 'en') {
+    return { bump: false, variant: null, enrolled: false, copy: 'control' };
+  }
   const subject = typeof email === 'string' ? email.trim().toLowerCase() : null;
 
   // ── QA OVERRIDE (tester-only live test) ──────────────────────────────────────
@@ -2083,6 +2090,8 @@ export async function resolveV1DownsellBumpPrice(
   funnel?: string | null,
   key: string = V1_DOWNSELL_BUMP_PRICE_KEY, // overridable so tests never touch the live experiment
 ): Promise<{ cents: number | null; variant: string | null; enrolled: boolean }> {
+  // French pays the fixed default (9,77 €), never the price test.
+  if (requestLocale() === 'fr-FR') return { cents: null, variant: null, enrolled: false };
   const subject = typeof email === 'string' ? email.trim().toLowerCase() : null;
   if (!subject) return { cents: null, variant: null, enrolled: false };
   const a = await assign(key, subject, { funnel: funnel ?? null });

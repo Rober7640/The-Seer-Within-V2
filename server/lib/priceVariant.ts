@@ -308,8 +308,8 @@ export async function assignVariantIfMissing(
     const row = existing[0];
 
     // FRENCH (fr-FR) runs ONLY the chat-flow A/B (its own endpoint) — it sits out
-    // EVERY assignment-time /fb experiment (palm gate, order bump, close depth,
-    // downsell bump, V1 price split) and takes the fixed control price (€35/€25),
+    // EVERY assignment-time /fb experiment (palm gate, close depth, downsell bump
+    // price, V1 price split) and takes the fixed control price (€35/€25),
     // charged in EUR. Guard is fr-FR-ONLY, so English and es-US are byte-identical
     // to today (requestLocale() is never 'fr-FR' for them). French is dark today,
     // so this has no live effect until the locale is flipped on.
@@ -324,7 +324,11 @@ export async function assignVariantIfMissing(
           updatedAt: new Date(),
         })
         .where(eq(conversations.id, row.id));
+      // /fb-tarot's bump is settled (on for everyone), so French gets it too. French
+      // /fb never does: resolveV1Bump refuses it there.
+      const frenchBump = await resolveV1Bump(email, funnel);
       return {
+        ...(frenchBump.bump ? { orderBump: true, bumpCopy: frenchBump.copy } : {}),
         variant: FALLBACK_VARIANT.id,
         priceCents: FALLBACK_VARIANT.priceCents,
         downsellCents: FALLBACK_VARIANT.downsellCents,

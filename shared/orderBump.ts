@@ -10,7 +10,7 @@
 // one she said yes to. One table, imported by both.
 
 import { msg, translate } from './i18n';
-import type { LocaleCode } from './locales';
+import { localeDef, type LocaleCode } from './locales';
 
 /** The four topics the V1 funnel reads on. Mirrors the client `Bucket` union. */
 export type BumpBucket = 'love' | 'money' | 'purpose' | 'someone';
@@ -68,8 +68,15 @@ export function bumpCents(tier: BumpTier = 'main'): number {
  * from one resolved number. Passing the tier instead would let the label and the charge
  * disagree the moment an arm overrides the default.
  */
-export function bumpPriceLabel(cents: number = V1_BUMP_CENTS): string {
-  return `$${(cents / 100).toFixed(2)}`;
+export function bumpPriceLabel(cents: number = V1_BUMP_CENTS, locale: LocaleCode = 'en'): string {
+  const amount = bumpAmount(cents, locale);
+  return localeDef(locale).market.currency === 'eur' ? `${amount}\u00a0€` : `$${amount}`;
+}
+
+/** The bare number as the buyer's market writes it: `12.77`, or `12,77` in euros. */
+export function bumpAmount(cents: number, locale: LocaleCode = 'en'): string {
+  const amount = (cents / 100).toFixed(2);
+  return localeDef(locale).market.currency === 'eur' ? amount.replace('.', ',') : amount;
 }
 
 /**
@@ -401,7 +408,7 @@ export function bumpOfferCopy(paired: BumpBucket, cents: number = V1_BUMP_CENTS,
   return translate(
     locale,
     msg("Before I prepare your clearing… I'm also sensing something blocking your {topic} path. Want me to reveal that too? Just {price} more for the double reading."),
-    { topic: topicLabel(paired, locale), price: bumpPriceLabel(cents) },
+    { topic: topicLabel(paired, locale), price: bumpPriceLabel(cents, locale) },
   );
 }
 
@@ -523,7 +530,7 @@ function variationAOffer(firstName?: string, cents: number = V1_BUMP_CENTS, loca
   return [
     address,
     translate(locale, msg("A shadow this old has roots. Three hours gets its hold. It doesn't always get the root.")),
-    translate(locale, msg("For {price} I'll go twice as deep tonight. Six hours instead of three, double the force, all the way down."), { price: bumpPriceLabel(cents) }),
+    translate(locale, msg("For {price} I'll go twice as deep tonight. Six hours instead of three, double the force, all the way down."), { price: bumpPriceLabel(cents, locale) }),
     translate(locale, msg('It drains me more. But nothing gets left in you.')),
   ].join('\n\n');
 }
@@ -543,7 +550,7 @@ function variationBOffer(paired: BumpBucket, cents: number = V1_BUMP_CENTS, loca
         'pulling at your {topic} side. Reading it now costs {price} ' +
         "because I don't have to open the way twice. Tomorrow it's a new reading at full price.",
     ),
-    { topic: topicLabel(paired, locale), price: bumpPriceLabel(cents) },
+    { topic: topicLabel(paired, locale), price: bumpPriceLabel(cents, locale) },
   );
 }
 
