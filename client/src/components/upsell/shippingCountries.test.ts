@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { countryOptions } from './ShippingForm';
+import { countryOptions, defaultCountry } from './ShippingForm';
 import { __setLocaleForTests } from '@/lib/locale';
 import { STRIPE_CHECKOUT_SHIPPING_COUNTRIES } from '@shared/shippingCountries';
 
@@ -16,6 +16,14 @@ describe('ShippingForm country options', () => {
     expect(codes).toContain('FR'); // a French buyer must be able to select France
     expect(codes).toContain('US'); // the seven base countries are still offered
     expect(codes.length).toBe(8);
+  });
+
+  it('starts on France for French only; English and Spanish stay on US', () => {
+    const start = () => defaultCountry(countryOptions().map((c) => c.value));
+    for (const [locale, want] of [['en', 'US'], ['es-US', 'US'], ['fr-FR', 'FR']] as const) {
+      __setLocaleForTests(locale);
+      expect(start(), locale).toBe(want);
+    }
   });
 
   it('backend offers can pass the worldwide list', () => {
