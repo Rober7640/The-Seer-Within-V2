@@ -8,6 +8,7 @@ import {
 } from './orderBump';
 import { isTarotMoneyLead, moneyLanderSplitLive } from './moneyLander';
 import { isTarotSoulmateLead, soulmateLanderSplitLive } from './soulmateLander';
+import type { LocaleCode } from './locales';
 
 /**
  * Where a bump order's `bumpProduct` key is decided, and who reaches the bump-paid
@@ -50,6 +51,8 @@ export function bumpProductKeyFor(
   // caller keeps its exact behaviour without being touched — only a caller that
   // deliberately passes 'downsell' can reach the branch below.
   tier: BumpTier = 'main',
+  // The order's language. Trailing and defaulted for the same reason as `tier`.
+  locale: LocaleCode = 'en',
 ): string {
   // /fb-read, every device. Disjoint from both tarot families by construction —
   // they require funnel === 'v1-tarot' and this requires 'v1-read' — so its position
@@ -71,7 +74,11 @@ export function bumpProductKeyFor(
   // back on a list that follows up on a reading she is never sent — re-opening the
   // exact bug fixed on 2026-08-20. The downsell rename replaces `double_reading`
   // and nothing else.
-  if (tier === 'downsell') return V1_BUMP_PRODUCT_KEY_DOWNSELL;
+  //
+  // ENGLISH ONLY (Lewis + Mike, 2026-12-16). No n8n flow has a branch for the downsell
+  // key, so those buyers get no second PDF. Spanish and French orders send the main key:
+  // same product at a discount, so the same PDF and the same order-bump paid list.
+  if (tier === 'downsell' && locale === 'en') return V1_BUMP_PRODUCT_KEY_DOWNSELL;
   return V1_BUMP_PRODUCT_KEY;
 }
 

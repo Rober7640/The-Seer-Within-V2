@@ -1332,7 +1332,7 @@ export async function registerRoutes(
       // stays off the order-bump paid list exactly as it does today.
       const bumpMetadata = bumpApplied
         ? {
-            bumpProduct: bumpProductKeyFor(funnel, bucket, tarotHook, bumpTier),
+            bumpProduct: bumpProductKeyFor(funnel, bucket, tarotHook, bumpTier, requestLocale()),
             bumpBucket: bumpBucket as string,
             bumpAmount: String(bumpCentsResolved),
           }
