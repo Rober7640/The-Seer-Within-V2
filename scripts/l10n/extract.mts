@@ -298,7 +298,7 @@ async function main() {
   const report: string[] = [];
   for (const [key, def] of Object.entries(twins)) {
     if (key === "_doc" || def.kind === "derived" || def.kind === "component") continue;
-    if (!def.scope.some((s) => s === "fb" || s === "fb-tarot")) { report.push(`${key}: out of scope (${JSON.stringify(def.scope)})`); continue; }
+    if (!def.scope.some((s) => s === "fb" || s === "fb-tarot" || s === "twinflame")) { report.push(`${key}: out of scope (${JSON.stringify(def.scope)})`); continue; }
     const abs = path.join(ROOT, def.module);
     let leaves: Leaf[] = [];
     let how = "import";
