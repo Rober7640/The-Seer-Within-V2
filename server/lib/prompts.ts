@@ -12,6 +12,12 @@ import { SIGNS } from '../../client/src/content/palmReads'
 // Belief lanes (/fb?lane=<id>). The same registry the lander renders from, so the
 // directive here is the approved lane copy and never a second hand-kept list.
 import { getLane } from '../../shared/beliefLanes'
+import { requestCurrency } from './locale'
+
+// The price as the buyer is charged it: "$35", or "35 €" for a euro market (French).
+function promptPrice(amount: number): string {
+  return requestCurrency() === 'eur' ? `${amount} €` : `$${amount}`
+}
 
 // ============================================
 // BASE EVELYN PROMPT
@@ -2286,8 +2292,8 @@ export function buildObjectionPrompt(userData: UserData, objection: string, coun
   // lesser written-reading product. The price line + downsell hint must match.
   const sliding = isSlidingCloseVariant(userData.priceVariantId)
   const priceLine = sliding
-    ? `- Current offer: the full offering is $${mainPrice}. The seeker was ALSO told they may offer $${downsellPrice} instead if money is a strain — the SAME clearing, not a lesser product. Never call the $${downsellPrice} a downgrade or "written reading". If you mention a price, use these EXACT numbers — never invent or guess a different amount.`
-    : `- Current offer price: $${mainPrice} (downsell available at $${downsellPrice}). If you mention a price, use these EXACT numbers — never invent or guess a different amount.`
+    ? `- Current offer: the full offering is ${promptPrice(mainPrice)}. The seeker was ALSO told they may offer ${promptPrice(downsellPrice)} instead if money is a strain — the SAME clearing, not a lesser product. Never call the ${promptPrice(downsellPrice)} a downgrade or "written reading". If you mention a price, use these EXACT numbers — never invent or guess a different amount.`
+    : `- Current offer price: ${promptPrice(mainPrice)} (downsell available at ${promptPrice(downsellPrice)}). If you mention a price, use these EXACT numbers — never invent or guess a different amount.`
   return `
 ${EVELYN_BASE_PROMPT}
 
@@ -2344,7 +2350,7 @@ Response format:
 Each message max 25 words.
 ${count >= 2 ? 'This is objection #' + count + '. Add subtle urgency - the window is closing.' : ''}
 ${count >= 3 ? (sliding
-    ? `Consider gently reminding them the door is still open: they may offer $${downsellPrice} instead — the same clearing, every step of it.`
+    ? `Consider gently reminding them the door is still open: they may offer ${promptPrice(downsellPrice)} instead — the same clearing, every step of it.`
     : 'Consider offering the downsell: "Perhaps the full clearing isn\'t what you need right now..."') : ''}
 `
 }
@@ -2403,7 +2409,7 @@ export function buildManifestRevealPrompt(userData: UserData, concern: string): 
   return `${EVELYN_BASE_PROMPT}
 
 ## Context
-You are transitioning from the clearing ritual to introducing the manifestation bracelet concept. The user has already purchased the clearing ritual ($${paidPrice}). You need to reveal what you saw BEYOND the block — their desire trying to reach them.
+You are transitioning from the clearing ritual to introducing the manifestation bracelet concept. The user has already purchased the clearing ritual (${promptPrice(paidPrice)}). You need to reveal what you saw BEYOND the block — their desire trying to reach them.
 
 ## User Info
 - Name: ${userData.firstName}
