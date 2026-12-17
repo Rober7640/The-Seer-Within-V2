@@ -330,6 +330,15 @@ const HOTLINE_DIRECTORY: CrisisHotline[] = [
  * English entry above is never changed. Checked 2026-11-20 (localize/locales/es-US/legal.md).
  */
 const LOCALE_LINES: Partial<Record<LocaleCode, Record<string, CrisisHotline['lines']>>> = {
+  // Checked on telefonoamico.it 2026-12-17: 02 2327 2327 every day, 24 hours; WhatsApp
+  // 324 011 7252 every day 18-21. Telefono Azzurro (19696) is for under-18s, so an adult
+  // in Italy is given Telefono Amico only. The English IT entry is unchanged.
+  'it-IT': {
+    IT: [
+      { name: 'Telefono Amico Italia', number: '02 2327 2327 (tutti i giorni, 24 ore su 24)' },
+      { name: 'WhatsApp Telefono Amico', number: '324 011 7252 (tutti i giorni, dalle 18 alle 21)' },
+    ],
+  },
   'es-US': {
     US: [
       {

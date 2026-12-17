@@ -2,6 +2,7 @@
 // visitor's pack from the lazily loaded locale bundle instead).
 import { FR_FR } from "./fr";
 import { ES_US } from "./es";
+import { IT_IT } from "./it";
 import type { LangPack } from "./types";
 
-export const LANG_PACKS: readonly LangPack[] = [FR_FR, ES_US];
+export const LANG_PACKS: readonly LangPack[] = [FR_FR, ES_US, IT_IT];

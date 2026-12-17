@@ -16,7 +16,13 @@
 // To add a language: one entry below + its catalog/data under
 // shared/l10n/<code>/ (produced by the funnel-localize skill).
 
-export type LocaleCode = "en" | "fr-FR" | "es-US";
+export type LocaleCode = "en" | "fr-FR" | "es-US" | "it-IT";
+
+/**
+ * Euro markets that take the fixed control price (35 € / 25 €, the bump at its default) and
+ * sit out every assignment-time price / gate test. Joel 2026-12-11: Italian = euros like French.
+ */
+export const FIXED_EURO_LOCALES: readonly LocaleCode[] = ["fr-FR", "it-IT"];
 
 export const DEFAULT_LOCALE: LocaleCode = "en";
 
@@ -36,7 +42,7 @@ export interface LocaleMarket {
   /** Stripe currency code. */
   currency: "usd" | "eur";
   /** Stripe Checkout `locale`; undefined = leave unset (today's behaviour). "es-419" = Latin American Spanish. */
-  stripeLocale?: "fr" | "es" | "es-419" | "en";
+  stripeLocale?: "fr" | "es" | "es-419" | "en" | "it";
   /** BCP-47 tag for Intl number/date formatting. */
   intl: string;
   /** Country code used to look up the crisis line in server/lib/crisisHotlines.ts. */
@@ -119,6 +125,20 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     market: { country: "US", currency: "usd", stripeLocale: "es-419", intl: "es-US", hotlineCountry: "US" },
     suffix: { product: " - ES", aweber: "-es" },
     serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"] },
+    live: false,
+  },
+  // Italian for women in Italy: euros, Italian crisis lines, the /fb-tarot alone lander
+  // only (Lewis 2026-12-17, local build). NOT live: the dev server and preview host only.
+  "it-IT": {
+    code: "it-IT",
+    param: "it",
+    htmlLang: "it",
+    label: "Italiano (Italia)",
+    languageName: "italiano",
+    register: "tu",
+    market: { country: "IT", currency: "eur", stripeLocale: "it", intl: "it-IT", hotlineCountry: "IT" },
+    suffix: { product: " - IT", aweber: "-it" },
+    serves: { funnels: ["tarot"], paths: ["/privacy", "/terms", "/refund"], tarotHooks: ["cards-meant-alone"] },
     live: false,
   },
 };

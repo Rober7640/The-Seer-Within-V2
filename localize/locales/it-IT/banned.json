@@ -1,0 +1,215 @@
+{
+  "_doc": "Checked on every Italian segment (stage 4), on accent-folded lower-case text (foldText: è→e, ’→'). level fail = the segment must change; review = a candidate the adjudicator looks at in context. scope voice = only Evelyn's lines, headlines and reply buttons; all = every segment. v2 2026-12-17 after Codex's review.",
+  "rules": [
+    {
+      "group": "register",
+      "level": "fail",
+      "scope": "all",
+      "pattern": "\\b(?:arrivederla|gentile\\s+cliente|si\\s+accomodi|non\\s+si\\s+preoccupi)\\b",
+      "fix": "courtesy Lei → tu (dimmi, ti prego, ti ringrazio, non preoccuparti)"
+    },
+    {
+      "group": "register",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:mi\\s+dica|la\\s+prego|la\\s+ringrazio|la\\s+invito|si\\s+figuri|mi\\s+scusi)\\b",
+      "fix": "courtesy Lei? → dimmi, ti prego, ti ringrazio (fine as a subjunctive or about another woman)"
+    },
+    {
+      "group": "register",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:clicchi|inserisca|scelga|prema|compili|acceda|puo\\s+(?:chiudere|tornare|pagare|scegliere|scrivere)|senta|chiuda|apra|legga|scriva)\\b",
+      "fix": "Lei command? → tu form (fine for a third person or a subjunctive)"
+    },
+    {
+      "group": "register",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:cliccate|selezionate|compilate|ricevete|riceverete|potete|volete|avete|siete)\\b",
+      "fix": "voi for one customer? → tu (ricevi, puoi, hai, sei); fine for the two of them together or a feminine plural participle"
+    },
+    {
+      "group": "register",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:vostr[oaie]|voi)\\b",
+      "fix": "voi for the buyer? → tuo / tu (fine for the two of them together)"
+    },
+    {
+      "group": "register",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bsu[oaie]\\s+(?:vita|energia|cuore|cammino|lettura|domanda|email|ordine|pagamento|nome|carta|carte|mano|consulto|indirizzo|acquisto|rimborso)\\b",
+      "fix": "whose is it? the buyer's own X is tuo / tua (keep suo for a third person)"
+    },
+    {
+      "group": "spelling",
+      "level": "fail",
+      "scope": "all",
+      "pattern": "\\b(?:e|perche|piu|puo|cosi|gia|cioe|finche)'(?=[\\s.,!?;:…]|$)",
+      "fix": "accent, not apostrophe: è, perché, più, può, così, già"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:fa|far|fare|fanno|facev\\w*|facess\\w*|far\\w+|fatt[oaie])\\s+senso\\b",
+      "fix": "'make sense' → avere senso ('fare senso' = to disgust)"
+    },
+    {
+      "group": "calque",
+      "level": "fail",
+      "scope": "all",
+      "pattern": "\\b(?:prend\\w+|preso)\\s+(?:un'|una\\s+)?azion[ei]\\b",
+      "fix": "take action → agire / fare un passo"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bapplic\\w+\\s+per\\s+(?:(?:un|una|il|la|questo|questa)\\s+|(?:un|l)')(?:lavoro|posto|posizione|offerta)\\b",
+      "fix": "apply for → candidarsi / fare domanda"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\balla\\s+fine\\s+del(?:la\\s+giornata|\\s+giorno)\\b",
+      "fix": "figurative 'at the end of the day' → in fondo (fine for the time of day)"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\beventualmente\\b",
+      "fix": "means 'possibly'; for 'eventually' → prima o poi / alla fine"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\battualmente\\b",
+      "fix": "means 'currently'; for 'actually' → in realtà"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\brealizz(?:are|i|a|o|ato|ata|ando|iamo)\\s+(?:che|di|quanto|cosa)\\b",
+      "fix": "realize that → accorgersi / rendersi conto / capire"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bsupport(?:are|arti|a|o|i|ato|ata)\\b",
+      "fix": "support someone → sostenere / stare accanto"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\beccitat[aoie]\\b",
+      "fix": "'excited' → emozionata / non vedo l'ora (« eccitata » has a sexual reading)"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bdoppia\\s+lettura\\b",
+      "fix": "ambiguous (a double meaning): name what she gets"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bacqua\\s*santa\\b",
+      "fix": "water Evelyn blessed = acqua che ho benedetto"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bin\\s+ordine\\s+di\\b",
+      "fix": "in order to → per"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bmorbid[aoie]\\b",
+      "fix": "means 'soft'; for 'morbid' → macabro / cupo"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\bsentiti\\s+libera\\b|\\bnon\\s+esitare\\s+a\\b",
+      "fix": "customer-service register; say it as Evelyn would"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "(?:^|\\n)(?:inoltre|tuttavia|pertanto|di\\s+conseguenza)\\b|\\be\\s+importante\\s+notare\\b",
+      "fix": "essay connector or cliché in a chat line"
+    },
+    {
+      "group": "superstition",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b(?:malocchio|fattur[ae]|maledizion[ei]|iettatura|[ij]ella|sfortuna|sfiga)\\b",
+      "fix": "never add a curse, the evil eye or bad luck the English doesn't name (legal.md); an invoice or a denial is fine"
+    },
+    {
+      "group": "endearment",
+      "level": "fail",
+      "scope": "voice",
+      "pattern": "(?:^|[,!?.…\\n]\\s*)(?:tesoro|amore\\s+mio|bella(?:\\s+mia)?|gioia(?:\\s+mia)?|stellina|piccola\\s+mia)(?=\\s*[,!?.…]|$)",
+      "fix": "too intimate for Evelyn → cara, sparingly, or nothing"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\bgarant(?:it[oaie]|isc\\w+|iamo|ite|ir\\w*|endo)\\b|\\bgaranzi[ae]\\b(?!\\s+di\\s+rimborso)",
+      "fix": "no guaranteed outcome; fine: « garanzia di rimborso », a disclaimer"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b(?:te\\s+lo\\s+prometto|ti\\s+(?:prometto|assicuro)|posso\\s+(?:prometterti|assicurarti))\\b",
+      "fix": "a promised outcome? → what she senses; keep a negation (non ti prometto…)"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b100\\s*(?:%|per\\s+cento\\b)",
+      "fix": "certainty about an outcome? fine for a refund percentage"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bguari\\w*\\b|\\bcur(?:arti|era|eranno|ato|ata)\\b|\\ballevi\\w*\\b",
+      "fix": "no healing or medical claim for a reading, ritual or stone"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\bsicuramente\\b|\\bdi\\s+sicuro\\b|\\bsenza\\s+(?:alcun\\s+)?dubbio\\b|\\bcertamente\\b",
+      "fix": "certainty about the future?"
+    },
+    {
+      "group": "regional",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:natel|azione\\s+promozionale|comandare\\s+online)\\b",
+      "fix": "Swiss Italian → standard Italian"
+    }
+  ]
+}

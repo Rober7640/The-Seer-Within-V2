@@ -254,7 +254,9 @@ export default function PaiCheckoutPage() {
                 config={config}
                 amountCents={order.totalCents}
                 submitLabel={t("Pay {money}", { money: money(order.totalCents) })}
-                consentNotice={currentLocale() === 'fr-FR'
+                consentNotice={currentLocale() === 'it-IT'
+                  ? "Confermando l'ordine, chiedi di ricevere subito la tua lettura e riconosci di perdere il diritto di recesso di 14 giorni."
+                  : currentLocale() === 'fr-FR'
                   ? "En confirmant, vous demandez la mise à disposition immédiate de votre étude et reconnaissez perdre votre droit de rétractation de 14 jours."
                   : undefined}
                 askPhone

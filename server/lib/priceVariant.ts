@@ -22,6 +22,7 @@
 // ⚠ It must never be set on the production service. It is logged loudly at every
 // pool refresh and surfaced as `variantsSource: 'env'` on /api/admin/price-test.
 
+import { FIXED_EURO_LOCALES } from '@shared/locales';
 import { db } from './db';
 import { conversations, systemConfig } from '@shared/schema';
 import { eq, desc } from 'drizzle-orm';
@@ -313,7 +314,7 @@ export async function assignVariantIfMissing(
     // charged in EUR. Guard is fr-FR-ONLY, so English and es-US are byte-identical
     // to today (requestLocale() is never 'fr-FR' for them). French is dark today,
     // so this has no live effect until the locale is flipped on.
-    if (requestLocale() === 'fr-FR') {
+    if (FIXED_EURO_LOCALES.includes(requestLocale())) {
       await db
         .update(conversations)
         .set({
@@ -696,7 +697,7 @@ export async function getVariantForEmail(
   // French takes the fixed control price (€35/€25 in EUR), never the price split —
   // the read-side twin of the assignVariantIfMissing guard. fr-FR ONLY; English and
   // es-US fall through to the normal lookup unchanged.
-  if (requestLocale() === 'fr-FR') {
+  if (FIXED_EURO_LOCALES.includes(requestLocale())) {
     return {
       variant: FALLBACK_VARIANT.id,
       priceCents: FALLBACK_VARIANT.priceCents,

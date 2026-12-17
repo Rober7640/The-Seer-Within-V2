@@ -50,3 +50,19 @@ describe("Mexican Spanish checkout copy", () => {
     }
   });
 });
+
+// Italian (2026-12-17, local): the line under the name in Italian too, like Spanish.
+describe("Italian checkout copy", () => {
+  it("Italian returns the clean Italian name, no tag", () => {
+    expect(customerProductName("Energy Clearing Ritual", "Energy Clearing Ritual - TAROT - IT", "it-IT")).not.toMatch(/ - IT|Energy/);
+  });
+  it("Italian line under the name, her name kept", () => {
+    expect(customerLineDescription("Personalized reading for Giulia", "it-IT")).toBe("Lettura personalizzata per Giulia");
+    expect(customerLineDescription("Personalized reading for you", "it-IT")).toBe("Lettura personalizzata per te");
+    expect(customerLineDescription("Charged black lava protection talisman", "it-IT")).toMatch(/^Talismano/);
+    expect(customerLineDescription("Eight-stone manifestation bracelet attuned to your energy", "it-IT")).toMatch(/^Bracciale/);
+  });
+  it("an unknown line stays as it is", () => {
+    expect(customerLineDescription("Something else", "it-IT")).toBe("Something else");
+  });
+});

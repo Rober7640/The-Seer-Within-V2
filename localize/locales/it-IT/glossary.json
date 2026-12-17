@@ -1,0 +1,243 @@
+{
+  "_doc": "Renderings for the translator. `it` = the term to use; `note` = which context; `avoid` = wrong or unnatural here. Inflect freely. v2 2026-12-17 after Codex's review.",
+  "terms": [
+    {
+      "en": "reading (Evelyn interpreting the cards the buyer chose)",
+      "it": "lettura delle carte / stesa",
+      "note": "ONLY where cards are explicitly involved: /fb-tarot pages and card reads (\"la tua lettura\", \"cosa dicono le tue carte\"). On shared pages (chat, order bump, checkout, upsells, success page) use \"consulto\" for the talk with Evelyn and \"lettura scritta\" for what is e-mailed; never \"stesa\" there"
+    },
+    {
+      "en": "reading (the chat session with Evelyn)",
+      "it": "consulto",
+      "note": "\"il nostro consulto\", \"durante il consulto\"",
+      "avoid": [
+        "sessione"
+      ]
+    },
+    {
+      "en": "reading (the written 5–7 page deliverable sent by e-mail)",
+      "it": "lettura scritta",
+      "note": "ONE noun everywhere it appears (chat, checkout, success page, e-mails); after the first mention \"la tua lettura\". Add \"personalizzata\" only where the English says personalized",
+      "avoid": [
+        "rapporto",
+        "report",
+        "studio"
+      ]
+    },
+    {
+      "en": "double reading / Double Your Reading (order bump)",
+      "it": "una seconda lettura scritta",
+      "note": "a second, separate reading is delivered, on her {topic}, and the first goes deeper: say that",
+      "avoid": [
+        "doppia lettura",
+        "raddoppia la lettura"
+      ]
+    },
+    {
+      "en": "Energy Clearing Ritual (the product)",
+      "it": "rituale di purificazione energetica",
+      "note": "lower case in running text; capital only as a title or button"
+    },
+    {
+      "en": "clearing / clear (the act)",
+      "it": "purificare / liberare / sciogliere (by meaning)",
+      "note": "\"purificare la tua energia\", \"liberarti da questo peso\"",
+      "avoid": [
+        "pulizia alone (sounds like housework)",
+        "sgombero"
+      ]
+    },
+    {
+      "en": "block / blocking your path",
+      "it": "blocco / ciò che ti trattiene / ciò che ti impedisce di andare avanti",
+      "note": "prefer these in ordinary chat; \"ciò che blocca il tuo cammino\" only where the path is a deliberate picture"
+    },
+    {
+      "en": "shadow",
+      "it": "ombra"
+    },
+    {
+      "en": "energy field",
+      "it": "campo energetico"
+    },
+    {
+      "en": "energy signature",
+      "it": "impronta energetica"
+    },
+    {
+      "en": "Protection Ritual",
+      "it": "rituale di protezione"
+    },
+    {
+      "en": "lava stone / volcanic stone",
+      "it": "pietra lavica / pietra vulcanica"
+    },
+    {
+      "en": "charged (stone)",
+      "it": "by meaning: carica di energia (a state) / che ho caricato (Evelyn did it)",
+      "note": "say with what, if the English does"
+    },
+    {
+      "en": "Manifestation Bracelet",
+      "it": "bracciale per la manifestazione",
+      "note": "the product name; say on first mention what it is for",
+      "avoid": [
+        "bracciale della manifestazione"
+      ]
+    },
+    {
+      "en": "manifest (verb)",
+      "it": "by meaning: attirare … nella tua vita / realizzare",
+      "note": "keep \"manifestazione\" for the practice",
+      "avoid": [
+        "manifestare denaro"
+      ]
+    },
+    {
+      "en": "altar",
+      "it": "altare"
+    },
+    {
+      "en": "sage / sage smoke",
+      "it": "salvia / fumo di salvia"
+    },
+    {
+      "en": "blessed water (blessed by Evelyn)",
+      "it": "acqua benedetta da me / acqua che ho benedetto",
+      "note": "make clear Evelyn blessed it",
+      "avoid": [
+        "acqua santa",
+        "acquasanta (a church's holy water)"
+      ]
+    },
+    {
+      "en": "the veil between worlds",
+      "it": "il velo tra i mondi"
+    },
+    {
+      "en": "soulmate",
+      "it": "anima gemella"
+    },
+    {
+      "en": "twin flame",
+      "it": "fiamma gemella"
+    },
+    {
+      "en": "karmic",
+      "it": "karmico"
+    },
+    {
+      "en": "third eye",
+      "it": "terzo occhio"
+    },
+    {
+      "en": "spirit guides",
+      "it": "guide spirituali"
+    },
+    {
+      "en": "the universe",
+      "it": "l'universo"
+    },
+    {
+      "en": "abundance",
+      "it": "abbondanza"
+    },
+    {
+      "en": "law of attraction",
+      "it": "legge di attrazione"
+    },
+    {
+      "en": "meant to be alone",
+      "it": "destinata a restare sola",
+      "note": "the alone lander's question is her own worry, in her words; Evelyn's reads come back to the word, so keep \"destinata\" through the whole lander"
+    },
+    {
+      "en": "meant to be (a couple, a meeting)",
+      "it": "by meaning: fatti l'uno per l'altra / era destino",
+      "note": "agree with the people involved; never \"destinata a restare sola\" here"
+    },
+    {
+      "en": "Love / Money / Purpose (topics)",
+      "it": "Amore / Denaro / Scopo di vita",
+      "note": "standalone labels; in running speech \"soldi\" is the natural word for money. Around an unchanged {topic} placeholder use a construction with no article or preposition that must agree with it"
+    },
+    {
+      "en": "minutes (chat credit)",
+      "it": "minuti"
+    },
+    {
+      "en": "email (noun)",
+      "it": "email",
+      "note": "house spelling, feminine: \"un'email\"; \"indirizzo email\" for the field",
+      "avoid": [
+        "e-mail"
+      ]
+    },
+    {
+      "en": "refund guarantee / money back",
+      "it": "garanzia di rimborso",
+      "note": "30 days is the time she has to ASK (\"hai 30 giorni per chiedere il rimborso\"), not how long the refund takes",
+      "avoid": [
+        "soddisfatti o rimborsati (shop slogan)"
+      ]
+    },
+    {
+      "en": "checkout / order",
+      "it": "pagamento / ordine",
+      "avoid": [
+        "checkout"
+      ]
+    },
+    {
+      "en": "most women / most people",
+      "it": "la maggior parte delle donne",
+      "note": "keep the size of the claim",
+      "avoid": [
+        "quasi tutte"
+      ]
+    },
+    {
+      "en": "cord (black cord)",
+      "it": "cordoncino",
+      "note": "the same word each time the cord comes back",
+      "avoid": [
+        "filo"
+      ]
+    },
+    {
+      "en": "seal the clearing",
+      "it": "sigillare lo spazio liberato",
+      "avoid": [
+        "sigillare la purificazione"
+      ]
+    }
+  ],
+  "tarot": {
+    "_doc": "Major arcana: these house names, consistently, for the Rider-Waite cards shown; Italian readers also say Sacerdotessa, Gerofante, Innamorati, Denari. Minor arcana: \"il Due di Coppe\", \"l'Asso di Pentacoli\". Reversed: \"la carta rovesciata\", \"l'Appeso rovesciato\". Article lower case in running text, joined to prepositions: \"hai girato il Mago\", \"la carta dell'Appeso\".",
+    "The Fool": "Il Matto",
+    "The Magician": "Il Mago",
+    "The High Priestess": "La Papessa",
+    "The Empress": "L'Imperatrice",
+    "The Emperor": "L'Imperatore",
+    "The Hierophant": "Il Papa",
+    "The Lovers": "Gli Amanti",
+    "The Chariot": "Il Carro",
+    "Strength": "La Forza",
+    "The Hermit": "L'Eremita",
+    "Wheel of Fortune": "La Ruota della Fortuna",
+    "Justice": "La Giustizia",
+    "The Hanged Man": "L'Appeso",
+    "Death": "La Morte",
+    "Temperance": "La Temperanza",
+    "The Devil": "Il Diavolo",
+    "The Tower": "La Torre",
+    "The Star": "La Stella",
+    "The Moon": "La Luna",
+    "The Sun": "Il Sole",
+    "Judgement": "Il Giudizio",
+    "The World": "Il Mondo",
+    "Ace / Two … Ten": "Asso / Due … Dieci",
+    "Page / Knight / Queen / King": "Fante / Cavaliere / Regina / Re",
+    "Cups / Pentacles / Swords / Wands": "Coppe / Pentacoli / Spade / Bastoni"
+  }
+}

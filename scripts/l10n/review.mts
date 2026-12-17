@@ -160,6 +160,9 @@ function codexRun(packetDir: string): Promise<number> {
 // --fr final.json --out codex2: a later review round of the edited French, blind to earlier flags
 const CODEX_OUT = arg("--out", "codex")!;
 const CODEX_FR: Record<string, string> | null = arg("--fr") ? readJson(arg("--fr")!) : null;
+// --fr is a file name inside the run folder. A wrong path must stop here: falling back to the
+// first draft would make the "second read" review the wrong text without saying so.
+if (arg("--fr") && !CODEX_FR) throw new Error(`--fr ${arg("--fr")}: not found in the run folder (pass the bare name, e.g. final.json)`);
 async function codex() {
   fs.mkdirSync(f(CODEX_OUT), { recursive: true });
   // packets of whole call groups, ~70 segments each

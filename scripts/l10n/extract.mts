@@ -20,6 +20,7 @@
 import ts from "typescript";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import crypto from "node:crypto";
 import { collectScope } from "./literal-inventory.mts";
 import { NON_COPY_KEYS, cleanJsxText, decodeJsxEntities, isClassNameLike } from "./copyFilter.mts";
@@ -304,7 +305,9 @@ async function main() {
     let how = "import";
     try {
       if (abs.endsWith(".tsx")) throw new Error("tsx");
-      const mod = await import(abs);
+      // A file URL: a bare "D:\\…" path fails to import on Windows, and the AST fallback
+      // cannot read export "*", so the upsell message modules were silently dropped.
+      const mod = await import(pathToFileURL(abs).href);
       if (def.export === "*") {
         for (const n of Object.keys(mod).filter((n) => /^[A-Z][A-Z0-9_]+$/.test(n))) leaves.push(...leavesOfValue(mod[n], [n]));
       } else if (mod[def.export] !== undefined) {

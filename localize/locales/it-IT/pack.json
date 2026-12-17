@@ -1,0 +1,119 @@
+{
+  "_doc": "Locale pack for funnel-localize: Italian for women in Italy. Scope 1 = the /fb-tarot alone lander (cards-meant-alone) and everything behind it; /fb after. Joel 2026-12-11: same euro prices as French. Lewis 2026-12-16/17: alone first, local build only. `decide` = proposals for the operator at Gate G2. Pack reviewed by Codex 2026-12-17: 40 findings, 38 taken in full or in part.",
+  "code": "it-IT",
+  "language": "Italian (Italy)",
+  "register": "tu",
+  "registerBothWays": {
+    "value": "tu",
+    "decide": "Evelyn says tu to the buyer and the buyer's reply buttons say tu to Evelyn (as in Spanish)."
+  },
+  "buyerGender": {
+    "value": "feminine",
+    "decide": "The funnel's buyers are women: « pronta », « sicura »."
+  },
+  "market": {
+    "country": "IT",
+    "currency": "EUR",
+    "stripeLocale": "it",
+    "intl": "it-IT",
+    "hotline": "IT (Telefono Amico 02 2327 2327; emergency 112)",
+    "shipping": [
+      "FR",
+      "BE",
+      "LU",
+      "MC",
+      "CH",
+      "DE",
+      "ES",
+      "IT",
+      "NL",
+      "PT",
+      "AT",
+      "IE"
+    ],
+    "legal": "EU consumer law + Codice del consumo + art. 121 TULPS; see legal.md"
+  },
+  "prices": {
+    "_note": "Same numbers as French, in euros, VAT included. Written '35 €' / '12,77 €' (comma decimals, space before €).",
+    "decide": "Decided: Joel 2026-12-11, Italy = the French euro prices.",
+    "main": 35,
+    "downsell": 25,
+    "bump": 12.77,
+    "downsellBump": 9.77,
+    "upsell1": 47,
+    "upsell2": 47,
+    "upsell2Downsell": 30
+  },
+  "priceRule": "Three shapes in the English. (1) '${x}': the $ is a literal sign and {x} is a bare number → write '{x} €' (number, space, €). (2) '{price}', '{priceLabel}': the placeholder already holds the full amount with its currency → never add € or $ next to it. (3) a written amount like '$30' → '30 €' (same number). No '$' may remain in the Italian. The code formats the numbers it-IT (comma decimals). A literal decimal amount changes its separator too: $12.77 → 12,77 €.",
+  "suffix": {
+    "product": " - IT",
+    "aweber": "-it"
+  },
+  "lengthBands": {
+    "cta": 1.25,
+    "ui": 1.35,
+    "headline": 1.3,
+    "bubble": 1.35,
+    "server": 1.4,
+    "legal": 1.5
+  },
+  "doNotTranslate": [
+    "Evelyn Cross",
+    "Evelyn",
+    "The Seer Within",
+    "Luna Voss",
+    "Marcus Stone",
+    "Stripe",
+    "Apple Pay",
+    "Google Pay",
+    "PayPal"
+  ],
+  "prompts": {
+    "_doc": "The wording the pipeline's prompts need in THIS language (scripts/l10n/prompts.mts reads it). Everything else in the prompts is shared by every language. The model-facing JSON field for the translation is the language code before the dash (it).",
+    "languageWord": "Italian",
+    "writer": "You write it as a native Italian copywriter would write it from scratch: natural, spoken, warm Italian that does not read as translated.",
+    "cardNames": "Italian names for the Rider-Waite deck",
+    "editor": "a native Italian copy editor",
+    "buyer": "The buyer is a woman in Italy, usually 45+.",
+    "registerFlag": "the courtesy \"Lei\" (or a Lei verb form or possessive) or \"voi\" used for the buyer or for Evelyn (both always say \"tu\")",
+    "localeFlag": "Swiss Italian or dialect, US formats, a \"$\" sign, a missing or wrong accent (e', perche, sè)",
+    "nativePerson": "Italian person",
+    "intended": "prices in euros (\"35 €\") where the English has dollars; \"dear\" left out on most lines (\"cara\" only at warm moments, at most once a message); \"tu\" everywhere, including the buyer's reply buttons; the house terms below; English names (Evelyn Cross, The Seer Within) kept; an English promise of an outcome (\"That I promise you\", \"it ends now\") softened on purpose for EU consumer law; a short label in lower case where it completes a sentence the page builds (\"Evelyn Cross è\" + \"online\").",
+    "rejectExamples": "\"Lei\", a proverb, a dollar sign, a literal \"cara\" on every line, or it undoes the glossary"
+  },
+  "checks": {
+    "_doc": "Mechanical checks that depend on the language or market (scripts/l10n/check.mts).",
+    "currencyLeft": {
+      "pattern": "\\$",
+      "detail": "a '$' is left in the Italian (see pack.json priceRule)"
+    },
+    "openingMarks": false,
+    "quotedSpan": null
+  },
+  "review": {
+    "_doc": "Labels for the operator's review page (scripts/l10n/review-page.mts). risk = the market's rule behind each risk tag the translator sets (legal.md).",
+    "lawName": "Italian law",
+    "risk": {
+      "danger": {
+        "title": "Danger if she doesn't buy",
+        "rule": "Inaccurate claims about a risk to her or her family if she doesn't buy are banned outright in the EU (Codice del consumo art. 23); exploiting distress can be an aggressive practice; and Italy forbids speculating on fear or credulity (art. 121 TULPS). Needs rewriting, not just a label."
+      },
+      "urgency": {
+        "title": "Time or places limited",
+        "rule": "False scarcity is banned outright in the EU. Keep only limits that are true."
+      },
+      "claim": {
+        "title": "Claims that need proof",
+        "rule": "Customer counts, testimonials, Evelyn's lineage, promised results (Codice del consumo, misleading practices)."
+      },
+      "ai-identity": {
+        "title": "Evelyn presented as a person",
+        "rule": "EU AI Act Art. 50(1): a person chatting with an AI must be told, unless it is obvious."
+      },
+      "consent": {
+        "title": "Consent, refunds, withdrawal",
+        "rule": "E-mail and pixel consent (GDPR / Garante); the 14-day withdrawal right and the refund promise must be described separately."
+      }
+    }
+  }
+}
