@@ -1,0 +1,7 @@
+{
+  "_comment": "Payouts made OUTSIDE Trackdesk (PayPal/bank). owed = Trackdesk gross openBalance - sum(payments). Append a line after each payout, or use: pending.py --add-payment <CODE|publicId> <amount> <YYYY-MM-DD>",
+  "numerologist-aff-1":  [{"date": "2026-10-21", "amount": 3216.00, "method": "PayPal", "note": "Blackstone Interactive (owns Numerologist)"}],
+  "spellsology-1":       [{"date": "2026-10-21", "amount": 5936.00, "method": "PayPal", "note": "Spellsology LLC"}],
+  "brain-trust-1":       [{"date": "2026-10-21", "amount": 169.70,  "method": "PayPal", "note": "Brain Trust LLC"}],
+  "ignitevisionmedia-1": [{"date": "2026-10-21", "amount": 1434.10, "method": "PayPal", "note": "Ignitist Pte Ltd"}]
+}
