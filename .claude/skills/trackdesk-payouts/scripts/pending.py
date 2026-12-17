@@ -1,25 +1,22 @@
 #!/usr/bin/env python3
 """Trackdesk affiliate payouts — what's REALLY still owed per affiliate.
 
-Payouts are made OUTSIDE Trackdesk (PayPal / bank — the funding Stripe is
-Singapore, and Stripe affiliate transfers are USA-to-USA only). Trackdesk never
-learns about a payment, so its `openBalance` is a GROSS all-time accrual that
-overstates what's owed.
-
-So the real amount owed is computed as:
-    OWED  =  Trackdesk gross openBalance  -  what we've actually paid
-with the actual payouts kept per-affiliate in ../payments.json. Each payout was
-a specific amount on a specific date (NOT a uniform sweep), so a ledger — not a
-single anchor date — is the correct model.
+Payouts are made OUTSIDE Trackdesk (PayPal / bank — funding Stripe is Singapore,
+Stripe affiliate transfers are USA-to-USA only), so Trackdesk's `openBalance` is
+a GROSS all-time accrual that overstates what's owed. We compute:
+    OWED = Trackdesk gross openBalance  -  what we've actually paid
+with actual payouts kept per-affiliate in ../payments.json.
 
 Usage:
   pending.py                                  # real owed per affiliate + in-scope total
   pending.py --gross                          # raw Trackdesk gross (unreduced)
+  pending.py --verify                         # cross-check conversions vs our own DB
   pending.py --add-payment SPL 5936 2026-10-21   # record a payout (code/publicId, amount, date)
-  pending.py --reconcile '{"SPL":3645.40}'       # cross-check owed vs reported figures
+  pending.py --reconcile '{"SPL":3645.40}'       # cross-check OWED vs reported figures
 """
-import json, os, sys, urllib.request, urllib.error
-from datetime import datetime
+import json, os, sys, urllib.request, urllib.error, urllib.parse
+from datetime import datetime, timedelta, timezone
+from collections import defaultdict
 
 BASE = "https://the-seer-within.trackdesk.com"
 # Browser UA REQUIRED — Trackdesk is behind Cloudflare (1010-bans urllib otherwise).
@@ -29,7 +26,6 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER = os.path.join(HERE, "..", "payments.json")
 
-# Ray's affiliate accounts, by (stable) Trackdesk account email -> short code.
 RAY = {
     "affiliates@numerologist.com": "NUM",
     "affiliates@astrology.tv": "ATV",
@@ -43,24 +39,22 @@ CODE2PID = {
     "BRAIN TRUST": "brain-trust-1", "BT": "brain-trust-1", "IGT": "ignitevisionmedia-1",
     "ARCANA VOX": "arcanavox01", "AV": "arcanavox01",
 }
-# Ray's confirmed payable set is the 4 he gave PayPal emails for. Arcana Vox was
-# NOT paid and is outside his scope — shown but flagged, never auto-totaled.
 OUT_OF_SCOPE = {"arcanavox01"}
 
 
-def load_key():
+def env(name):
     for p in (os.path.join(os.getcwd(), ".env"),
               os.path.join(HERE, "..", "..", "..", "..", ".env")):
         try:
             for line in open(p):
-                if line.strip().startswith("TRACKDESK_API_KEY"):
+                if line.strip().startswith(name + "="):
                     return line.split("=", 1)[1].strip().strip('"').strip("'")
         except FileNotFoundError:
             continue
-    sys.exit("TRACKDESK_API_KEY not found in .env")
+    return None
 
 
-KEY = load_key()
+KEY = env("TRACKDESK_API_KEY") or sys.exit("TRACKDESK_API_KEY not found in .env")
 
 
 def api(method, path, body=None):
@@ -70,10 +64,21 @@ def api(method, path, body=None):
         h["Content-Type"] = "application/json"
     req = urllib.request.Request(BASE + path, data=data, headers=h, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with urllib.request.urlopen(req, timeout=120) as r:
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
         sys.exit(f"API {method} {path} -> {e.code}: {e.read().decode()[:300]}")
+
+
+def sb_get(path):
+    url = env("SUPABASE_URL")
+    key = env("SUPABASE_SERVICE_ROLE_KEY")
+    if not url or not key:
+        sys.exit("--verify needs SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY in .env")
+    req = urllib.request.Request(url.rstrip("/") + "/rest/v1/" + path,
+                                 headers={"apikey": key, "Authorization": f"Bearer {key}", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read().decode())
 
 
 def mon(x):
@@ -116,6 +121,110 @@ def gross(account_id):
     return mon(d.get("usdBalances", {}).get("openBalance") or d.get("openBalance"))
 
 
+def conversions_since(date_str):
+    """Approved, commissionable (payout>0) conversions since date → per-affiliate rows."""
+    frm = (datetime.strptime(date_str, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%dT00:00:00Z")
+    to = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    tr = {"from": frm, "to": to}
+    out, off = [], 0
+    while True:
+        d = api("POST", "/api/reports/conversion-report/v1",
+                {"pagination": {"limit": 500, "offset": off}, "filters": {"timeRange": tr}})
+        rows = d.get("rows", [])
+        for r in rows:
+            if r.get("conversionStatus") != "CONVERSION_STATUS_APPROVED":
+                continue
+            payout = mon(r.get("cost"))
+            if payout <= 0:
+                continue
+            s = r.get("source")
+            pid = (s.get("publicId") or s.get("sourceId") or s.get("id")) if isinstance(s, dict) else s
+            out.append({"pid": pid, "email": (r.get("customerId") or "").lower().strip(),
+                        "ext": r.get("externalId") or "", "payout": payout, "date": r["createdAt"][:10]})
+        if len(rows) < 500:
+            return out
+        off += 500
+
+
+def db_sales(emails):
+    """For a set of buyer emails, return {email: {'purchased':bool, 'ids':set(stripe ids)}}.
+    Checks the V1 funnel (conversations) AND backend offers (be_orders), since affiliate
+    buyers can land in either — a straight-to-checkout buyer has no conversations lead row."""
+    out = {}
+    emails = [e for e in emails if e]
+    for i in range(0, len(emails), 40):
+        chunk = emails[i:i + 40]
+        enc = urllib.parse.quote("(" + ",".join('"%s"' % e.replace('"', '') for e in chunk) + ")")
+        for r in sb_get("conversations?email=in." + enc +
+                        "&select=email,purchased,stripe_session_id,upsell_payment_id,upsell2_payment_id"):
+            e = (r.get("email") or "").lower()
+            d = out.setdefault(e, {"purchased": False, "ids": set()})
+            if r.get("purchased"):
+                d["purchased"] = True
+            for f in ("stripe_session_id", "upsell_payment_id", "upsell2_payment_id"):
+                if r.get(f):
+                    d["ids"].add(r[f])
+        try:
+            for r in sb_get("be_orders?email=in." + enc +
+                            "&select=email,stripe_session_id,stripe_payment_intent_id"):
+                e = (r.get("email") or "").lower()
+                d = out.setdefault(e, {"purchased": False, "ids": set()})
+                d["purchased"] = True
+                for f in ("stripe_session_id", "stripe_payment_intent_id"):
+                    if r.get(f):
+                        d["ids"].add(r[f])
+        except Exception:
+            pass
+    return out
+
+
+def verify(accts, led):
+    dates = [p["date"] for v in led.values() for p in v]
+    frm = min(dates) if dates else "2026-01-01"
+    print(f"Cross-checking commissionable conversions since {frm} against our DB (conversations)…\n")
+    conv = conversions_since(frm)
+    lastpaid = {pid: max((p["date"] for p in v), default=None) for pid, v in led.items()}
+    by_aff = defaultdict(list)
+    for c in conv:
+        lp = lastpaid.get(c["pid"])
+        if lp and c["date"] <= lp:   # before/at this affiliate's last payout → already covered
+            continue
+        by_aff[c["pid"]].append(c)
+    emails = {c["email"] for cs in by_aff.values() for c in cs}
+    db = db_sales(emails)
+
+    cols = "{:15}{:>7}{:>9}{:>11}  {}"
+    print(cols.format("Affiliate", "conv", "matched", "unmatched", "verdict"))
+    print("-" * 60)
+    sample = []
+    for x in sorted(accts, key=lambda a: a["pid"] in OUT_OF_SCOPE):
+        cs = by_aff.get(x["pid"], [])
+        if not cs:
+            print(cols.format(x["name"][:14], 0, 0, 0, "— none owed"))
+            continue
+        matched = unmatched = 0
+        for c in cs:
+            d = db.get(c["email"])
+            if d and d["purchased"]:   # buyer is a confirmed purchaser in our sales DB
+                matched += 1
+            else:
+                unmatched += 1
+                if len(sample) < 8:
+                    sample.append(f"{x['name']}: {c['email'] or c['ext']} ({c['date']})")
+        verdict = "✓ all real sales" if unmatched == 0 else f"⚠ {unmatched} not found in our DB"
+        print(cols.format(x["name"][:14], len(cs), matched, unmatched, verdict))
+    print("-" * 60)
+    print("Matched = the conversion's buyer email is a confirmed purchaser in our sales DB")
+    print("(conversations OR be_orders). Unmatched = commission on a buyer we have NO purchase")
+    print("record for → investigate (email mismatch between click & purchase / manual / phantom).")
+    print("Our DB has no affiliate tag, so this proves the SALES are real; it can't independently")
+    print("re-derive which affiliate each belongs to.")
+    if sample:
+        print("\nUnmatched examples:")
+        for s in sample:
+            print("  " + s)
+
+
 def add_payment(code_or_pid, amount, date):
     datetime.strptime(date, "%Y-%m-%d")
     pid = CODE2PID.get(code_or_pid.upper(), code_or_pid)
@@ -135,11 +244,17 @@ def main():
         i = argv.index("--add-payment")
         add_payment(argv[i + 1], argv[i + 2], argv[i + 3])
         return
+
+    accts = ray_accounts()
+    led = read_ledger()
+
+    if "--verify" in argv:
+        verify(accts, led)
+        return
+
     reconcile = json.loads(argv[argv.index("--reconcile") + 1]) if "--reconcile" in argv else {}
     gross_only = "--gross" in argv
 
-    led = read_ledger()
-    accts = ray_accounts()
     for x in accts:
         x["gross"] = gross(x["accountId"])
         pays = led.get(x["pid"], [])
@@ -176,9 +291,9 @@ def main():
                          % (x["name"], x["owed"], float(reconcile[key]), tag))
     print("-" * 64)
     print("IN-SCOPE still owed (Ray's 4 — excludes OUT OF SCOPE): $%.2f" % inscope)
-    print("\nOWED = Trackdesk gross openBalance - payouts in payments.json. After a new")
-    print("payout run `--add-payment <code> <amount> <YYYY-MM-DD>`. Payouts are made via")
-    print("PayPal/bank OUTSIDE Trackdesk, so the gross never drops on its own.")
+    print("\nOWED = Trackdesk gross openBalance - payouts in payments.json. After a new payout run")
+    print("`--add-payment <code> <amount> <YYYY-MM-DD>`. Run `--verify` to cross-check conversions")
+    print("against our own sales DB. Payouts are made OUTSIDE Trackdesk, so gross never drops on its own.")
     if recon:
         print("\nReconcile vs reported:")
         print("\n".join(recon))

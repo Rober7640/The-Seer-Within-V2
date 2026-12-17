@@ -28,6 +28,7 @@ Shows **gross · paid · OWED · last-paid** per affiliate + the in-scope total.
 - `--add-payment SPL 5936 2026-10-21` — **record a payout** (code/publicId, amount, date); appends to `payments.json` so it's netted out from then on.
 - `--gross` — raw Trackdesk gross (unreduced all-time).
 - `--reconcile '{"SPL":3645.40,"NUM":4265.50}'` — cross-check **OWED** vs an affiliate's reported figures (keys: NUM/ATV/SPL/Brain Trust/IGT, or the name/publicId).
+- `--verify` — **cross-check each affiliate's commissionable conversions against our OWN sales DB.** For the owed-period conversions it confirms the buyer is a real purchaser in `conversations` OR `be_orders` (Trackdesk conversions carry the customer email + Stripe session), and reports matched/unmatched per affiliate. This is a *stronger* check than the affiliate's own stats (their dashboard reads the same Trackdesk data; our DB is independent). Needs `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` in `.env`. **Limitation:** our DB stores no affiliate tag, so it proves the sales are real but can't re-derive which affiliate they belong to. Unmatched (~5%, usually an email mismatch between the affiliate click and the purchase) = investigate; durable fix = persist the Trackdesk `sourceId` per sale.
 
 ## Confirmed state (as of 2026-12-17)
 On **21 Oct 2026** these PayPal payouts went out (from Joel's PayPal activity + the Joel/Ray/Mike chat):
