@@ -146,36 +146,44 @@ def conversions_since(date_str):
         off += 500
 
 
-def db_sales(emails):
-    """For a set of buyer emails, return {email: {'purchased':bool, 'ids':set(stripe ids)}}.
-    Checks the V1 funnel (conversations) AND backend offers (be_orders), since affiliate
-    buyers can land in either — a straight-to-checkout buyer has no conversations lead row."""
-    out = {}
-    emails = [e for e in emails if e]
-    for i in range(0, len(emails), 40):
-        chunk = emails[i:i + 40]
-        enc = urllib.parse.quote("(" + ",".join('"%s"' % e.replace('"', '') for e in chunk) + ")")
-        for r in sb_get("conversations?email=in." + enc +
-                        "&select=email,purchased,stripe_session_id,upsell_payment_id,upsell2_payment_id"):
-            e = (r.get("email") or "").lower()
-            d = out.setdefault(e, {"purchased": False, "ids": set()})
-            if r.get("purchased"):
-                d["purchased"] = True
-            for f in ("stripe_session_id", "upsell_payment_id", "upsell2_payment_id"):
-                if r.get(f):
-                    d["ids"].add(r[f])
-        try:
-            for r in sb_get("be_orders?email=in." + enc +
-                            "&select=email,stripe_session_id,stripe_payment_intent_id"):
-                e = (r.get("email") or "").lower()
-                d = out.setdefault(e, {"purchased": False, "ids": set()})
-                d["purchased"] = True
-                for f in ("stripe_session_id", "stripe_payment_intent_id"):
+def db_confirm(exts, emails):
+    """Confirm Trackdesk conversions against our own DB, two ways (robust to both upsell
+    sessions we don't store AND email-case differences):
+      1. Stripe id: externalId in conversations/be_orders (exact, case-proof).
+      2. Buyer: the customer email is a real buyer in conversations (purchased/main_paid_at)
+         or be_orders — matched CASE-INSENSITIVELY (Trackdesk lowercases; our DB stores mixed case).
+    Returns (ids_found, buyer_emails_lowercased)."""
+    ids, buyers = set(), set()
+    exts = [x for x in exts if x]
+    fields = [("conversations", "stripe_session_id"), ("conversations", "upsell_payment_id"),
+              ("conversations", "upsell2_payment_id"), ("be_orders", "stripe_session_id"),
+              ("be_orders", "stripe_payment_intent_id")]
+    for i in range(0, len(exts), 50):
+        enc = urllib.parse.quote("(" + ",".join('"%s"' % x.replace('"', '') for x in exts[i:i + 50]) + ")")
+        for tbl, f in fields:
+            try:
+                for r in sb_get(f"{tbl}?{f}=in.{enc}&select=email,{f}"):
                     if r.get(f):
-                        d["ids"].add(r[f])
+                        ids.add(r[f])
+                    if r.get("email"):
+                        buyers.add(r["email"].lower())
+            except Exception:
+                pass
+    emails = [e for e in emails if e]
+    for i in range(0, len(emails), 50):
+        clause = ",".join("email.ilike." + urllib.parse.quote(e, safe="") for e in emails[i:i + 50])
+        try:
+            for r in sb_get(f"conversations?or=({clause})&select=email,purchased,main_paid_at"):
+                if r.get("purchased") or r.get("main_paid_at"):
+                    buyers.add((r.get("email") or "").lower())
         except Exception:
             pass
-    return out
+        try:
+            for r in sb_get(f"be_orders?or=({clause})&select=email"):
+                buyers.add((r.get("email") or "").lower())
+        except Exception:
+            pass
+    return ids, buyers
 
 
 def verify(accts, led):
@@ -190,8 +198,8 @@ def verify(accts, led):
         if lp and c["date"] <= lp:   # before/at this affiliate's last payout → already covered
             continue
         by_aff[c["pid"]].append(c)
-    emails = {c["email"] for cs in by_aff.values() for c in cs}
-    db = db_sales(emails)
+    ids_found, buyers = db_confirm({c["ext"] for cs in by_aff.values() for c in cs},
+                                   {c["email"] for cs in by_aff.values() for c in cs})
 
     cols = "{:15}{:>7}{:>9}{:>11}  {}"
     print(cols.format("Affiliate", "conv", "matched", "unmatched", "verdict"))
@@ -204,8 +212,8 @@ def verify(accts, led):
             continue
         matched = unmatched = 0
         for c in cs:
-            d = db.get(c["email"])
-            if d and d["purchased"]:   # buyer is a confirmed purchaser in our sales DB
+            # real if its Stripe id is in our DB, or its buyer transacted (main sale found)
+            if c["ext"] in ids_found or c["email"] in buyers:
                 matched += 1
             else:
                 unmatched += 1
@@ -214,11 +222,10 @@ def verify(accts, led):
         verdict = "✓ all real sales" if unmatched == 0 else f"⚠ {unmatched} not found in our DB"
         print(cols.format(x["name"][:14], len(cs), matched, unmatched, verdict))
     print("-" * 60)
-    print("Matched = the conversion's buyer email is a confirmed purchaser in our sales DB")
-    print("(conversations OR be_orders). Unmatched = commission on a buyer we have NO purchase")
-    print("record for → investigate (email mismatch between click & purchase / manual / phantom).")
-    print("Our DB has no affiliate tag, so this proves the SALES are real; it can't independently")
-    print("re-derive which affiliate each belongs to.")
+    print("Matched = the conversion's Stripe id is in our DB (conversations/be_orders), or its")
+    print("buyer's main sale is. Unmatched = commission on a transaction we have NO record of →")
+    print("investigate (genuine phantom / manual conversion). Our DB has no affiliate tag, so this")
+    print("proves the SALES are real; it can't re-derive which affiliate each belongs to.")
     if sample:
         print("\nUnmatched examples:")
         for s in sample:
