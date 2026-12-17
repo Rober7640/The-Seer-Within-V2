@@ -93,16 +93,20 @@ export async function translateScene(client: Anthropic, system: string, scene: s
 }
 
 // ── pilot ────────────────────────────────────────────────────────────────────
+// The tarot lander the pilot reads: --hook/--deck pick the one a language launches first.
+const PILOT_HOOK = arg("--hook", "cards-love-again")!;
+const PILOT_DECK = arg("--deck", "arcana-mfh")!;
 export function pilotSegments(all: Segment[]): Segment[] {
   const take = (f: (s: Segment) => boolean, n = 99) => all.filter(f).slice(0, n);
   return [
     ...take((s) => s.twin === "landing.variants" && s.path?.[0] === "default"),
     ...take((s) => /handleNameCapture/.test(s.scene)),
-    ...take((s) => /handlePermission/.test(s.scene), 18),
+    // the permission step was handlePermission until the chat-flow refactor renamed it runPermission
+    ...take((s) => /(handle|run)Permission\b/.test(s.scene), 18),
     ...take((s) => /shared\/orderBump\.ts › (bumpOfferCopy|BUMP_ACCEPT_LABEL|BUMP_DECLINE_LABEL)/.test(s.scene) || (s.file === "shared/orderBump.ts" && /^(Yes, double it|No, just my reading)$/.test(s.en))),
     ...take((s) => /UPSELL_RITUAL$/.test(s.scene)),
-    ...take((s) => (s.twin === "tarot.headlines" || s.twin === "tarot.questions") && s.path?.[0] === "cards-love-again"),
-    ...take((s) => s.scene === "tarot.decks › arcana-mfh › cards-love-again"),
+    ...take((s) => (s.twin === "tarot.headlines" || s.twin === "tarot.questions") && s.path?.[0] === PILOT_HOOK),
+    ...take((s) => s.scene === `tarot.decks › ${PILOT_DECK} › ${PILOT_HOOK}`),
   ];
 }
 

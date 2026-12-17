@@ -10,7 +10,7 @@ describe("a locale with no bundle is off", () => {
   it("a locale not yet live is served by the dev server only", async () => {
     const { localeDef } = await import("../../shared/locales");
     expect(localeDef("en").live).toBe(true);
-    expect(localeDef("fr-FR").live).toBe(false); // flips at gate G3
+    expect(localeDef("it-IT").live).toBe(false); // flips at gate G3 (French went live 2026-12-07)
     expect(import.meta.env.DEV).toBe(true); // so this suite still loads French
   });
 });

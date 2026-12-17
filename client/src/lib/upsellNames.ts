@@ -1,6 +1,6 @@
 import { currentLocale } from "./locale";
 
-const THAT_PERSON: Record<string, string> = { "fr-FR": "cette personne", "es-US": "esa persona" };
+const THAT_PERSON: Record<string, string> = { "fr-FR": "cette personne", "es-US": "esa persona", "it-IT": "questa persona" };
 
 /**
  * Fill {firstName} / {personName} in an upsell line. With no name, English says

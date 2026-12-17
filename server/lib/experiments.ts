@@ -14,6 +14,7 @@
 // it reverts everyone to control within the config-cache TTL (~30s, CACHE_TTL_MS).
 // A DB-read error also fails safe to control (getExperiment returns null on error).
 
+import { FIXED_EURO_LOCALES } from '@shared/locales';
 import crypto from 'crypto';
 import { db } from './db';
 import {
@@ -1928,7 +1929,7 @@ export async function resolvePalmGate(
   key: string = PALM_GATE_EXPERIMENT_KEY, // overridable so tests never touch the live experiment
 ): Promise<{ gate: boolean; variant: string | null; enrolled: boolean }> {
   // French is in no gate test; also covers a chat reopened from the emailed link.
-  if (requestLocale() === 'fr-FR') return { gate: false, variant: null, enrolled: false };
+  if (FIXED_EURO_LOCALES.includes(requestLocale())) return { gate: false, variant: null, enrolled: false };
   const subject = typeof email === 'string' ? email.trim().toLowerCase() : null;
   const a = await assign(key, subject, { funnel: funnel ?? null, sign: sign ?? null });
   if (!a) return { gate: false, variant: null, enrolled: false };
@@ -2091,7 +2092,7 @@ export async function resolveV1DownsellBumpPrice(
   key: string = V1_DOWNSELL_BUMP_PRICE_KEY, // overridable so tests never touch the live experiment
 ): Promise<{ cents: number | null; variant: string | null; enrolled: boolean }> {
   // French pays the fixed default (9,77 €), never the price test.
-  if (requestLocale() === 'fr-FR') return { cents: null, variant: null, enrolled: false };
+  if (FIXED_EURO_LOCALES.includes(requestLocale())) return { cents: null, variant: null, enrolled: false };
   const subject = typeof email === 'string' ? email.trim().toLowerCase() : null;
   if (!subject) return { cents: null, variant: null, enrolled: false };
   const a = await assign(key, subject, { funnel: funnel ?? null });

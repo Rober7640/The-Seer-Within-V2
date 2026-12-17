@@ -95,10 +95,14 @@ function toJsx(es: string, seg: any, tags: Map<string, { open: string; close: st
   return out;
 }
 
+// The output folder names the locale (client/src/l10n/<code>); its components are suffixed
+// with the language ("Es", "It"). es-US output is unchanged.
+const LOCALE = path.basename(path.resolve(outDir));
+const SUF = LOCALE.slice(0, 1).toUpperCase() + LOCALE.slice(1, 2).toLowerCase();
 const PAGES = [
-  ["client/src/pages/PrivacyPage.tsx", "PrivacyPage", "PrivacyPageEs", "legal.privacy"],
-  ["client/src/pages/TermsPage.tsx", "TermsPage", "TermsPageEs", "legal.terms"],
-  ["client/src/pages/RefundPage.tsx", "RefundPage", "RefundPageEs", "legal.refund"],
+  ["client/src/pages/PrivacyPage.tsx", "PrivacyPage", `PrivacyPage${SUF}`, "legal.privacy"],
+  ["client/src/pages/TermsPage.tsx", "TermsPage", `TermsPage${SUF}`, "legal.terms"],
+  ["client/src/pages/RefundPage.tsx", "RefundPage", `RefundPage${SUF}`, "legal.refund"],
 ] as const;
 
 let problems = 0;
@@ -148,7 +152,12 @@ for (const [rel, base, comp, key] of PAGES) {
   let out = src;
   for (const e of edits.sort((a, b) => b.start - a.start)) out = out.slice(0, e.start) + e.text + out.slice(e.end);
   out = out.replace(`export default function ${base}(`, `export default function ${comp}(`);
-  const header =
+  const header = LOCALE !== "es-US"
+    ? `// ${LOCALE} ${base}: a WHOLE-PAGE twin, registered under "${key}" in the ${LOCALE} bundle and\n` +
+      `// served via localizedPage (App.tsx). A FAITHFUL translation of ${rel}, built from the English\n` +
+      `// page + funnel-localize run ${path.basename(runDir)}. NOT adapted to this market's law\n` +
+      `// (localize/locales/${LOCALE}/legal.md). Not reviewed by a lawyer.\n`
+    :
     `// Mexican Spanish (es-US) ${base} — a WHOLE-PAGE twin, registered under "${key}" in the\n` +
     `// es-US bundle and served to /fb?lang=es visitors via localizedPage (App.tsx).\n` +
     `// A FAITHFUL translation of ${rel}: same US market, same law, same terms\n` +

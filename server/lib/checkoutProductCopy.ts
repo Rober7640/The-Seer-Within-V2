@@ -16,22 +16,37 @@ export function customerProductName(baseEnglish: string, englishTaggedName: stri
   return locale === DEFAULT_LOCALE ? englishTaggedName : tl(locale, baseEnglish);
 }
 
-// ── Mexican Spanish: the line UNDER the name in Spanish too (Lewis, 2026-12-03) ──────────
-// Lewis wants the Spanish buyer to read everything in Spanish on the checkout page. French
-// keeps its English line (Mike's call, above), so this is es-US ONLY; every other locale,
-// English included, returns the text unchanged.
-const ES_LINE_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  "Charged black lava protection talisman": "Talismán de protección de lava negra, cargado de energía",
-  "Eight-stone manifestation bracelet attuned to your energy":
-    "Pulsera de manifestación de ocho piedras, sintonizada con tu energía",
-  "Personalized reading for you": "Lectura personalizada para ti",
+// ── The line UNDER the name, in the buyer's language (Lewis, 2026-12-03 for Spanish) ──────
+// Lewis wants the buyer to read everything in her language on the checkout page. Spanish
+// (2026-12-03) and Italian (2026-12-17) translate it. French keeps its English line (Mike's
+// call, above); English is unchanged.
+const LINE_DESCRIPTIONS: Partial<Record<LocaleCode, { lines: Readonly<Record<string, string>>; readingFor: string }>> = {
+  "es-US": {
+    lines: {
+      "Charged black lava protection talisman": "Talismán de protección de lava negra, cargado de energía",
+      "Eight-stone manifestation bracelet attuned to your energy":
+        "Pulsera de manifestación de ocho piedras, sintonizada con tu energía",
+      "Personalized reading for you": "Lectura personalizada para ti",
+    },
+    readingFor: "Lectura personalizada para ",
+  },
+  "it-IT": {
+    lines: {
+      "Charged black lava protection talisman": "Talismano protettivo in pietra lavica nera, carico di energia",
+      "Eight-stone manifestation bracelet attuned to your energy":
+        "Bracciale per la manifestazione a 8 pietre, armonizzato con la tua energia",
+      "Personalized reading for you": "Lettura personalizzata per te",
+    },
+    readingFor: "Lettura personalizzata per ",
+  },
 };
 
-/** The line under the product name on the hosted checkout page: Spanish for es-US only. */
+/** The line under the product name on the hosted checkout page: translated for es-US and it-IT only. */
 export function customerLineDescription(text: string, locale: LocaleCode): string {
-  if (locale !== "es-US") return text;
-  if (text in ES_LINE_DESCRIPTIONS) return ES_LINE_DESCRIPTIONS[text];
+  const d = LINE_DESCRIPTIONS[locale];
+  if (!d) return text;
+  if (text in d.lines) return d.lines[text];
   const prefix = "Personalized reading for ";
-  if (text.startsWith(prefix)) return `Lectura personalizada para ${text.slice(prefix.length)}`;
+  if (text.startsWith(prefix)) return `${d.readingFor}${text.slice(prefix.length)}`;
   return text;
 }
