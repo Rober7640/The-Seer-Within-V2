@@ -76,7 +76,11 @@ export interface LocaleDef {
    * `tarotHooks` = the only /fb-tarot landers this locale may open; left out, every
    * lander with a translation opens. English serves everything (null).
    */
-  serves: null | { funnels: readonly string[]; paths: readonly string[]; tarotHooks?: readonly string[] };
+  // `funnels` = ad-funnel PostHog keys (fb, tarot…); `paths` = exact standalone pages
+  // (legal); `backendOffers` = URL prefixes of backend offers the locale serves
+  // (e.g. "/tarot/twin-flame"), which aren't in the ad-funnel registry; `tarotHooks` =
+  // the launched /fb-tarot hooks. A null `serves` (English) serves everything.
+  serves: null | { funnels: readonly string[]; paths: readonly string[]; backendOffers?: readonly string[]; tarotHooks?: readonly string[] };
   /**
    * The go-live switch (gate G3). false = the bundle is served by the dev server
    * and the PREVIEW_HOSTS (the Railway development site) only, so merging a
@@ -108,7 +112,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     market: { country: "FR", currency: "eur", stripeLocale: "fr", intl: "fr-FR", hotlineCountry: "FR" },
     suffix: { product: " - FR", aweber: "-frnch" },
     // ~20 tarot landers are translated; only the alone one is launched (Lewis 2026-12-16).
-    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"], tarotHooks: ["cards-meant-alone"] },
+    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"], backendOffers: ["/tarot/twin-flame"], tarotHooks: ["cards-meant-alone"] },
     live: false,
   },
   // Mexican Spanish for Mexican and Mexican-American women living in the US: the
@@ -124,7 +128,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     register: "tú",
     market: { country: "US", currency: "usd", stripeLocale: "es-419", intl: "es-US", hotlineCountry: "US" },
     suffix: { product: " - ES", aweber: "-es" },
-    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"] },
+    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"], backendOffers: ["/tarot/twin-flame"] },
     live: false,
   },
   // Italian for women in Italy: euros, Italian crisis lines, the /fb-tarot alone lander

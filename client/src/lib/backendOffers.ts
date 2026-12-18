@@ -30,12 +30,17 @@ import { LUCKY_NUMBERS_UPSELL1, LUCKY_NUMBERS_UPSELL2 } from "./upsellCopy/lucky
 interface BackendOfferCopy {
   upsell1: Upsell1Copy;
   upsell2: Upsell2Copy;
+  // Base l10n data-twin key. When set, the shared upsell pages read this offer's copy
+  // through pick(`${twin}.upsell1`, …) so a non-English visitor gets the translated
+  // overlay; English returns the object unchanged. Absent ⇒ the offer is English-only.
+  twin?: string;
 }
 
 const OFFERS: Record<string, BackendOfferCopy> = {
   [TWIN_FLAME_PREFIX]: {
     upsell1: TWIN_FLAME_UPSELL1,
     upsell2: TWIN_FLAME_UPSELL2,
+    twin: 'twinflame',
   },
 };
 
@@ -47,11 +52,15 @@ function offerFor(pathname?: string): BackendOfferCopy | undefined {
 // Resolved from the URL, like every other per-funnel behaviour in the shared V1
 // components.
 export function upsell1Copy(pathname?: string): Upsell1Copy {
-  return offerFor(pathname)?.upsell1 ?? pick("upsell1.v1", V1_UPSELL1);
+  const offer = offerFor(pathname);
+  if (offer) return offer.twin ? pick(`${offer.twin}.upsell1`, offer.upsell1) : offer.upsell1;
+  return pick("upsell1.v1", V1_UPSELL1);
 }
 
 export function upsell2Copy(pathname?: string): Upsell2Copy {
-  return offerFor(pathname)?.upsell2 ?? pick("upsell2.v1", V1_UPSELL2);
+  const offer = offerFor(pathname);
+  if (offer) return offer.twin ? pick(`${offer.twin}.upsell2`, offer.upsell2) : offer.upsell2;
+  return pick("upsell2.v1", V1_UPSELL2);
 }
 
 /**
@@ -62,7 +71,7 @@ export function upsell2Copy(pathname?: string): Upsell2Copy {
 // Offers still in development (07) have no upsell copy or route yet.
 // Keep them absent rather than borrowing another purchased product's pitch.
 export const BACKEND_UPSELL_PITCH: Partial<Record<BackendOfferKey, BackendOfferCopy>> = {
-  'twin-flame': { upsell1: TWIN_FLAME_UPSELL1, upsell2: TWIN_FLAME_UPSELL2 },
+  'twin-flame': { upsell1: TWIN_FLAME_UPSELL1, upsell2: TWIN_FLAME_UPSELL2, twin: 'twinflame' },
   'judgement-day': { upsell1: JUDGEMENT_UPSELL1, upsell2: JUDGEMENT_UPSELL2 },
   'tea-reading': { upsell1: TEA_READING_UPSELL1, upsell2: TEA_READING_UPSELL2 },
   'pixiu-bracelet': { upsell1: PIXIU_UPSELL1, upsell2: PIXIU_UPSELL2 },
@@ -75,13 +84,13 @@ export const BACKEND_UPSELL_PITCH: Partial<Record<BackendOfferKey, BackendOfferC
 export function upsell1CopyForOffer(offer: BackendOfferKey): Upsell1Copy {
   const pitch = BACKEND_UPSELL_PITCH[offer];
   if (!pitch) throw new Error(`No upsell pitch configured for ${offer}`);
-  return pitch.upsell1;
+  return pitch.twin ? pick(`${pitch.twin}.upsell1`, pitch.upsell1) : pitch.upsell1;
 }
 
 export function upsell2CopyForOffer(offer: BackendOfferKey): Upsell2Copy {
   const pitch = BACKEND_UPSELL_PITCH[offer];
   if (!pitch) throw new Error(`No upsell pitch configured for ${offer}`);
-  return pitch.upsell2;
+  return pitch.twin ? pick(`${pitch.twin}.upsell2`, pitch.upsell2) : pitch.upsell2;
 }
 
 export { displayName } from "./upsellCopy/types";

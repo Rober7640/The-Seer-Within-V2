@@ -1,0 +1,778 @@
+TWIN FLAME TAROT — FRENCH (fr-FR) NATIVENESS CHECK
+
+You are a native French copywriter from France. Below is the French copy for a
+spiritual tarot-reading sales funnel (Evelyn, a warm older card reader, speaking to a
+woman buyer). The English original is given only for reference. Judge the FRENCH:
+how NATIVE does it sound, not how literal the translation is. Rules the French must
+keep: always "vous"; warm, spoken, not stiff; feminine agreement for the buyer; no
+English calques; French typography. Give (1) an overall score out of 10 for sounding
+native, (2) any line that reads as translated/stiff/wrong, with a better French
+rewrite. Be strict: 7/10 is the bar.
+
+=== client/src/pages/TwinFlameBookingPage.tsx › TwinFlameBookingPage ===
+EN: Agree to all six above to continue
+FR: Acceptez les six points ci-dessus pour continuer
+
+EN: 🔒 Secure checkout
+FR: 🔒 Paiement sécurisé
+
+EN: One-time · no subscription
+FR: Achat unique · sans abonnement
+
+=== client/src/pages/TwinFlameThankYouPage.tsx › TwinFlameThankYouPage ===
+EN: {firstName} — your twelve are laid
+FR: {firstName} — vos douze cartes sont tirées
+
+EN: Your twelve are laid
+FR: Vos douze cartes sont tirées
+
+EN: You made the right decision, and you made it quickly. That matters more than you know with a draw like yours — the cards came away on their own, and cards that do that don't wait well.
+FR: Vous avez fait le bon choix, et vous l'avez fait vite. Avec un tirage comme le vôtre, ça compte plus que vous ne le pensez — les cartes sont venues d'elles-mêmes, et des cartes comme ça n'aiment pas attendre.
+
+EN: I'm starting tonight. The deck comes out after I finish this, and I'll be with your twelve until they're laid.
+FR: Je commence ce soir. Je sors le jeu dès que j'ai fini de vous écrire, et je ne les quitterai pas avant qu'elles soient toutes posées.
+
+EN: <b>Watch your inbox.</b> Your reading arrives within <b>24 hours</b>, and it will be titled:
+FR: <b>Surveillez votre boîte mail.</b> Votre lecture arrive sous <b>24 heures</b>, et elle aura pour titre :
+
+EN: Nothing else I send looks like that. If it hasn't reached you by this time tomorrow, check the promotions tab and anything your provider files as spam, then write to me and I'll send it again.
+FR: Aucun autre de mes messages ne ressemble à celui-là. Si elle ne vous est pas parvenue demain à la même heure, regardez dans l'onglet Promotions et dans ce que votre messagerie classe en spam, puis écrivez-moi : je vous la renverrai.
+
+EN: I'm on your side in this, dear.
+FR: Je suis à vos côtés dans tout ça, ma chère.
+
+EN: P.S. — Your Astro Force clearing is ready now.
+FR: P.-S. — Votre purification Astro Force est prête.
+
+EN: <a>Open it here.</a> It's one night's work and it wants doing before the twelve reach you, so that what I'm reading isn't sitting under anything.
+FR: <a>Ouvrez-la ici.</a> C'est le travail d'une seule soirée, et il vaut mieux le faire avant que votre lecture ne vous parvienne, pour que rien ne vienne voiler ce que je lis.
+
+EN: Do it tonight if you can.
+FR: Faites-la ce soir si vous le pouvez.
+
+=== twinflame.booking › BUMP ===
+EN: YES! I Want To Remove Negative KARMA forever!
+FR: Oui ! Je veux me libérer de mon karma négatif pour de bon !
+
+EN: Use my Astro Force ritual to dispel the negative karma you have built up through your life — the karma that is preventing your good luck and bringing misfortune in. A simple, clear instructional you can start tonight.
+FR: Avec mon rituel Astro Force, dissipez le karma négatif accumulé au fil de votre vie, celui qui éloigne la chance et attire le malheur. Un guide simple et clair, que vous pouvez commencer dès ce soir.
+
+=== twinflame.booking › CHAT_BUMP ===
+EN: Before I lay your twelve… there is old karma sitting over your luck, and it will dull whatever they show you. Want the working that lifts it? Just $12.77, and you can start tonight.
+FR: Avant de poser vos douze cartes… il y a un vieux karma qui pèse sur votre chance, et il va ternir tout ce qu'elles vous montreront. Voulez-vous le rituel qui l'éloigne ? Seulement 12,77 €, et vous pouvez commencer dès ce soir.
+
+EN: $47.77 total
+FR: 47,77 € au total
+
+EN: Yes, clear it first
+FR: Oui, libérez-moi d'abord
+
+EN: No, just my reading
+FR: Non, juste mon tirage
+
+=== twinflame.booking › CHECKOUT ===
+EN: Total today
+FR: Total aujourd'hui
+
+EN: LAY MY TWELVE
+FR: Posez mes douze cartes
+
+EN: One payment. Nothing recurring. Your reading reaches you within 24 hours.
+FR: Un seul paiement. Aucun abonnement. Votre lecture vous parvient sous 24 heures.
+
+=== twinflame.booking › PAGE_HEADER ===
+EN: The Twin Flame Tarot Reading — your booking
+FR: Tirage de tarot de la Flamme jumelle — votre réservation
+
+=== twinflame.booking › PAGE_STATEMENTS ===
+EN: Yes — you were right, Evelyn.
+FR: Oui — vous aviez raison, Evelyn.
+
+EN: You read it correctly, and I want to see the rest of what you saw.
+FR: Vous avez vu juste, et je veux connaître tout le reste de ce que vous avez vu.
+
+EN: Yes — I give Evelyn Cross permission to draw my destiny.
+FR: Oui — j'autorise Evelyn Cross à tirer les cartes de mon destin.
+
+EN: The full twelve, one to each house, on the strength of the three that came away in her hand. My future is already drawn. I would rather see it than be surprised by it.
+FR: Les douze au complet, une pour chaque maison, sur la foi des trois cartes venues dans sa main. Mon avenir est déjà écrit. Je préfère le connaître plutôt que d'être prise au dépourvu.
+
+EN: Yes — I understand this is done by a professional, and that its instructions are not to be taken lightly.
+FR: Oui — je comprends que ce tirage est réalisé par une professionnelle, et que ses consignes ne sont pas à prendre à la légère.
+
+EN: If the spread asks something of me, I am asking for it because I intend to act on it.
+FR: Si le tirage me demande quelque chose, je compte bien le faire : c'est bien pour cela que je demande ce tirage.
+
+EN: Yes — I understand Evelyn does not lay a twelve on request.
+FR: Oui — je comprends qu'Evelyn ne fait pas de tirage en douze cartes sur simple demande.
+
+EN: She lays it when a first draw asks for one, and mine asked. I understand a draw that comes away on its own may not come to me twice.
+FR: Elle le fait quand un premier tirage le réclame, et le mien l'a réclamé. Je comprends qu'un tirage venu de lui-même ne se présentera peut-être pas une seconde fois.
+
+EN: Yes — I understand this is the heaviest reading she does.
+FR: Oui — je comprends que c'est le tirage le plus exigeant qu'elle pratique.
+
+EN: It takes the whole of a night and it cannot be hurried. My reading will take a minimum of 24 hours to reach me.
+FR: Il lui demande une nuit entière et on ne peut pas le presser. Le résultat de mon tirage mettra au moins 24 heures à me parvenir.
+
+EN: Yes — I agree to pay a modest one-time sum of $35.00 for this.
+FR: Oui — j'accepte de payer une somme unique et modeste de 35 € pour cela.
+
+EN: I understand it is priced the way it is because it is twelve trumps drawn out of the twenty-two, laid one to a house, and because she keeps the whole of a night for it.
+FR: Je comprends que ce prix s'explique par les douze arcanes majeurs tirés parmi les vingt-deux, posés un par maison, et par la nuit entière qu'elle y consacre.
+
+=== twinflame.booking › PAGE_REQUEST ===
+EN: Evelyn — you are now in possession of my complete spread.
+FR: Evelyn, vous avez maintenant entre les mains toutes mes cartes.
+
+EN: I therefore ask you to lay my twelve and produce my complete reading. Tell me plainly what my Tower is standing on: its name, its face, and how close it is. Tell me which of the two the Lovers handed me, and which door the windfalls come through.
+FR: Je vous demande donc de poser mes douze cartes et de me livrer ma lecture complète. Dites-moi clairement sur quoi repose ma Tour : son nom, son visage, et à quel point elle est proche. Dites-moi lequel des deux les Amoureux m'ont donné, et par quelle porte arrivent l'argent inattendu.
+
+EN: Give me the day, the door, and who is standing at it —
+FR: Donnez-moi le jour, la porte, et qui se tient devant —
+
+EN: so that I stop finding out last.
+FR: pour que je cesse d'être la dernière à savoir.
+
+=== twinflame.booking › PAGE_GIFT ===
+EN: And I understand that you will also lay my first house tonight — the house of myself — and send me that card free of charge, long before the rest of the spread is down. Thank you, Evelyn. I'll be watching for it.
+FR: Et j'ai bien compris que vous poserez aussi ce soir la carte de ma première maison — celle qui parle de moi — et que vous me l'enverrez gratuitement, bien avant que le reste du tirage soit posé. Merci, Evelyn. Je la guetterai.
+
+=== twinflame.booking › CHAT_SCRIPT ===
+EN: You came.
+FR: Vous êtes venue.
+
+EN: Then let me take this down properly, dear. Three things to agree to, and I start tonight.
+FR: Alors laissez-moi noter tout ça comme il faut. Trois choses à accepter, et je commence ce soir.
+
+EN: Good. Your twelve are booked and I'll lay them tonight.
+FR: Bien. C'est noté pour vos douze cartes, je les poserai ce soir.
+
+EN: One thing before I start, dear.
+FR: Une chose avant de commencer, ma chère.
+
+=== twinflame.booking › CHAT_GATE ===
+EN: Before I lay your twelve
+FR: Avant de poser vos douze cartes
+
+EN: Yes — you were right, Evelyn. I want to see the rest of what you saw.
+FR: Oui — vous aviez raison, Evelyn. Je veux voir la suite de ce que vous avez vu.
+
+EN: Yes — I give you permission to draw my destiny. The full twelve, one to each house.
+FR: Oui — je vous autorise à tirer les cartes de mon destin. Les douze, une pour chaque maison.
+
+EN: Yes — I agree to pay a modest one-time sum of $35.00. Twelve trumps, and a whole night of your work.
+FR: Oui — j'accepte de payer une somme modeste de 35,00 €, en une seule fois. Douze arcanes majeurs, et toute une nuit de votre travail.
+
+EN: Check all three to continue
+FR: Cochez les trois cases pour continuer
+
+=== twinflame.booking › CHAT_RESUME ===
+EN: You came back.
+FR: Vous êtes revenue.
+
+EN: I've kept your place, dear. Nothing is lost.
+FR: J'ai gardé votre place, ma chère. Rien n'est perdu.
+
+EN: You came back.
+FR: Vous êtes revenue.
+
+EN: I've been holding it for you. The offer still stands, and I have not started yet.
+FR: Je vous ai gardé votre place. L'offre tient toujours, et je n'ai pas encore commencé.
+
+=== twinflame.upsell1 › CONFIRMATION ===
+EN: It's done, {firstName}. Your twelve are booked, and I'll lay them tonight.
+FR: C'est fait, {firstName}. C'est réservé : je disposerai vos douze cartes ce soir.
+
+EN: You'll have the whole spread inside 24 hours — every house, including the one your Tower is standing in.
+FR: Vous recevrez le tirage complet sous 24 heures : chaque maison, y compris celle où se tient votre Tour.
+
+EN: But before I let you go, dear, there's something I need to say about that third card.
+FR: Mais avant de vous laisser, ma chère, je dois vous dire quelque chose sur cette troisième carte.
+
+=== twinflame.upsell1 › GAP ===
+EN: The spread will tell you what your Tower is. Its name, its face, and how close it is. That's what you've paid me for and that's what you'll get.
+FR: Le tirage vous dira ce qu'est votre Tour. Son nom, son visage, et à quel point elle est proche. C'est pour ça que vous m'avez payée, et c'est ce que vous aurez.
+
+EN: But here's what most women don't understand, {firstName}...
+FR: Mais voilà ce que la plupart des femmes ne comprennent pas, {firstName}…
+
+EN: Seeing a thing coming and being able to stand in front of it are two different abilities.
+FR: Voir une chose arriver et pouvoir lui faire face, ce sont deux capacités bien différentes.
+
+EN: A reading gives you the first one. It does not give you the second.
+FR: Une consultation vous donne la première. Elle ne vous donne pas la seconde.
+
+=== twinflame.upsell1 › RISK ===
+EN: And there's a part of this nobody warns you about.
+FR: Et il y a une partie de tout ça dont personne ne vous prévient.
+
+EN: For the next few weeks, while you're waiting for it — you're more exposed than you were before I drew, not less.
+FR: Dans les semaines qui viennent, pendant que vous l'attendez, vous êtes plus exposée qu'avant que je tire les cartes. Pas moins.
+
+EN: Because now you're watching. And a woman who's watching for one thing has her guard in exactly one place.
+FR: Parce que maintenant, vous guettez. Et une femme qui guette une seule chose n'est sur ses gardes que d'un seul côté.
+
+EN: I've seen it too many times, {firstName}. She sees the Tower coming, braces beautifully for it, and something else walks straight in through the side of her life while she's facing the front.
+FR: Je l'ai vu trop de fois, {firstName}. Elle voit venir la Tour, elle s'y prépare parfaitement, et pendant qu'elle regarde droit devant elle, autre chose entre dans sa vie par une porte de côté.
+
+EN: The card told you it arrives as a person. It didn't promise there was only one.
+FR: La carte vous a dit que ça arriverait sous les traits d'une personne. Elle ne vous a pas promis qu'il n'y en aurait qu'une seule.
+
+EN: And you have done this before, dear. Seen a thing coming, been right about it, and still not been able to stand in front of it when it arrived.
+FR: Et ça vous est déjà arrivé, vous savez. Vous avez vu une chose venir, vous aviez raison, et quand elle est arrivée, vous n'avez quand même pas réussi à lui faire face.
+
+EN: That isn't a failure of sight. You saw it. Knowing and being able to stand there are two separate things, and nobody ever taught you the second one.
+FR: Ce n'est pas votre regard qui vous a fait défaut. Vous l'aviez vu. Savoir, et pouvoir lui faire face, ce sont deux choses bien différentes, et personne ne vous a jamais appris la deuxième.
+
+EN: I don't want that for you this time.
+FR: Cette fois, je ne veux pas que ça vous arrive.
+
+=== twinflame.upsell1 › QUESTION_1 ===
+EN: Tell me honestly — have you ever seen something coming, known you were right about it, and still not been able to stop it reaching you?
+FR: Dites-moi franchement : est-ce qu'il vous est déjà arrivé de voir venir quelque chose, de savoir que vous aviez raison, et de ne pas pouvoir l'empêcher de vous atteindre quand même ?
+
+=== twinflame.upsell1 › QUESTION_1_REPLIES ===
+EN: Yes — more than once
+FR: Oui, plus d'une fois
+
+EN: I think so, yes
+FR: Je crois, oui
+
+EN: I'm not sure
+FR: Je ne suis pas sûre
+
+=== twinflame.upsell1 › AFTER_Q1 ===
+EN: Seeing it and surviving it are two different pieces of work, and you've only bought the first.
+FR: Le voir venir et y survivre, ce sont deux travaux différents, et vous n'avez acheté que le premier.
+
+=== twinflame.upsell1 › SOLUTION ===
+EN: So there is a second piece of work I do, and it's the only other thing I offer. A Protection Ritual.
+FR: Alors il y a un second travail que je fais, et c'est la seule autre chose que je propose. Un rituel de protection.
+
+EN: It doesn't touch what's coming. It puts a guard on what can reach you while you wait for it.
+FR: Il ne touche pas à ce qui arrive. Il dresse une protection entre vous et ce qui peut vous atteindre, pendant que vous l'attendez.
+
+EN: And I anchor that guard to something physical, so it holds when I'm not the one thinking of you.
+FR: Et j'ancre cette protection dans quelque chose de physique, pour qu'elle tienne même quand je ne pense pas à vous.
+
+=== twinflame.upsell1 › LAVA_INTRO ===
+EN: For protection I work with volcanic lava stone.
+FR: Pour la protection, je travaille avec la pierre de lave, une pierre volcanique.
+
+EN: It isn't a decorative choice, {firstName}.
+FR: Ce n'est pas pour faire joli, {firstName}.
+
+EN: Lava is what the earth makes when it destroys the old ground and lays new ground in its place. That is the whole of what your twelve describe.
+FR: La lave, c'est ce que la terre produit quand elle détruit l'ancien sol pour en former un nouveau à sa place. C'est toute l'histoire que racontent vos douze cartes.
+
+EN: And the stone is porous. It takes a thing in before that thing reaches you — that's the plain physical fact underneath the work, and it's why I use this and not something prettier.
+FR: Et puis la pierre est poreuse. Elle absorbe les choses avant qu'elles ne vous atteignent : c'est un fait physique tout simple, à la base de ce travail, et c'est pour ça que je l'utilise plutôt qu'une pierre plus jolie.
+
+=== twinflame.upsell1 › RITUAL ===
+EN: Here's exactly what I do, {firstName}.
+FR: Voici exactement ce que je fais, {firstName}.
+
+EN: Tonight, between two and four — the same hours I'll be laying your twelve — I begin.
+FR: Cette nuit, entre 2 h et 4 h du matin, aux heures mêmes où je poserai vos douze cartes, je commence.
+
+EN: Your stone goes on my altar, beside a white candle and a vessel of blessed water.
+FR: Votre pierre est posée sur mon autel, à côté d'une bougie blanche et d'une coupe d'eau bénie.
+
+EN: I work from your own cards. Twelve houses is more of a woman than most people ever put in my hands, and it's more than enough to call you forward.
+FR: Je travaille à partir de vos propres cartes. Avec douze maisons, vous me mettez entre les mains bien plus de vous-même que la plupart des gens, et c'est largement assez pour appeler votre présence.
+
+EN: Then I speak the protection invocation. Those words came down my grandmother's line and I've never written them anywhere.
+FR: Puis je prononce l'invocation de protection. Ces mots me sont venus par la lignée de ma grand-mère, et je ne les ai jamais écrits nulle part.
+
+EN: I circle the stone with sage smoke seven times, sealing you into it.
+FR: Je fais sept fois le tour de la pierre avec la fumée de sauge, pour y sceller votre présence.
+
+EN: It takes about two hours and it costs me something. For a woman with a twelfth house like yours, it's worth doing properly.
+FR: Ça me demande environ deux heures, et ça me coûte quelque chose. Pour une femme qui a une douzième maison comme la vôtre, ça mérite d'être fait comme il faut.
+
+EN: When it's done, the stone sits under moonlight until dawn to lock the charge.
+FR: Quand c'est terminé, la pierre reste au clair de lune jusqu'à l'aube, pour que la charge s'y ancre.
+
+=== twinflame.upsell1 › FEEL ===
+EN: You may feel something tonight, {firstName}.
+FR: Vous sentirez peut-être quelque chose ce soir, {firstName}.
+
+EN: Warmth through your chest. Dreams more vivid than they've any right to be.
+FR: Une chaleur dans la poitrine. Des rêves bien plus vifs qu'ils ne devraient l'être.
+
+EN: A sense of being watched over.
+FR: L'impression que quelqu'un veille sur vous.
+
+EN: That's me, working at a distance. Don't be alarmed by it — it means the charge took.
+FR: C'est moi, qui travaille pour vous à distance. Ne vous en inquiétez pas : ça veut dire que la charge a pris.
+
+=== twinflame.upsell1 › DELIVERY ===
+EN: Once the work is done, I ship your charged stone to you.
+FR: Une fois le travail accompli, je vous envoie votre pierre chargée.
+
+EN: It arrives in a protective velvet pouch with a card explaining how to wake it.
+FR: Elle arrive dans une pochette de velours qui la protège, avec une carte qui vous explique comment l'éveiller.
+
+EN: When you receive it, hold it in both hands, close your eyes, and say: 'I am protected. I am transforming.'
+FR: Quand vous la recevrez, prenez-la à deux mains, fermez les yeux et dites : « Je suis protégée. Je me transforme. »
+
+EN: That phrase seals the bond between you and the stone.
+FR: Cette phrase scelle le lien entre vous et la pierre.
+
+EN: The guard holds strong for at least thirty days — longer for most women. Long enough to carry you through the window your spread describes.
+FR: La protection tient bon au moins trente jours, et plus longtemps chez la plupart des femmes. Assez longtemps pour vous porter tout au long de la période que décrit votre consultation.
+
+=== twinflame.upsell1 › OFFER ===
+EN: The Protection Ritual is {upsellPrice}, {firstName}.
+FR: Le rituel de protection coûte {upsellPrice}, {firstName}.
+
+EN: That's the ritual, and the charged stone posted to your door.
+FR: Ça comprend le rituel, et la pierre chargée envoyée chez vous par la poste.
+
+EN: Most of the women I lay a twelve for have me do both the same night. The reading tells you what's coming; this is what stands with you while it does.
+FR: La plupart des femmes pour qui je tire douze cartes me demandent de faire les deux le même soir. Les cartes vous disent ce qui arrive ; le rituel, lui, reste à vos côtés pendant ce temps.
+
+EN: Shall I put your stone on the altar tonight, beside your cards?
+FR: Voulez-vous que je pose votre pierre sur l'autel ce soir, à côté de vos cartes ?
+
+=== twinflame.upsell1 › SUCCESS ===
+EN: Good, {firstName}.
+FR: Bien, {firstName}.
+
+EN: Both are set now — your twelve, and your stone.
+FR: Les deux sont en place maintenant : vos douze, et votre pierre.
+
+EN: I'll do them together tonight. The work is better that way; I'll already be looking at you.
+FR: Je ferai les deux en même temps, ce soir. Le travail est plus juste comme ça ; je serai déjà tournée vers vous.
+
+EN: Your charged stone ships within 48 hours.
+FR: Votre pierre chargée part sous 48 heures.
+
+EN: I just need to know where to send it.
+FR: J'ai juste besoin de savoir où vous l'envoyer.
+
+=== twinflame.upsell1 › SHIPPING_CONFIRMED ===
+EN: Your stone is on its way, {firstName}.
+FR: Votre pierre est en route, {firstName}.
+
+EN: When it arrives, hold it and say: 'I am protected. I am transforming.'
+FR: Quand elle arrivera, prenez-la dans la main et dites : « Je suis protégée. Je me transforme. »
+
+EN: That seals it.
+FR: Et c'est scellé.
+
+EN: Tonight, while I work, you may feel warmth or dream vividly. That's normal. That's me.
+FR: Cette nuit, pendant que je travaille, vous sentirez peut-être de la chaleur, ou vous ferez des rêves très vifs. C'est normal. C'est moi.
+
+EN: Watch your inbox — your twelve arrive within 24 hours.
+FR: Gardez un œil sur vos e-mails : vos douze arrivent dans les 24 heures.
+
+EN: Thank you for trusting me with this, {firstName}.
+FR: Merci de m'avoir confié ça, {firstName}.
+
+EN: I'll be at the table tonight.
+FR: Cette nuit, je serai à ma table.
+
+=== twinflame.upsell1 › SOFT_DECLINE ===
+EN: I understand, {firstName}. It's your walk to make.
+FR: Je comprends, {firstName}. C'est votre chemin, c'est à vous de le parcourir.
+
+EN: Just be careful these next few weeks. That's all I'll say.
+FR: Faites simplement attention ces prochaines semaines. Je n'en dirai pas plus.
+
+EN: If something starts arriving through the side of your life while you're facing the front — you know where I am.
+FR: Si quelque chose commence à entrer dans votre vie par où vous ne regardez pas… vous savez où me trouver.
+
+EN: The stone will still be here.
+FR: La pierre sera toujours là.
+
+EN: For now, watch your inbox. Your twelve arrive within 24 hours.
+FR: En attendant, surveillez votre boîte mail. Vos douze arrivent d'ici 24 heures.
+
+EN: Take care of yourself, dear. I'll be at the table tonight.
+FR: Prenez soin de vous, ma chère. Je serai à ma table cette nuit.
+
+=== twinflame.upsell1 › chain ===
+EN: GAP
+FR: GAP
+
+EN: RISK
+FR: RISK
+
+EN: SOLUTION
+FR: SOLUTION
+
+EN: SOLUTION
+FR: SOLUTION
+
+EN: LAVA_INTRO
+FR: LAVA_INTRO
+
+EN: RITUAL
+FR: RITUAL
+
+EN: RITUAL
+FR: RITUAL
+
+EN: FEEL
+FR: FEEL
+
+EN: BUCKET
+FR: BUCKET
+
+EN: BUCKET
+FR: BUCKET
+
+EN: DELIVERY
+FR: DELIVERY
+
+EN: OFFER
+FR: OFFER
+
+=== twinflame.upsell1 › pauses ===
+EN: Go on
+FR: Continuez
+
+EN: I'm listening
+FR: Je vous écoute
+
+EN: Tell me
+FR: Dites-moi
+
+=== twinflame.upsell1 › acceptLabel ===
+EN: Yes, guard me while I wait
+FR: Oui, protégez-moi en attendant
+
+=== twinflame.upsell1 › placeholderNames ===
+EN: Friend
+FR: chère amie
+
+=== twinflame.upsell2 › PATH_A_OPEN ===
+EN: {firstName}... both are confirmed now. Your twelve, and your stone. Tonight's work is going to be a heavy one and I'm glad you're doing it properly.
+FR: {firstName}… les deux sont confirmés. Vos douze cartes, et votre pierre. Le travail de cette nuit sera lourd, et je suis contente que vous le fassiez comme il faut.
+
+EN: Your lava stone will hold your left side — your receiving side — while the spread unfolds. Nothing unwanted reaches you through that hand.
+FR: Votre pierre de lave veillera sur votre côté gauche — celui qui reçoit — pendant que les cartes se dévoilent. Par cette main, rien d'indésirable ne vous atteint.
+
+EN: But there's something I want to say before I go, and it's the last of it.
+FR: Mais il y a une chose que je veux vous dire avant de partir, et ce sera la dernière.
+
+EN: When you know what's coming... and nothing can get at you... what then?
+FR: Quand vous saurez ce qui vient… et que rien ne pourra vous atteindre… et après ?
+
+EN: Because the spread reads your future, {firstName}, and the stone guards it. Neither one of them CALLS anything toward you.
+FR: Parce que les cartes lisent votre avenir, {firstName}, et que la pierre le protège. Ni les cartes ni la pierre n'ATTIRENT quoi que ce soit vers vous.
+
+EN: A reading is about what arrives. Protection is about what doesn't. But what about what you want?
+FR: Les cartes parlent de ce qui vient. La protection, de ce qui ne vient pas. Mais ce que vous voulez, vous ?
+
+=== twinflame.upsell2 › PATH_B_OPEN ===
+EN: {firstName}... I respect your decision about the stone. Your twelve will be powerful without it, and I'll lay them just the same tonight.
+FR: {firstName}… je respecte votre choix pour la pierre. Vos douze cartes auront toute leur force sans elle, et je les disposerai ce soir exactement comme prévu.
+
+EN: But before I start — there's something in your draw I haven't said yet.
+FR: Mais avant de commencer… il y a quelque chose dans votre tirage que je ne vous ai pas encore dit.
+
+EN: It isn't about the Tower. That card gets the whole spread pointed at it, and it deserves it.
+FR: Ce n'est pas la Tour. Tout le tirage tourne autour de cette carte, et à juste titre.
+
+EN: It's about your fifth house.
+FR: C'est votre cinquième maison.
+
+=== twinflame.upsell2 › REVEAL ===
+EN: When I looked at what was coming toward you, I didn't only see the thing you have to brace for.
+FR: Quand j'ai regardé ce qui vient vers vous, je n'ai pas seulement vu ce à quoi vous devez vous préparer.
+
+EN: I saw something TRAVELLING. Already in motion, already pointed at you.
+FR: J'ai vu quelque chose EN ROUTE. Déjà en mouvement, déjà tourné vers vous.
+
+EN: The Chariot fell into your fifth house, {firstName}, and the Chariot is the card of a thing already on its way. It doesn't sit still.
+FR: Le Chariot est tombé dans votre cinquième maison, {firstName}, et le Chariot, c'est la carte de ce qui est déjà en chemin. Il ne tient pas en place.
+
+EN: It isn't a stranger, and it isn't far off.
+FR: Ce n'est pas un inconnu, et ce n'est pas loin.
+
+EN: And here is the difficulty, dear. It's moving toward you and it cannot find you yet. Not because anything is blocking it. Because you aren't giving it anything to steer by.
+FR: Et c'est là que ça coince, ma chère. Ça avance vers vous, mais ça n'arrive pas encore à vous trouver. Pas parce que quelque chose lui barre la route. Mais parce que vous ne lui donnez aucun repère pour se diriger.
+
+=== twinflame.upsell2 › PERSONALIZE ===
+EN: And if you want to know which of them matters most for your spread, {firstName}, it isn't a hard answer.
+FR: Et si vous voulez savoir laquelle de ces pierres compte le plus pour votre tirage, {firstName}, la réponse est simple.
+
+EN: Green Aventurine, for the fifth house. It's the strongest attractor on the bracelet, and yours is the one thing in this reading that's already travelling.
+FR: L'aventurine verte, pour la cinquième maison. C'est la pierre du bracelet qui a le plus de force d'attraction, et ce qu'annonce votre cinquième maison, c'est la seule chose de votre tirage qui soit déjà en route.
+
+EN: Then Amethyst — because what's coming arrives on an ordinary day in ordinary clothes, and the whole difficulty is noticing it.
+FR: Ensuite l'améthyste… parce que ce qui vient arrivera un jour comme un autre, sous des dehors tout simples, et toute la difficulté, c'est de le reconnaître.
+
+EN: And Tiger's Eye for your second house, which pays inside two months and won't wait politely while you think it over.
+FR: Et l'œil-de-tigre pour votre deuxième maison, qui porte ses fruits d'ici deux mois et n'attendra pas sagement que vous y réfléchissiez.
+
+=== twinflame.upsell2 › GAP ===
+EN: Your twelve will tell you what's coming. That I promise you.
+FR: Vos douze maisons vous éclaireront sur ce qui se prépare. Ça, je vous le dis.
+
+EN: But being told a thing is on its way isn't the same as being findable when it gets here, {firstName}.
+FR: Mais savoir qu'une chose arrive, ce n'est pas pareil que d'être là où elle peut vous trouver le moment venu, {firstName}.
+
+EN: You can know the room it comes through. You can guard the door it comes through. If you're putting nothing out, it still has to find you by luck.
+FR: Vous pouvez connaître la pièce par laquelle elle entrera. Vous pouvez garder la porte par laquelle elle passera. Si vous n'envoyez aucun signal, il lui faudra encore compter sur la chance pour vous trouver.
+
+EN: And the Chariot warns about exactly this. A thing arriving and a thing recognised are two different events.
+FR: Et le Chariot met en garde précisément contre ça. Une chose qui arrive et une chose qu'on reconnaît, ce sont deux événements différents.
+
+EN: You already know the difference. You've had things pass close by before and only recognised them afterwards, once they were somebody else's.
+FR: Cette différence, vous la connaissez déjà. Il vous est déjà arrivé de voir des choses passer tout près, et de ne les reconnaître qu'après, une fois qu'elles appartenaient à quelqu'un d'autre.
+
+EN: I don't want your fifth house to be one of those.
+FR: Je ne veux pas que votre cinquième maison en fasse partie.
+
+=== twinflame.upsell2 › INTRODUCE ===
+EN: So I made something for exactly this moment.
+FR: Alors j'ai préparé quelque chose pour ce moment précis.
+
+EN: Not for protection. Not for reading. For being found.
+FR: Ni pour vous protéger, ni pour lire l'avenir. Pour que l'on vous trouve.
+
+EN: A bracelet of eight stones, each one chosen for what it draws toward you.
+FR: Un bracelet de huit pierres, chacune choisie pour ce qu'elle attire vers vous.
+
+EN: I call it a Manifestation Bracelet, and I only offer it to women whose spread says something is already moving.
+FR: Je l'appelle le bracelet de manifestation, et je ne le propose qu'aux femmes dont la consultation montre que quelque chose bouge déjà.
+
+EN: Yours does, {firstName}. It's sitting in your fifth house.
+FR: C'est votre cas, {firstName}. Ça se joue dans votre cinquième maison.
+
+=== twinflame.upsell2 › STONES ===
+EN: Eight stones, {firstName}. Each one pulls a different piece of it toward you.
+FR: Huit pierres, {firstName}. Chacune fait venir à vous une autre part de ce que vous attendez.
+
+EN: Green Aventurine — the luck stone. It's the most powerful attractor I've ever worked with. This one opens doors. New connections. Unexpected opportunities. The things you've been asking for... this stone helps them find you.
+FR: L'aventurine verte : la pierre de la chance. De toutes les pierres avec lesquelles j'ai travaillé, c'est celle qui attire le plus fort. Celle-ci ouvre des portes. De nouveaux liens. Des occasions inattendues. Ce que vous demandez… cette pierre aide à le faire venir jusqu'à vous.
+
+EN: Citrine — the merchant's stone. It's been carried by traders and seekers of abundance for centuries. It doesn't just attract wealth... it attracts the confidence to receive it. The feeling that you deserve what's coming.
+FR: La citrine : la pierre des marchands. Depuis des siècles, les commerçants et celles et ceux qui cherchent l'abondance la portent sur eux. Elle n'attire pas seulement la richesse… elle attire aussi la confiance qu'il faut pour la recevoir. Le sentiment que vous méritez ce qui arrive.
+
+EN: Amethyst — your intuition amplifier. Your second house pays inside two months and your fifth is already moving, and both of those arrive as small signs before they arrive as events. This stone helps you SEE them.
+FR: L'améthyste : elle amplifie votre intuition. Votre deuxième maison porte ses fruits d'ici deux mois, et votre cinquième bouge déjà. Dans les deux cas, ça s'annonce par de petits signes avant de devenir des événements. Cette pierre vous aide à les VOIR.
+
+EN: Tiger's Eye — the stone of bold action. It attracts the opportunities that require courage, the ones you'd normally hesitate on. Your Wheel rewards a quick answer and punishes a slow one; this is the stone for that.
+FR: L'œil-de-tigre : la pierre de l'audace. Elle attire les occasions qui demandent du courage, celles devant lesquelles vous hésiteriez d'habitude. Votre Roue de Fortune récompense une réponse rapide et sanctionne la lenteur ; c'est la pierre qu'il vous faut pour ça.
+
+EN: And four more working together — Clear Quartz to amplify every intention you set... Hematite to ground your manifestations into physical reality... Pyrite to broadcast abundance frequency outward... and Malachite to pull transformation and growth toward you like a magnet.
+FR: Et quatre autres qui travaillent ensemble : le cristal de roche, pour amplifier chaque intention que vous formulez… l'hématite, pour que vos souhaits prennent forme dans la réalité… la pyrite, pour diffuser autour de vous la fréquence de l'abondance… et la malachite, pour attirer vers vous la transformation et l'épanouissement, comme un aimant.
+
+EN: Eight stones. Eight signals. All tuned to you tonight, while your twelve are in front of me.
+FR: Huit pierres. Huit signaux. Toutes réglées sur vous ce soir, pendant que j'ai vos douze maisons sous les yeux.
+
+=== twinflame.upsell2 › RITUAL_INSTRUCTION ===
+EN: You'll wear this on your right wrist, {firstName}. Always the right.
+FR: Vous le porterez au poignet droit, {firstName}. Toujours le droit.
+
+EN: Your right side is your broadcasting side. It's how your energy goes out into the world — into every room you enter, every person you meet, every intention you set.
+FR: Votre côté droit, c'est celui qui émet. C'est par là que votre énergie part vers le monde… dans chaque pièce où vous entrez, vers chaque personne que vous rencontrez, dans chaque intention que vous posez.
+
+EN: The bracelet amplifies that broadcast. It takes the frequency of what you want and pushes it out further, stronger, clearer... so the thing already travelling toward you has something to steer by.
+FR: Le bracelet amplifie ce que vous émettez. Il prend la fréquence de ce que vous désirez et la porte plus loin, plus fort, plus clairement… pour que ce qui est déjà en route vers vous ait un cap à suivre.
+
+EN: Right now, you're whispering. With this, you'll be speaking at full volume.
+FR: Pour l'instant, vous murmurez. Avec lui, vous parlerez à pleine voix.
+
+=== twinflame.upsell2 › RITUAL_PATH_A_EXTRA ===
+EN: And with your lava stone on your left, filtering what comes IN... and the manifestation bracelet on your right, amplifying what goes OUT... you'll have a complete circuit. Receiving and broadcasting in perfect harmony.
+FR: Et avec votre pierre de lave au poignet gauche, qui filtre ce qui ENTRE… et le bracelet de manifestation au poignet droit, qui amplifie ce qui SORT… le circuit sera complet. Vous recevrez et vous émettrez en parfaite harmonie.
+
+=== twinflame.upsell2 › WHAT_RECEIVE ===
+EN: I attune each stone to you tonight, while your twelve are in front of me. By the time the bracelet reaches you, it already carries what your spread is pointed at.
+FR: J'accorde chaque pierre à votre énergie ce soir, pendant que vos douze cartes sont devant moi. Quand le bracelet vous parviendra, il portera déjà en lui ce que vos cartes annoncent.
+
+EN: You'll also receive a manifestation guide — a daily 3-minute ritual to wake the bracelet each morning. It's simple. But my women tell me it's the most powerful part of their day.
+FR: Vous recevrez aussi un guide de manifestation : un petit rituel de 3 minutes, chaque matin, pour réveiller le bracelet. C'est simple. Mais les femmes que j'accompagne me disent que c'est le moment le plus puissant de leur journée.
+
+EN: Most of them start noticing shifts within the first week. Small things at first — a feeling, a coincidence, a conversation that seems too perfectly timed. Then bigger.
+FR: La plupart commencent à sentir des changements dès la première semaine. De petites choses d'abord… une impression, une coïncidence, une conversation qui tombe un peu trop bien. Puis de plus grandes.
+
+EN: I'm not going to ask whether you're ready, {firstName}. Your fifth house has already answered that.
+FR: Je ne vais pas vous demander si vous êtes prête, {firstName}. Votre cinquième maison a déjà répondu.
+
+=== twinflame.upsell2 › SOCIAL_PROOF ===
+EN: I've sent these to hundreds of seekers now. The ones who wear them daily... their stories still give me chills.
+FR: J'en ai déjà envoyé à des centaines de personnes en quête de réponses. Celles qui les portent chaque jour… leurs histoires me donnent encore des frissons.
+
+EN: They don't just tell me something changed. They tell me everything changed. Like the universe finally heard them.
+FR: Elles ne me disent pas seulement que quelque chose a changé. Elles me disent que tout a changé. Comme si l'Univers les avait enfin entendues.
+
+=== twinflame.upsell2 › PRICE ===
+EN: The Manifestation Bracelet, fully charged and attuned to your desire, is $47. Shipped directly to you.
+FR: Le bracelet de manifestation, entièrement chargé et accordé à votre désir, est à 47 €. Il est expédié directement chez vous.
+
+EN: Same 30-day guarantee. If you don't feel the shift... if nothing starts moving toward you... every penny back.
+FR: La même garantie de remboursement de 30 jours. Si vous ne sentez pas le changement… si rien ne commence à venir vers vous… je vous rembourse jusqu'au dernier centime.
+
+EN: I've never had anyone return one.
+FR: Personne ne m'en a jamais renvoyé un.
+
+=== twinflame.upsell2 › URGENCY ===
+EN: I can only attune the stones while I have your twelve in front of me, {firstName}. Once I close the spread tonight, the window to charge them to you is gone.
+FR: Je ne peux accorder les pierres que tant que vos douze cartes sont devant moi, {firstName}. Une fois le tirage refermé ce soir, il ne sera plus possible de les charger pour vous.
+
+EN: Your reading will be powerful either way. I promise you that.
+FR: Votre lecture aura toute sa force dans tous les cas. Ça, je vous le promets.
+
+EN: But if you want to be findable when the fifth house arrives — this is the hour for it.
+FR: Mais si vous voulez qu'on puisse vous trouver quand la cinquième maison arrivera… c'est le moment.
+
+=== twinflame.upsell2 › DOWNSELL ===
+EN: {firstName}... I hear you.
+FR: {firstName}… je vous comprends.
+
+EN: Let me do something I don't normally do.
+FR: Je vais faire quelque chose que je ne fais pas d'habitude.
+
+EN: I have a bracelet that's already been cleansed and prepared — it just hasn't been attuned to anyone yet. It won't carry the full charge of tonight the way a fresh one would...
+FR: J'ai un bracelet déjà purifié et préparé, mais il n'est encore lié à personne. Il ne portera pas toute la charge de ce soir, comme le ferait un bracelet tout juste préparé pour vous…
+
+EN: But I can still connect it to you before I begin. It won't be as deeply bonded to your own spread, but the stones themselves are powerful attractors on their own.
+FR: Mais je peux quand même le relier à vous avant de commencer. Il ne sera pas aussi profondément lié à votre consultation, mais les pierres, à elles seules, ont un grand pouvoir d'attraction.
+
+EN: I can send it to you for $30 instead. Same eight stones. Same work. Just prepared differently.
+FR: Au lieu de ça, je peux vous l'envoyer pour 30 €. Les huit mêmes pierres, le même travail. Il est juste préparé autrement.
+
+EN: That's the lowest I can go, dear. The stones alone cost me nearly that.
+FR: Je ne peux pas descendre plus bas, ma chère. Rien que les pierres me coûtent presque ce prix-là.
+
+=== twinflame.upsell2 › SUCCESS ===
+EN: Good, {firstName}.
+FR: Très bien, {firstName}.
+
+EN: Your Manifestation Bracelet will be attuned tonight, while your twelve are in front of me.
+FR: Votre bracelet de manifestation sera accordé ce soir, pendant que vos douze cartes sont devant moi.
+
+EN: Eight stones, each carrying what your spread is pointed at.
+FR: Huit pierres, et chacune porte en elle ce que vos cartes annoncent.
+
+EN: It ships within 48 hours.
+FR: Il sera expédié sous 48 heures.
+
+=== twinflame.upsell2 › SUCCESS_HAS_SHIPPING ===
+EN: Good, {firstName}.
+FR: Très bien, {firstName}.
+
+EN: Your Manifestation Bracelet will be attuned tonight, while your twelve are in front of me.
+FR: Votre bracelet de manifestation sera accordé ce soir, pendant que vos douze cartes sont devant moi.
+
+EN: Eight stones, each carrying what your spread is pointed at.
+FR: Huit pierres, et chacune porte en elle ce que vos cartes annoncent.
+
+EN: I'll send it to the same address as your stone.
+FR: Je l'enverrai à la même adresse que votre pierre.
+
+=== twinflame.upsell2 › SUCCESS_NEEDS_SHIPPING ===
+EN: Good, {firstName}.
+FR: Très bien, {firstName}.
+
+EN: Your Manifestation Bracelet will be attuned tonight, while your twelve are in front of me.
+FR: Votre bracelet de manifestation sera accordé ce soir, pendant que vos douze cartes sont devant moi.
+
+EN: Eight stones, each carrying what your spread is pointed at.
+FR: Huit pierres, et chacune porte en elle ce que votre tirage annonce.
+
+EN: It ships within 48 hours.
+FR: Il part sous 48 heures.
+
+EN: I just need to know where to send it.
+FR: J'ai juste besoin de savoir où vous l'envoyer.
+
+=== twinflame.upsell2 › SHIPPING_CONFIRMED ===
+EN: Your Manifestation Bracelet is on its way, {firstName}.
+FR: Votre bracelet de manifestation est en route, {firstName}.
+
+EN: Remember — wear it on your right wrist. Always the right.
+FR: N'oubliez pas : portez-le au poignet droit. Toujours le droit.
+
+EN: Each morning, hold it and set your intention for the day. Three minutes. That's all it takes.
+FR: Chaque matin, prenez-le dans la main et posez votre intention pour la journée. Trois minutes. Il n'en faut pas plus.
+
+EN: Watch your inbox — your twelve arrive within 24 hours.
+FR: Surveillez votre boîte mail : vos douze arrivent dans les 24 heures.
+
+EN: Thank you for trusting me with this, {firstName}.
+FR: Merci de m'avoir confié ça, {firstName}.
+
+EN: I'll be at the table tonight.
+FR: Je serai à ma table ce soir.
+
+=== twinflame.upsell2 › SOFT_DECLINE ===
+EN: I understand, {firstName}. Your twelve alone are a heavy night's work.
+FR: Je comprends, {firstName}. Vos douze cartes, à elles seules, me demandent déjà une longue nuit de travail.
+
+EN: The stones are patient. If you ever want to be findable, I'll be here.
+FR: Les pierres savent attendre. Si un jour vous voulez qu'on puisse vous trouver, je serai là.
+
+EN: Watch your inbox — your reading arrives within 24 hours.
+FR: Surveillez votre boîte mail : votre lecture arrive sous 24 heures.
+
+EN: Take care, dear. I start soon.
+FR: Prenez soin de vous, ma chère. Je commence bientôt.
+
+=== twinflame.upsell2 › chain ===
+EN: MANIFEST_REVEAL
+FR: MANIFEST_REVEAL
+
+EN: MANIFEST_REVEAL
+FR: MANIFEST_REVEAL
+
+EN: GAP
+FR: GAP
+
+EN: INTRODUCE
+FR: INTRODUCE
+
+EN: INTRODUCE
+FR: INTRODUCE
+
+EN: STONES
+FR: STONES
+
+EN: MANIFEST_PERSONALIZE
+FR: MANIFEST_PERSONALIZE
+
+EN: MANIFEST_PERSONALIZE
+FR: MANIFEST_PERSONALIZE
+
+EN: RITUAL_INSTRUCTION
+FR: RITUAL_INSTRUCTION
+
+EN: WHAT_RECEIVE
+FR: WHAT_RECEIVE
+
+EN: SOCIAL_PROOF
+FR: SOCIAL_PROOF
+
+EN: SOCIAL_PROOF
+FR: SOCIAL_PROOF
+
+EN: PRICE
+FR: PRICE
+
+EN: URGENCY
+FR: URGENCY
+
+=== twinflame.upsell2 › pauses ===
+EN: Go on
+FR: Continuez
+
+EN: I'm listening
+FR: Je vous écoute
+
+EN: Tell me
+FR: Dites-moi
+
+=== twinflame.upsell2 › downsellDeclineLabel ===
+EN: No thanks, just my twelve
+FR: Non merci, juste mes douze
+
+=== twinflame.upsell2 › placeholderNames ===
+EN: Friend
+FR: chère amie

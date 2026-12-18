@@ -27,6 +27,7 @@
 // valid. One definition, imported.
 export type { BackendOfferKey } from '@shared/backendOffers';
 import type { BackendOffer, BackendOfferKey } from '@shared/backendOffers';
+import type { LocaleCode } from '@shared/locales';
 
 export interface BackendOfferListing {
   /** The deck's number for the offer, as every doc cites it. */
@@ -262,16 +263,22 @@ export function purchaseTags(offer: BackendOfferKey, bumpPurchased = false): str
 export function purchaseListWrites(
   offer: BackendOfferKey,
   bumpPurchased = false,
+  // The order's resolved locale. Undefined/'en' → English list ids, byte-identical to
+  // today. A localized Twin Flame order routes the reading + bump writes to that
+  // language's lists (ONLY the list id changes; tags/fields are untouched).
+  locale?: LocaleCode,
 ): BackendListWrite[] {
   const listing = BACKEND_OFFERS[offer];
-  const readingListId = listing.initialListId || process.env.AWEBER_BE_CUSTOMER_LIST_ID || '';
+  const englishReadingListId =
+    listing.initialListId || process.env.AWEBER_BE_CUSTOMER_LIST_ID || '';
+  const readingListId = localizedBackendListId(offer, 'customer', locale, englishReadingListId);
   const writes: BackendListWrite[] = [
     { listId: readingListId, tags: [BE_CUSTOMER_TAG, listing.tag], role: 'initial' },
   ];
   if (bumpPurchased && listing.bumpTag) {
     if (listing.bumpListId) {
       writes.push({
-        listId: listing.bumpListId,
+        listId: localizedBackendListId(offer, 'bump', locale, listing.bumpListId),
         tags: [BE_CUSTOMER_TAG, listing.tag, listing.bumpTag],
         role: 'bump',
       });
@@ -390,4 +397,74 @@ export function deliveredTag(offer: BackendOfferKey): string | undefined {
  *  offer has no shipped Campaign configured (every offer except 09 today). */
 export function shippedTag(offer: BackendOfferKey): string | undefined {
   return BACKEND_OFFERS[offer].shippedTag;
+}
+
+// ── Localized AWeber lists: Twin Flame only ───────────────────────────────────
+// A localized Twin Flame buyer lands on the language's OWN AWeber lists, not the
+// English ones, so her thank-you / delivery / upsell Campaigns send in her language.
+// ⛔ ONLY the LIST ID changes by locale — every tag, the order_id field and all other
+// behaviour stay exactly as English. Confirmed by Pauline 2026-12-18.
+//
+// 🔴 Twin Flame is the ONLY offer with localized lists. Every other backend offer has
+//    no translation, so its buyers stay on the English lists regardless of locale, and
+//    an English (absent / "en") locale ALWAYS returns today's exact English ids — the
+//    English path is byte-identical.
+//
+// ⚠ These lists are created BY HAND in AWeber's web UI, like every other list on this
+//    account; these are the ids they were given. Add locales here as they launch.
+
+/** The AWeber-write role a localized list id is keyed by. */
+export type LocalizedListRole = 'customer' | 'bump' | 'upsell1' | 'upsell2';
+
+/** The localized Twin Flame lists, keyed by locale then by role. English is NOT here:
+ *  the English ids live on BACKEND_OFFERS / BACKEND_UPSELLS and are the fallback. */
+const LOCALIZED_TWIN_FLAME_LISTS: Partial<
+  Record<LocaleCode, Record<LocalizedListRole, string>>
+> = {
+  'fr-FR': { customer: '6991240', bump: '6991242', upsell1: '6991243', upsell2: '6991244' },
+  'es-US': { customer: '6991245', bump: '6991246', upsell1: '6991248', upsell2: '6991249' },
+};
+
+/** The English list id for a Twin Flame role — today's exact ids, from the shared config. */
+function englishTwinFlameListId(role: LocalizedListRole): string {
+  switch (role) {
+    case 'customer':
+      return BACKEND_OFFERS['twin-flame'].initialListId!;
+    case 'bump':
+      return BACKEND_OFFERS['twin-flame'].bumpListId!;
+    case 'upsell1':
+      return BACKEND_UPSELLS.be_protection_ritual.listId;
+    case 'upsell2':
+      return BACKEND_UPSELLS.be_bracelet.listId;
+  }
+}
+
+/**
+ * The AWeber list id for a Twin Flame write in a given locale.
+ *
+ * Returns the locale's own list when offer==='twin-flame' AND the locale has localized
+ * lists (fr-FR / es-US); otherwise the English id — which covers English (en / absent),
+ * every non-twin-flame offer, and any unknown locale. English is byte-identical to today.
+ *
+ * Returns `undefined` only when the offer is twin-flame but `englishId` is undefined
+ * (i.e. Twin Flame has no English id for that role — it always does, but this keeps the
+ * fallback honest for a caller that passes no English id to override).
+ */
+export function localizedBackendListId(
+  offer: BackendOfferKey,
+  role: LocalizedListRole,
+  locale: LocaleCode | undefined,
+  englishId?: string,
+): string {
+  const fallback = englishId ?? englishTwinFlameListId(role);
+  if (offer !== 'twin-flame' || !locale || locale === 'en') return fallback;
+  return LOCALIZED_TWIN_FLAME_LISTS[locale]?.[role] ?? fallback;
+}
+
+/** The product→upsell-role map (be_protection_ritual → upsell1, be_bracelet → upsell2).
+ *  Null for any other product (08 audio, 12 citrine), which has no localized list. */
+export function localizedUpsellRole(productKey: string): 'upsell1' | 'upsell2' | null {
+  if (productKey === 'be_protection_ritual') return 'upsell1';
+  if (productKey === 'be_bracelet') return 'upsell2';
+  return null;
 }
