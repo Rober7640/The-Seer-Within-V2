@@ -8,7 +8,8 @@ const notLive = (Object.keys(LOCALES) as LocaleCode[]).filter((c) => !LOCALES[c]
 
 describe("preview hosts", () => {
   it("the development site is the only preview host", () => expect(PREVIEW_HOSTS).toEqual([DEV_SITE]));
-  it("there are locales waiting for go-live", () => expect(notLive.length).toBeGreaterThan(0));
+  // Every locale is live as of 2026-12-18 (Italian); the loop below guards the next one added with live: false.
+  it("every not-live locale is listed in LOCALES", () => notLive.forEach((c) => expect(LOCALES[c].live).toBe(false)));
   for (const code of notLive) {
     it(`${code}: served on the development site`, () => expect(localeServable(code, { dev: false, hostname: DEV_SITE })).toBe(true));
     it(`${code}: served by the local dev server`, () => expect(localeServable(code, { dev: true })).toBe(true));

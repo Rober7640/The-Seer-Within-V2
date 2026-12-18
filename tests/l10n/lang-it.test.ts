@@ -24,15 +24,15 @@ const verdict = (text: string, locale: "en" | "it-IT" = IT) => {
 };
 
 describe("it-IT locale", () => {
-  it("is euros, Italy, not live, alone lander only", () => {
+  it("is euros, Italy, live, alone lander only", () => {
     const d = LOCALES[IT];
     expect(d.market).toEqual({ country: "IT", currency: "eur", stripeLocale: "it", intl: "it-IT", hotlineCountry: "IT" });
-    expect(d.live).toBe(false);
+    expect(d.live).toBe(true);
     expect(d.serves?.tarotHooks).toEqual(["cards-meant-alone"]);
     expect(FIXED_EURO_LOCALES).toContain(IT);
   });
-  it("is never served on production before G3", () => {
-    expect(localeServable(IT, { dev: false, hostname: "www.theseerwithin.com" })).toBe(false);
+  it("is served on production after G3 (live 2026-12-18)", () => {
+    expect(localeServable(IT, { dev: false, hostname: "www.theseerwithin.com" })).toBe(true);
     expect(localeServable(IT, { dev: true })).toBe(true);
   });
 });

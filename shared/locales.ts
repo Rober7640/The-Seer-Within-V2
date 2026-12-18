@@ -128,7 +128,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     live: true,
   },
   // Italian for women in Italy: euros, Italian crisis lines, the /fb-tarot alone lander
-  // only (Lewis 2026-12-17, local build). NOT live: the dev server and preview host only.
+  // only (Lewis 2026-12-17). Live on www since 2026-12-18 (Lewis OK, after the dev test purchase).
   "it-IT": {
     code: "it-IT",
     param: "it",
@@ -139,7 +139,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     market: { country: "IT", currency: "eur", stripeLocale: "it", intl: "it-IT", hotlineCountry: "IT" },
     suffix: { product: " - IT", aweber: "-it" },
     serves: { funnels: ["tarot"], paths: ["/privacy", "/terms", "/refund"], tarotHooks: ["cards-meant-alone"] },
-    live: false,
+    live: true,
   },
 };
 
