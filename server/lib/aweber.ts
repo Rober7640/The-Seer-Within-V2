@@ -7,6 +7,8 @@ import {
   backendUpsellFor,
   deliveredTag,
   initialListId,
+  localizedBackendListId,
+  localizedUpsellRole,
   purchaseListWrites,
   shippedTag,
   upsellPurchaseTags,
@@ -894,6 +896,10 @@ interface BackendCustomerParams {
    *  delivery emails merge. Omitted for offers that don't use them; the bump list never
    *  gets them (it has no campaign). */
   contentFields?: Record<string, string>;
+  /** The order's resolved locale (from `metadata.locale`). Undefined/'en' → English
+   *  lists, byte-identical to today. A localized Twin Flame order lands on that
+   *  language's reading + bump lists (list id only — tags/fields unchanged). */
+  locale?: LocaleCode;
 }
 
 interface BackendDeliveredParams {
@@ -1028,8 +1034,9 @@ export async function addBackendCustomer(
   const contentFields = params.contentFields ?? {};
 
   // A purchase can produce more than one write — the reading list always, and a
-  // separate order-bump list when she took the bump.
-  const writes = purchaseListWrites(params.offer, params.bumpPurchased);
+  // separate order-bump list when she took the bump. A localized order's writes go to
+  // that language's lists (Twin Flame only; English/absent locale = today's lists).
+  const writes = purchaseListWrites(params.offer, params.bumpPurchased, params.locale);
   let firstError: string | undefined;
   for (const write of writes) {
     const isInitial = write.role === 'initial';
@@ -1215,6 +1222,10 @@ export async function addBackendUpsellCustomer(params: {
    *  `m8_question` + `m8_hours`). ⛔ Only fields that exist ON THAT LIST. Omitted for
    *  offers whose upsell list has no custom fields. */
   contentFields?: Record<string, string>;
+  /** The order's resolved locale (inherited off the booking session's `metadata.locale`).
+   *  Undefined/'en' → the English upsell list, byte-identical to today. A localized Twin
+   *  Flame upsell lands on that language's U1/U2 list (list id only). */
+  locale?: LocaleCode;
 }): Promise<{ success: boolean; error?: string }> {
   const listing = backendUpsellFor(params.productKey);
   if (!listing) {
@@ -1223,6 +1234,14 @@ export async function addBackendUpsellCustomer(params: {
     });
     return { success: false, error: `unknown upsell product: ${params.productKey}` };
   }
+
+  // Twin Flame's upsells (be_protection_ritual → upsell1, be_bracelet → upsell2) route to
+  // the order's language list when localized; English/absent locale, any other offer, or
+  // any other upsell product (08 audio, 12 citrine) keep this upsell's own English list.
+  const upsellRole = localizedUpsellRole(params.productKey);
+  const listId = upsellRole
+    ? localizedBackendListId(params.offer, upsellRole, params.locale, listing.listId)
+    : listing.listId;
 
   // Only offers whose lists carry an order-id field get one here (08 Marcus's audio
   // list). Others keep no custom fields, as their upsell lists have none. The audio
@@ -1235,7 +1254,7 @@ export async function addBackendUpsellCustomer(params: {
 
   return writeBackendCustomer({
     label: `BE upsell (${listing.name})`,
-    listId: listing.listId,
+    listId,
     email: params.email,
     name: params.firstName,
     customFields,

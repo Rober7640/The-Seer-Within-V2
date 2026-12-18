@@ -13,6 +13,7 @@ import {
   type TeaCup,
 } from '@shared/backendOffers';
 import { addBackendCustomer } from './aweber';
+import { resolveLocale, type LocaleCode } from '@shared/locales';
 import { getStripe } from './stripeAccount';
 import { BE_04_BOOKING_EVENT, BE_04_PRICE_KEY, logBeBookingConversion } from './experiments';
 import logger from './logger';
@@ -70,6 +71,9 @@ interface BackendSessionMeta {
   /** 08 backstop only — the intake row is the source; these are read when it is missing. */
   editionId?: string;
   editionVersion?: string;
+  /** The order's language, stamped by /api/backend/checkout (localeMetadata). Absent on an
+   *  English order; 'fr-FR'/'es-US' route a localized Twin Flame order to its own lists. */
+  locale?: string;
 }
 
 /**
@@ -185,6 +189,9 @@ export async function recordBackendOrder(
   session: Stripe.Checkout.Session,
 ): Promise<BeOrder | null> {
   const metadata = (session.metadata || {}) as BackendSessionMeta;
+  // The order's language, stamped on the booking session's metadata by /api/backend/checkout
+  // (localeMetadata). Undefined/'en' for an English order → English lists, unchanged.
+  const locale = resolveLocale(metadata.locale);
   const offer = backendOfferForStripeProduct(metadata.product);
   if (!offer) {
     logger.warn('recordBackendOrder: not a backend product, ignoring', {
@@ -328,6 +335,9 @@ export async function recordBackendOrder(
         offer: offer.key,
         stripeOrderId: session.id,
         bumpPurchased,
+        // Even on the DB-write-failed fallback, a localized order still lands on her
+        // language's list. Undefined → English, unchanged.
+        locale,
       }).catch((awErr) =>
         logger.error('be_order: fallback customer-list write ALSO failed — buyer paid, ' +
           'no row and no email', {
@@ -374,7 +384,7 @@ export async function recordBackendOrder(
   //    be_orders.fulfilment_note — the order is recorded and she is emailed regardless.
   if (be08) row = await fulfilBe08OnPayment(row, session.id, be08);
 
-  return writeToCustomerList(row, offer);
+  return writeToCustomerList(row, offer, locale);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -691,6 +701,10 @@ async function teaReading04ContentFields(row: BeOrder): Promise<Record<string, s
 export async function writeToCustomerList(
   row: BeOrder,
   offer?: BackendOffer,
+  // The order's resolved locale (from the booking session's `metadata.locale`). Undefined
+  // or 'en' → the English lists, byte-identical to today. A localized Twin Flame order
+  // routes to that language's lists (ONLY the list id changes; tags/fields are unchanged).
+  locale?: LocaleCode,
 ): Promise<BeOrder> {
   if (row.customerListWrittenAt) return row;
 
@@ -731,6 +745,9 @@ export async function writeToCustomerList(
     // ⚠ Sent only when that screen exists — see `entryPath` in shared/backendOffers.ts.
     entryUrl: entryUrlFor(listing, row),
     contentFields,
+    // The order's language, so a localized Twin Flame buyer lands on her language's
+    // lists. Undefined → English, byte-identical to today.
+    locale,
   }).catch((err) => ({
     success: false as const,
     error: err instanceof Error ? err.message : 'unknown error',
