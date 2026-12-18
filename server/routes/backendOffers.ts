@@ -47,7 +47,7 @@ import logger from '../lib/logger';
 // today. A non-English order (today: French/Spanish Twin Flame) charges in its market
 // currency and carries metadata.locale so n8n routes it to that language's reading flow.
 import { localeMetadata, requestCurrency, requestStripeLocale } from '../lib/locale';
-import { resolveLocale } from '@shared/locales';
+import { resolveLocale, type LocaleCode } from '@shared/locales';
 
 // Stripe Checkout for the one-time backend offers (02 Twin Flame, 03 Judgement Day, …).
 //
@@ -1341,7 +1341,20 @@ router.get('/order/:sessionId', async (req: Request, res: Response) => {
       if (belongsElsewhere(existing.offer)) {
         return res.status(404).json({ error: 'Order not found.' });
       }
-      const row = await writeToCustomerList(existing);
+      // The retry write (only acts if the webhook's write failed) must still route a
+      // localized order to her language's lists. The be_orders row holds no locale, so
+      // read it off the booking session — only when there is a write still to do.
+      let retryLocale: LocaleCode | undefined;
+      if (!existing.customerListWrittenAt) {
+        const stripe = getStripe();
+        if (stripe) {
+          retryLocale = await stripe.checkout.sessions
+            .retrieve(sessionId)
+            .then((s) => resolveLocale(s.metadata?.locale))
+            .catch(() => undefined);
+        }
+      }
+      const row = await writeToCustomerList(existing, undefined, retryLocale);
       const shipment = collectsShipping(row.offer)
         ? await ensureBackendShipment({
             sessionId,

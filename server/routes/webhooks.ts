@@ -1042,6 +1042,9 @@ router.post('/stripe', async (req: Request, res: Response) => {
             firstName: metadata.firstName,
             productKey: beUpsell.productKey,
             offer,
+            // The order's language (inherited onto the upsell PI/session metadata), so a
+            // localized Twin Flame upsell lands on her language's U1/U2 list. Absent → English.
+            locale: resolveLocale(metadata.locale),
             // The booking session id, so the audio write carries the same order_id as
             // the reading/bump writes (offers with an orderIdField — 08 Marcus).
             orderId: metadata.originalSession,
@@ -1321,6 +1324,9 @@ router.post('/stripe', async (req: Request, res: Response) => {
           firstName: metadata.firstName,
           productKey: beUpsell.productKey,
           offer,
+          // The order's language (inherited onto the upsell PI metadata), so a localized
+          // Twin Flame upsell lands on her language's U1/U2 list. Absent → English.
+          locale: resolveLocale(metadata.locale),
           // Booking session id (the 1-click charge stamps it as originalSession), so the
           // audio write shares one order_id with the reading/bump writes (08 Marcus).
           orderId: metadata.originalSession,

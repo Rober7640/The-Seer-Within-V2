@@ -128,7 +128,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     register: "tú",
     market: { country: "US", currency: "usd", stripeLocale: "es-419", intl: "es-US", hotlineCountry: "US" },
     suffix: { product: " - ES", aweber: "-es" },
-    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"] },
+    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"], backendOffers: ["/tarot/twin-flame"] },
     live: false,
   },
   // Italian for women in Italy: euros, Italian crisis lines, the /fb-tarot alone lander
