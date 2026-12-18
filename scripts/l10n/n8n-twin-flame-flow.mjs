@@ -109,8 +109,8 @@ const LOCALES = {
     path: "twin-flame-fulfilment-es", date: "es-US", file: "lectura-twin-flame-",
     tag: "twin_flame_reading_ready_es", field: "twin_flame_reading_url_es",
     paperA4: false, lang: "es",
-    // ⚠️ CONFIRM: a dedicated Spanish AWeber list id (English uses 6972552). Placeholder below.
-    listId: null,
+    // Spanish customer/reading list (theseerwithin_be_customer_es) — Pauline 2026-12-18.
+    listId: "6991245",
     voiceBlock: ES(MARKERS, MOVES_HOUSE, 'Sign the colophon/close as Evelyn, in Spanish.'),
     // The HTML builder (node 10) English headers/labels to swap into Spanish:
     pdfMain: [
@@ -146,8 +146,8 @@ const LOCALES = {
     path: "twin-flame-fulfilment-fr", date: "fr-FR", file: "etude-twin-flame-",
     tag: "twin_flame_reading_ready_fr", field: "twin_flame_reading_url_fr",
     paperA4: true, lang: "fr",
-    // ⚠️ CONFIRM: a dedicated French AWeber list id (English uses 6972552). Placeholder below.
-    listId: null,
+    // French customer/reading list (theseerwithin_be_customer_fr) — Pauline 2026-12-18.
+    listId: "6991240",
     voiceBlock: FR(MARKERS, MOVES_HOUSE, 'Sign the colophon/close as Evelyn, in French.'),
     pdfMain: [
       ['content: "Your twelve · " counter(page)', 'content: "Vos douze · " counter(page)'],
