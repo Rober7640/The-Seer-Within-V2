@@ -239,3 +239,25 @@ export const CHAT_RESUME = {
     "I've been holding it for you. The offer still stands, and I have not started yet.",
   ],
 } as const;
+
+// ─── One manifest for localization ──────────────────────────────────────────
+// Every customer-facing booking string, gathered so the two treatments read their
+// copy through a single pick("twinflame.booking", TWIN_FLAME_BOOKING) data twin
+// (registered in localize/twins.json). pick() returns this object UNCHANGED for an
+// English visitor — byte-identical to importing the consts directly — and overlays
+// the translated strings key-by-key for a French/Spanish visitor. ⛔ The price
+// CONSTANTS are deliberately NOT here: they are numbers the server charges from, not
+// copy, and must never be "translated". The in-copy prices (e.g. "$35.00" inside a
+// statement) ride along as ordinary strings and are rewritten by the translation.
+export const TWIN_FLAME_BOOKING = {
+  BUMP,
+  CHAT_BUMP,
+  CHECKOUT,
+  PAGE_HEADER,
+  PAGE_STATEMENTS,
+  PAGE_REQUEST,
+  PAGE_GIFT,
+  CHAT_SCRIPT,
+  CHAT_GATE,
+  CHAT_RESUME,
+};

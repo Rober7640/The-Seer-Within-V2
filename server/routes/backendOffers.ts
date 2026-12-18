@@ -41,6 +41,13 @@ import { resolveUnsentLetterTyHandoff } from '../lib/unsentLetterTyGift';
 import { resolveLuckyNumbersTyHandoff } from '../lib/luckyNumbersTyGift';
 import { isStone } from '@shared/evelynVsl';
 import logger from '../lib/logger';
+// Locale plumbing — the same helpers V1's /fb checkout uses. For an English order
+// every one of these is a no-op (requestCurrency → "usd", requestStripeLocale →
+// undefined, localeMetadata → {}), so an English backend order is byte-identical to
+// today. A non-English order (today: French/Spanish Twin Flame) charges in its market
+// currency and carries metadata.locale so n8n routes it to that language's reading flow.
+import { localeMetadata, requestCurrency, requestStripeLocale } from '../lib/locale';
+import { resolveLocale } from '@shared/locales';
 
 // Stripe Checkout for the one-time backend offers (02 Twin Flame, 03 Judgement Day, …).
 //
@@ -468,9 +475,15 @@ router.post('/upsell/charge', async (req: Request, res: Response) => {
       isDownsell,
     );
 
+    // The upsell charges in the ORIGINAL order's currency and language, never the live
+    // cookie (which can be stale or English if she resumed in a new tab). Read both off
+    // the booking session — exactly as V1's upsell paths do.
+    const inheritCurrency = session.currency ?? 'usd';
+    const inheritLocale = resolveLocale(session.metadata?.locale);
+
     const charge = await stripe.paymentIntents.create({
       amount: amountCents,
-      currency: 'usd',
+      currency: inheritCurrency,
       customer: customerId,
       payment_method: paymentMethodId,
       off_session: true,
@@ -503,6 +516,9 @@ router.post('/upsell/charge', async (req: Request, res: Response) => {
         // 04: the price arm she booked under (+ its visitor subject), so this upsell's
         // revenue lands on that arm. Absent for every other offer.
         ...priceTestMetaFromStripe(session.metadata),
+        // The order's language, inherited from the booking so n8n routes this upsell's
+        // fulfilment to the same reading flow. Absent on an English order.
+        ...localeMetadata(inheritLocale),
       },
     });
 
@@ -603,6 +619,11 @@ router.post('/upsell/fallback-checkout', async (req: Request, res: Response) => 
     // upsell branch so the upsell's revenue lands on that arm. Empty for every other offer.
     const priceTestMeta = priceTestMetaFromStripe(booking.metadata);
 
+    // The fallback charges in the ORIGINAL order's currency and language, read off the
+    // booking session (never the live cookie). Mirrors V1's fallback-checkout path.
+    const inheritCurrency = booking.currency ?? 'usd';
+    const inheritLocale = resolveLocale(booking.metadata?.locale);
+
     const beMeta: Record<string, string> = {
       product: productKey,
       offer,
@@ -613,16 +634,21 @@ router.post('/upsell/fallback-checkout', async (req: Request, res: Response) => 
       // ⭐ Evelyn VSL (Task 11, spec §7) ONLY — see the matching comment in
       // /upsell/charge above. Undefined on every other be_ offer's booking.
       ...(booking.metadata?.funnel ? { funnel: booking.metadata.funnel } : {}),
+      // The order's language, inherited from the booking so the webhook + n8n route this
+      // fallback upsell to the same reading flow. Absent on an English order.
+      ...localeMetadata(inheritLocale),
     };
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
+      // Render the hosted page in the original order's language. undefined for English.
+      locale: requestStripeLocale(inheritLocale),
       ...(email ? { customer_email: email } : {}),
       line_items: [
         {
           price_data: {
-            currency: 'usd',
+            currency: inheritCurrency,
             product_data: { name: upsell.name },
             unit_amount: amountCents,
           },
@@ -1037,6 +1063,9 @@ router.post('/checkout', async (req: Request, res: Response) => {
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
+      // Render Stripe's hosted page in the order's language. undefined for English
+      // (Stripe auto-detects, exactly as today); "fr" for a French order.
+      locale: requestStripeLocale(),
       // Physical offers (06+) collect a mailing address on Stripe's own checkout
       // page, after the commitment ladder. Stripe stamps it onto the session /
       // PaymentIntent — the record fulfilment ships from. Digital offers (02, 03)
@@ -1075,7 +1104,7 @@ router.post('/checkout', async (req: Request, res: Response) => {
       customer_creation: 'always',
       line_items: charge.lines.map((line) => ({
         price_data: {
-          currency: 'usd',
+          currency: requestCurrency(),
           product_data: line.description
             ? { name: line.name, description: line.description }
             : { name: line.name },
@@ -1148,6 +1177,11 @@ router.post('/checkout', async (req: Request, res: Response) => {
         // the server drew it (no pick).
         ...(be04Price ? { priceExp: be04Price.key, priceArm: be04Price.arm } : {}),
         ...(teaCup ? { cup: teaCup, cupDrawn: '1' } : {}),
+        // The order's language. `{ locale: 'fr-FR' }` on a non-English order; ABSENT on
+        // an English one (localeMetadata), so English orders keep exactly the keys they
+        // have today. n8n's Stripe router reads it to send the order to that language's
+        // reading flow (the English flow matches on `product`, which never changes).
+        ...localeMetadata(),
       },
       payment_intent_data: {
         // The Stripe Dashboard's Description column, prefixed `BE <nn>` so a backend
@@ -1161,6 +1195,9 @@ router.post('/checkout', async (req: Request, res: Response) => {
         metadata: {
           product: offer.stripeProduct,
           offer: offer.key,
+          // Mirror the session's language onto the PI so a webhook reading either the
+          // session or the payment intent routes correctly. Absent on English.
+          ...localeMetadata(),
         },
       },
     });

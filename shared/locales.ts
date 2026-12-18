@@ -76,7 +76,11 @@ export interface LocaleDef {
    * `tarotHooks` = the only /fb-tarot landers this locale may open; left out, every
    * lander with a translation opens. English serves everything (null).
    */
-  serves: null | { funnels: readonly string[]; paths: readonly string[]; tarotHooks?: readonly string[] };
+  // `funnels` = ad-funnel PostHog keys (fb, tarot…); `paths` = exact standalone pages
+  // (legal); `backendOffers` = URL prefixes of backend offers the locale serves
+  // (e.g. "/tarot/twin-flame"), which aren't in the ad-funnel registry; `tarotHooks` =
+  // the launched /fb-tarot hooks. A null `serves` (English) serves everything.
+  serves: null | { funnels: readonly string[]; paths: readonly string[]; backendOffers?: readonly string[]; tarotHooks?: readonly string[] };
   /**
    * The go-live switch (gate G3). false = the bundle is served by the dev server
    * and the PREVIEW_HOSTS (the Railway development site) only, so merging a
