@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { registerData, __resetI18nForTests } from "@shared/i18n";
 import { localeServesPath, localeCoversPage } from "@/l10n/coverage";
+import { localeDef } from "@shared/locales";
 
 beforeEach(() => __resetI18nForTests());
 
@@ -26,9 +27,14 @@ describe("localeServesPath — backend offers (Twin Flame)", () => {
   it("English serves the whole Twin Flame funnel (unchanged)", () => {
     for (const p of TF) expect(localeServesPath("en", p), p).toBe(true);
   });
-  it("French and Spanish do NOT serve Twin Flame yet (dormant until their language PR)", () => {
-    for (const loc of ["fr-FR", "es-US"] as const)
-      for (const p of TF) expect(localeServesPath(loc, p), `${loc} ${p}`).toBe(false);
+  // A locale serves the Twin Flame funnel iff it has opted in via serves.backendOffers.
+  // Derived from config so the test stays correct as each language PR opts its own locale
+  // in (base: neither; French PR: fr-FR; Spanish PR: es-US) without needing an edit here.
+  it("a non-English locale serves Twin Flame iff its serves.backendOffers lists it", () => {
+    for (const loc of ["fr-FR", "es-US"] as const) {
+      const opted = (localeDef(loc).serves?.backendOffers ?? []).includes("/tarot/twin-flame");
+      for (const p of TF) expect(localeServesPath(loc, p), `${loc} ${p} (opted=${opted})`).toBe(opted);
+    }
   });
 });
 

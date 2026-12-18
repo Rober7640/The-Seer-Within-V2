@@ -1323,5 +1323,364 @@ export const DATA: Readonly<Record<string, unknown>> = {
    "1": "Vous recevrez aussi un guide de manifestation : un petit rituel de 3 minutes, chaque matin, pour activer le bracelet. C'est simple. Mais celles qui viennent me consulter me disent que c'est le moment le plus fort de leur journée.",
    "2": "La plupart commencent à remarquer des changements dès la première semaine. De petites choses d'abord : une impression, une coïncidence, une conversation qui tombe presque trop bien. Et puis, ça prend de l'ampleur."
   }
+ },
+ "twinflame.booking": {
+  "BUMP": {
+   "headline": "Oui ! Je veux me libérer de mon karma négatif pour de bon !",
+   "body": "Avec mon rituel Astro Force, dissipez le karma négatif accumulé au fil de votre vie, celui qui éloigne la chance et attire le malheur. Un guide simple et clair, que vous pouvez commencer dès ce soir."
+  },
+  "CHAT_BUMP": {
+   "body": "Avant de poser vos douze cartes… il y a un vieux karma qui pèse sur votre chance, et il va ternir tout ce qu'elles vous montreront. Voulez-vous le rituel qui l'éloigne ? Seulement 12,77 €, et vous pouvez commencer dès ce soir.",
+   "totalLine": "47,77 € au total",
+   "accept": "Oui, libérez-moi d'abord",
+   "decline": "Non, juste mon tirage"
+  },
+  "CHECKOUT": {
+   "totalLabel": "Total aujourd'hui",
+   "button": "Posez mes douze cartes",
+   "reassurance": "Un seul paiement. Aucun abonnement. Votre lecture vous parvient sous 24 heures."
+  },
+  "PAGE_HEADER": {
+   "title": "Tirage de tarot de la Flamme jumelle — votre réservation"
+  },
+  "PAGE_STATEMENTS": {
+   "0": {
+    "lead": "Oui — vous aviez raison, Evelyn.",
+    "body": "Vous avez vu juste, et je veux connaître tout le reste de ce que vous avez vu."
+   },
+   "1": {
+    "lead": "Oui — j'autorise Evelyn Cross à tirer les cartes de mon destin.",
+    "body": "Les douze au complet, une pour chaque maison, sur la foi des trois cartes venues dans sa main. Mon avenir est déjà écrit. Je préfère le connaître plutôt que d'être prise au dépourvu."
+   },
+   "2": {
+    "lead": "Oui — je comprends que ce tirage est réalisé par une professionnelle, et que ses consignes ne sont pas à prendre à la légère.",
+    "body": "Si le tirage me demande quelque chose, je compte bien le faire : c'est bien pour cela que je demande ce tirage."
+   },
+   "3": {
+    "lead": "Oui — je comprends qu'Evelyn ne fait pas de tirage en douze cartes sur simple demande.",
+    "body": "Elle le fait quand un premier tirage le réclame, et le mien l'a réclamé. Je comprends qu'un tirage venu de lui-même ne se présentera peut-être pas une seconde fois."
+   },
+   "4": {
+    "lead": "Oui — je comprends que c'est le tirage le plus exigeant qu'elle pratique.",
+    "body": "Il lui demande une nuit entière et on ne peut pas le presser. Le résultat de mon tirage mettra au moins 24 heures à me parvenir."
+   },
+   "5": {
+    "lead": "Oui — j'accepte de payer une somme unique et modeste de 35 € pour cela.",
+    "body": "Je comprends que ce prix s'explique par les douze arcanes majeurs tirés parmi les vingt-deux, posés un par maison, et par la nuit entière qu'elle y consacre."
+   }
+  },
+  "PAGE_REQUEST": {
+   "0": "Evelyn, vous avez maintenant entre les mains toutes mes cartes.",
+   "1": "Je vous demande donc de poser mes douze cartes et de me livrer ma lecture complète. Dites-moi clairement sur quoi repose ma Tour : son nom, son visage, et à quel point elle est proche. Dites-moi lequel des deux les Amoureux m'ont donné, et par quelle porte arrivent l'argent inattendu.",
+   "2": "Donnez-moi le jour, la porte, et qui se tient devant —",
+   "3": "pour que je cesse d'être la dernière à savoir."
+  },
+  "PAGE_GIFT": "Et j'ai bien compris que vous poserez aussi ce soir la carte de ma première maison — celle qui parle de moi — et que vous me l'enverrez gratuitement, bien avant que le reste du tirage soit posé. Merci, Evelyn. Je la guetterai.",
+  "CHAT_SCRIPT": {
+   "0": {
+    "lines": {
+     "0": "Vous êtes venue.",
+     "1": "Alors laissez-moi noter tout ça comme il faut. Trois choses à accepter, et je commence ce soir."
+    }
+   },
+   "2": {
+    "lines": {
+     "0": "Bien. C'est noté pour vos douze cartes, je les poserai ce soir.",
+     "1": "Une chose avant de commencer, ma chère."
+    }
+   }
+  },
+  "CHAT_GATE": {
+   "heading": "Avant de poser vos douze cartes",
+   "statements": {
+    "0": "Oui — vous aviez raison, Evelyn. Je veux voir la suite de ce que vous avez vu.",
+    "1": "Oui — je vous autorise à tirer les cartes de mon destin. Les douze, une pour chaque maison.",
+    "2": "Oui — j'accepte de payer une somme modeste de 35,00 €, en une seule fois. Douze arcanes majeurs, et toute une nuit de votre travail."
+   },
+   "lockedHint": "Cochez les trois cases pour continuer"
+  },
+  "CHAT_RESUME": {
+   "refreshed": {
+    "0": "Vous êtes revenue.",
+    "1": "J'ai gardé votre place, ma chère. Rien n'est perdu."
+   },
+   "cancelled": {
+    "0": "Vous êtes revenue.",
+    "1": "Je vous ai gardé votre place. L'offre tient toujours, et je n'ai pas encore commencé."
+   }
+  }
+ },
+ "twinflame.upsell1": {
+  "CONFIRMATION": {
+   "0": "C'est fait, {firstName}. C'est réservé : je disposerai vos douze cartes ce soir.",
+   "1": "Vous recevrez le tirage complet sous 24 heures : chaque maison, y compris celle où se tient votre Tour.",
+   "2": "Mais avant de vous laisser, ma chère, je dois vous dire quelque chose sur cette troisième carte."
+  },
+  "GAP": {
+   "0": "Le tirage vous dira ce qu'est votre Tour. Son nom, son visage, et à quel point elle est proche. C'est pour ça que vous m'avez payée, et c'est ce que vous aurez.",
+   "1": "Mais voilà ce que la plupart des femmes ne comprennent pas, {firstName}…",
+   "2": "Voir une chose arriver et pouvoir lui faire face, ce sont deux capacités bien différentes.",
+   "3": "Une consultation vous donne la première. Elle ne vous donne pas la seconde."
+  },
+  "RISK": {
+   "0": "Et il y a une partie de tout ça dont personne ne vous prévient.",
+   "1": "Dans les semaines qui viennent, pendant que vous l'attendez, vous êtes plus exposée qu'avant que je tire les cartes. Pas moins.",
+   "2": "Parce que maintenant, vous guettez. Et une femme qui guette une seule chose n'est sur ses gardes que d'un seul côté.",
+   "3": "Je l'ai vu trop de fois, {firstName}. Elle voit venir la Tour, elle s'y prépare parfaitement, et pendant qu'elle regarde droit devant elle, autre chose entre dans sa vie par une porte de côté.",
+   "4": "La carte vous a dit que ça arriverait sous les traits d'une personne. Elle ne vous a pas promis qu'il n'y en aurait qu'une seule.",
+   "5": "Et ça vous est déjà arrivé, vous savez. Vous avez vu une chose venir, vous aviez raison, et quand elle est arrivée, vous n'avez quand même pas réussi à lui faire face.",
+   "6": "Ce n'est pas votre regard qui vous a fait défaut. Vous l'aviez vu. Savoir, et pouvoir lui faire face, ce sont deux choses bien différentes, et personne ne vous a jamais appris la deuxième.",
+   "7": "Cette fois, je ne veux pas que ça vous arrive."
+  },
+  "QUESTION_1": "Dites-moi franchement : est-ce qu'il vous est déjà arrivé de voir venir quelque chose, de savoir que vous aviez raison, et de ne pas pouvoir l'empêcher de vous atteindre quand même ?",
+  "QUESTION_1_REPLIES": {
+   "0": {
+    "text": "Oui, plus d'une fois"
+   },
+   "1": {
+    "text": "Je crois, oui"
+   },
+   "2": {
+    "text": "Je ne suis pas sûre"
+   }
+  },
+  "AFTER_Q1": {
+   "default": {
+    "0": "Le voir venir et y survivre, ce sont deux travaux différents, et vous n'avez acheté que le premier."
+   }
+  },
+  "SOLUTION": {
+   "0": "Alors il y a un second travail que je fais, et c'est la seule autre chose que je propose. Un rituel de protection.",
+   "1": "Il ne touche pas à ce qui arrive. Il dresse une protection entre vous et ce qui peut vous atteindre, pendant que vous l'attendez.",
+   "2": "Et j'ancre cette protection dans quelque chose de physique, pour qu'elle tienne même quand je ne pense pas à vous."
+  },
+  "LAVA_INTRO": {
+   "0": "Pour la protection, je travaille avec la pierre de lave, une pierre volcanique.",
+   "1": "Ce n'est pas pour faire joli, {firstName}.",
+   "2": "La lave, c'est ce que la terre produit quand elle détruit l'ancien sol pour en former un nouveau à sa place. C'est toute l'histoire que racontent vos douze cartes.",
+   "3": "Et puis la pierre est poreuse. Elle absorbe les choses avant qu'elles ne vous atteignent : c'est un fait physique tout simple, à la base de ce travail, et c'est pour ça que je l'utilise plutôt qu'une pierre plus jolie."
+  },
+  "RITUAL": {
+   "0": "Voici exactement ce que je fais, {firstName}.",
+   "1": "Cette nuit, entre 2 h et 4 h du matin, aux heures mêmes où je poserai vos douze cartes, je commence.",
+   "2": "Votre pierre est posée sur mon autel, à côté d'une bougie blanche et d'une coupe d'eau bénie.",
+   "3": "Je travaille à partir de vos propres cartes. Avec douze maisons, vous me mettez entre les mains bien plus de vous-même que la plupart des gens, et c'est largement assez pour appeler votre présence.",
+   "4": "Puis je prononce l'invocation de protection. Ces mots me sont venus par la lignée de ma grand-mère, et je ne les ai jamais écrits nulle part.",
+   "5": "Je fais sept fois le tour de la pierre avec la fumée de sauge, pour y sceller votre présence.",
+   "6": "Ça me demande environ deux heures, et ça me coûte quelque chose. Pour une femme qui a une douzième maison comme la vôtre, ça mérite d'être fait comme il faut.",
+   "7": "Quand c'est terminé, la pierre reste au clair de lune jusqu'à l'aube, pour que la charge s'y ancre."
+  },
+  "FEEL": {
+   "0": "Vous sentirez peut-être quelque chose ce soir, {firstName}.",
+   "1": "Une chaleur dans la poitrine. Des rêves bien plus vifs qu'ils ne devraient l'être.",
+   "2": "L'impression que quelqu'un veille sur vous.",
+   "3": "C'est moi, qui travaille pour vous à distance. Ne vous en inquiétez pas : ça veut dire que la charge a pris."
+  },
+  "DELIVERY": {
+   "0": "Une fois le travail accompli, je vous envoie votre pierre chargée.",
+   "1": "Elle arrive dans une pochette de velours qui la protège, avec une carte qui vous explique comment l'éveiller.",
+   "2": "Quand vous la recevrez, prenez-la à deux mains, fermez les yeux et dites : « Je suis protégée. Je me transforme. »",
+   "3": "Cette phrase scelle le lien entre vous et la pierre.",
+   "4": "La protection tient bon au moins trente jours, et plus longtemps chez la plupart des femmes. Assez longtemps pour vous porter tout au long de la période que décrit votre consultation."
+  },
+  "OFFER": {
+   "0": "Le rituel de protection coûte {upsellPrice}, {firstName}.",
+   "1": "Ça comprend le rituel, et la pierre chargée envoyée chez vous par la poste.",
+   "2": "La plupart des femmes pour qui je tire douze cartes me demandent de faire les deux le même soir. Les cartes vous disent ce qui arrive ; le rituel, lui, reste à vos côtés pendant ce temps.",
+   "3": "Voulez-vous que je pose votre pierre sur l'autel ce soir, à côté de vos cartes ?"
+  },
+  "SUCCESS": {
+   "0": "Bien, {firstName}.",
+   "1": "Les deux sont en place maintenant : vos douze, et votre pierre.",
+   "2": "Je ferai les deux en même temps, ce soir. Le travail est plus juste comme ça ; je serai déjà tournée vers vous.",
+   "3": "Votre pierre chargée part sous 48 heures.",
+   "4": "J'ai juste besoin de savoir où vous l'envoyer."
+  },
+  "SHIPPING_CONFIRMED": {
+   "0": "Votre pierre est en route, {firstName}.",
+   "1": "Quand elle arrivera, prenez-la dans la main et dites : « Je suis protégée. Je me transforme. »",
+   "2": "Et c'est scellé.",
+   "3": "Cette nuit, pendant que je travaille, vous sentirez peut-être de la chaleur, ou vous ferez des rêves très vifs. C'est normal. C'est moi.",
+   "4": "Gardez un œil sur vos e-mails : vos douze arrivent dans les 24 heures.",
+   "5": "Merci de m'avoir confié ça, {firstName}.",
+   "6": "Cette nuit, je serai à ma table."
+  },
+  "SOFT_DECLINE": {
+   "0": "Je comprends, {firstName}. C'est votre chemin, c'est à vous de le parcourir.",
+   "1": "Faites simplement attention ces prochaines semaines. Je n'en dirai pas plus.",
+   "2": "Si quelque chose commence à entrer dans votre vie par où vous ne regardez pas… vous savez où me trouver.",
+   "3": "La pierre sera toujours là.",
+   "4": "En attendant, surveillez votre boîte mail. Vos douze arrivent d'ici 24 heures.",
+   "5": "Prenez soin de vous, ma chère. Je serai à ma table cette nuit."
+  },
+  "chain": {
+   "CONFIRMATION": "GAP",
+   "GAP": "RISK",
+   "RISK": "SOLUTION",
+   "AFTER_Q1": "SOLUTION",
+   "SOLUTION": "LAVA_INTRO",
+   "LAVA_INTRO": "RITUAL",
+   "AFTER_Q2": "RITUAL",
+   "RITUAL": "FEEL",
+   "FEEL": "BUCKET",
+   "AFTER_Q3": "BUCKET",
+   "BUCKET": "DELIVERY",
+   "DELIVERY": "OFFER"
+  },
+  "pauses": {
+   "RISK": "Continuez",
+   "RITUAL": "Je vous écoute",
+   "BUCKET": "Dites-moi"
+  },
+  "acceptLabel": "Oui, protégez-moi en attendant",
+  "placeholderNames": {
+   "0": "chère amie"
+  }
+ },
+ "twinflame.upsell2": {
+  "PATH_A_OPEN": {
+   "0": "{firstName}… les deux sont confirmés. Vos douze cartes, et votre pierre. Le travail de cette nuit sera lourd, et je suis contente que vous le fassiez comme il faut.",
+   "1": "Votre pierre de lave veillera sur votre côté gauche — celui qui reçoit — pendant que les cartes se dévoilent. Par cette main, rien d'indésirable ne vous atteint.",
+   "2": "Mais il y a une chose que je veux vous dire avant de partir, et ce sera la dernière.",
+   "3": "Quand vous saurez ce qui vient… et que rien ne pourra vous atteindre… et après ?",
+   "4": "Parce que les cartes lisent votre avenir, {firstName}, et que la pierre le protège. Ni les cartes ni la pierre n'ATTIRENT quoi que ce soit vers vous.",
+   "5": "Les cartes parlent de ce qui vient. La protection, de ce qui ne vient pas. Mais ce que vous voulez, vous ?"
+  },
+  "PATH_B_OPEN": {
+   "0": "{firstName}… je respecte votre choix pour la pierre. Vos douze cartes auront toute leur force sans elle, et je les disposerai ce soir exactement comme prévu.",
+   "1": "Mais avant de commencer… il y a quelque chose dans votre tirage que je ne vous ai pas encore dit.",
+   "2": "Ce n'est pas la Tour. Tout le tirage tourne autour de cette carte, et à juste titre.",
+   "3": "C'est votre cinquième maison."
+  },
+  "REVEAL": {
+   "0": "Quand j'ai regardé ce qui vient vers vous, je n'ai pas seulement vu ce à quoi vous devez vous préparer.",
+   "1": "J'ai vu quelque chose EN ROUTE. Déjà en mouvement, déjà tourné vers vous.",
+   "2": "Le Chariot est tombé dans votre cinquième maison, {firstName}, et le Chariot, c'est la carte de ce qui est déjà en chemin. Il ne tient pas en place.",
+   "3": "Ce n'est pas un inconnu, et ce n'est pas loin.",
+   "4": "Et c'est là que ça coince, ma chère. Ça avance vers vous, mais ça n'arrive pas encore à vous trouver. Pas parce que quelque chose lui barre la route. Mais parce que vous ne lui donnez aucun repère pour se diriger."
+  },
+  "PERSONALIZE": {
+   "0": "Et si vous voulez savoir laquelle de ces pierres compte le plus pour votre tirage, {firstName}, la réponse est simple.",
+   "1": "L'aventurine verte, pour la cinquième maison. C'est la pierre du bracelet qui a le plus de force d'attraction, et ce qu'annonce votre cinquième maison, c'est la seule chose de votre tirage qui soit déjà en route.",
+   "2": "Ensuite l'améthyste… parce que ce qui vient arrivera un jour comme un autre, sous des dehors tout simples, et toute la difficulté, c'est de le reconnaître.",
+   "3": "Et l'œil-de-tigre pour votre deuxième maison, qui porte ses fruits d'ici deux mois et n'attendra pas sagement que vous y réfléchissiez."
+  },
+  "GAP": {
+   "0": "Vos douze maisons vous éclaireront sur ce qui se prépare. Ça, je vous le dis.",
+   "1": "Mais savoir qu'une chose arrive, ce n'est pas pareil que d'être là où elle peut vous trouver le moment venu, {firstName}.",
+   "2": "Vous pouvez connaître la pièce par laquelle elle entrera. Vous pouvez garder la porte par laquelle elle passera. Si vous n'envoyez aucun signal, il lui faudra encore compter sur la chance pour vous trouver.",
+   "3": "Et le Chariot met en garde précisément contre ça. Une chose qui arrive et une chose qu'on reconnaît, ce sont deux événements différents.",
+   "4": "Cette différence, vous la connaissez déjà. Il vous est déjà arrivé de voir des choses passer tout près, et de ne les reconnaître qu'après, une fois qu'elles appartenaient à quelqu'un d'autre.",
+   "5": "Je ne veux pas que votre cinquième maison en fasse partie."
+  },
+  "INTRODUCE": {
+   "0": "Alors j'ai préparé quelque chose pour ce moment précis.",
+   "1": "Ni pour vous protéger, ni pour lire l'avenir. Pour que l'on vous trouve.",
+   "2": "Un bracelet de huit pierres, chacune choisie pour ce qu'elle attire vers vous.",
+   "3": "Je l'appelle le bracelet de manifestation, et je ne le propose qu'aux femmes dont la consultation montre que quelque chose bouge déjà.",
+   "4": "C'est votre cas, {firstName}. Ça se joue dans votre cinquième maison."
+  },
+  "STONES": {
+   "0": "Huit pierres, {firstName}. Chacune fait venir à vous une autre part de ce que vous attendez.",
+   "1": "L'aventurine verte : la pierre de la chance. De toutes les pierres avec lesquelles j'ai travaillé, c'est celle qui attire le plus fort. Celle-ci ouvre des portes. De nouveaux liens. Des occasions inattendues. Ce que vous demandez… cette pierre aide à le faire venir jusqu'à vous.",
+   "2": "La citrine : la pierre des marchands. Depuis des siècles, les commerçants et celles et ceux qui cherchent l'abondance la portent sur eux. Elle n'attire pas seulement la richesse… elle attire aussi la confiance qu'il faut pour la recevoir. Le sentiment que vous méritez ce qui arrive.",
+   "3": "L'améthyste : elle amplifie votre intuition. Votre deuxième maison porte ses fruits d'ici deux mois, et votre cinquième bouge déjà. Dans les deux cas, ça s'annonce par de petits signes avant de devenir des événements. Cette pierre vous aide à les VOIR.",
+   "4": "L'œil-de-tigre : la pierre de l'audace. Elle attire les occasions qui demandent du courage, celles devant lesquelles vous hésiteriez d'habitude. Votre Roue de Fortune récompense une réponse rapide et sanctionne la lenteur ; c'est la pierre qu'il vous faut pour ça.",
+   "5": "Et quatre autres qui travaillent ensemble : le cristal de roche, pour amplifier chaque intention que vous formulez… l'hématite, pour que vos souhaits prennent forme dans la réalité… la pyrite, pour diffuser autour de vous la fréquence de l'abondance… et la malachite, pour attirer vers vous la transformation et l'épanouissement, comme un aimant.",
+   "6": "Huit pierres. Huit signaux. Toutes réglées sur vous ce soir, pendant que j'ai vos douze maisons sous les yeux."
+  },
+  "RITUAL_INSTRUCTION": {
+   "0": "Vous le porterez au poignet droit, {firstName}. Toujours le droit.",
+   "1": "Votre côté droit, c'est celui qui émet. C'est par là que votre énergie part vers le monde… dans chaque pièce où vous entrez, vers chaque personne que vous rencontrez, dans chaque intention que vous posez.",
+   "2": "Le bracelet amplifie ce que vous émettez. Il prend la fréquence de ce que vous désirez et la porte plus loin, plus fort, plus clairement… pour que ce qui est déjà en route vers vous ait un cap à suivre.",
+   "3": "Pour l'instant, vous murmurez. Avec lui, vous parlerez à pleine voix."
+  },
+  "RITUAL_PATH_A_EXTRA": "Et avec votre pierre de lave au poignet gauche, qui filtre ce qui ENTRE… et le bracelet de manifestation au poignet droit, qui amplifie ce qui SORT… le circuit sera complet. Vous recevrez et vous émettrez en parfaite harmonie.",
+  "WHAT_RECEIVE": {
+   "0": "J'accorde chaque pierre à votre énergie ce soir, pendant que vos douze cartes sont devant moi. Quand le bracelet vous parviendra, il portera déjà en lui ce que vos cartes annoncent.",
+   "1": "Vous recevrez aussi un guide de manifestation : un petit rituel de 3 minutes, chaque matin, pour réveiller le bracelet. C'est simple. Mais les femmes que j'accompagne me disent que c'est le moment le plus puissant de leur journée.",
+   "2": "La plupart commencent à sentir des changements dès la première semaine. De petites choses d'abord… une impression, une coïncidence, une conversation qui tombe un peu trop bien. Puis de plus grandes.",
+   "3": "Je ne vais pas vous demander si vous êtes prête, {firstName}. Votre cinquième maison a déjà répondu."
+  },
+  "SOCIAL_PROOF": {
+   "0": "J'en ai déjà envoyé à des centaines de personnes en quête de réponses. Celles qui les portent chaque jour… leurs histoires me donnent encore des frissons.",
+   "1": "Elles ne me disent pas seulement que quelque chose a changé. Elles me disent que tout a changé. Comme si l'Univers les avait enfin entendues."
+  },
+  "PRICE": {
+   "0": "Le bracelet de manifestation, entièrement chargé et accordé à votre désir, est à 47 €. Il est expédié directement chez vous.",
+   "1": "La même garantie de remboursement de 30 jours. Si vous ne sentez pas le changement… si rien ne commence à venir vers vous… je vous rembourse jusqu'au dernier centime.",
+   "2": "Personne ne m'en a jamais renvoyé un."
+  },
+  "URGENCY": {
+   "0": "Je ne peux accorder les pierres que tant que vos douze cartes sont devant moi, {firstName}. Une fois le tirage refermé ce soir, il ne sera plus possible de les charger pour vous.",
+   "1": "Votre lecture aura toute sa force dans tous les cas. Ça, je vous le promets.",
+   "2": "Mais si vous voulez qu'on puisse vous trouver quand la cinquième maison arrivera… c'est le moment."
+  },
+  "DOWNSELL": {
+   "0": "{firstName}… je vous comprends.",
+   "1": "Je vais faire quelque chose que je ne fais pas d'habitude.",
+   "2": "J'ai un bracelet déjà purifié et préparé, mais il n'est encore lié à personne. Il ne portera pas toute la charge de ce soir, comme le ferait un bracelet tout juste préparé pour vous…",
+   "3": "Mais je peux quand même le relier à vous avant de commencer. Il ne sera pas aussi profondément lié à votre consultation, mais les pierres, à elles seules, ont un grand pouvoir d'attraction.",
+   "4": "Au lieu de ça, je peux vous l'envoyer pour 30 €. Les huit mêmes pierres, le même travail. Il est juste préparé autrement.",
+   "5": "Je ne peux pas descendre plus bas, ma chère. Rien que les pierres me coûtent presque ce prix-là."
+  },
+  "SUCCESS": {
+   "0": "Très bien, {firstName}.",
+   "1": "Votre bracelet de manifestation sera accordé ce soir, pendant que vos douze cartes sont devant moi.",
+   "2": "Huit pierres, et chacune porte en elle ce que vos cartes annoncent.",
+   "3": "Il sera expédié sous 48 heures."
+  },
+  "SUCCESS_HAS_SHIPPING": {
+   "0": "Très bien, {firstName}.",
+   "1": "Votre bracelet de manifestation sera accordé ce soir, pendant que vos douze cartes sont devant moi.",
+   "2": "Huit pierres, et chacune porte en elle ce que vos cartes annoncent.",
+   "3": "Je l'enverrai à la même adresse que votre pierre."
+  },
+  "SUCCESS_NEEDS_SHIPPING": {
+   "0": "Très bien, {firstName}.",
+   "1": "Votre bracelet de manifestation sera accordé ce soir, pendant que vos douze cartes sont devant moi.",
+   "2": "Huit pierres, et chacune porte en elle ce que votre tirage annonce.",
+   "3": "Il part sous 48 heures.",
+   "4": "J'ai juste besoin de savoir où vous l'envoyer."
+  },
+  "SHIPPING_CONFIRMED": {
+   "0": "Votre bracelet de manifestation est en route, {firstName}.",
+   "1": "N'oubliez pas : portez-le au poignet droit. Toujours le droit.",
+   "2": "Chaque matin, prenez-le dans la main et posez votre intention pour la journée. Trois minutes. Il n'en faut pas plus.",
+   "3": "Surveillez votre boîte mail : vos douze arrivent dans les 24 heures.",
+   "4": "Merci de m'avoir confié ça, {firstName}.",
+   "5": "Je serai à ma table ce soir."
+  },
+  "SOFT_DECLINE": {
+   "0": "Je comprends, {firstName}. Vos douze cartes, à elles seules, me demandent déjà une longue nuit de travail.",
+   "1": "Les pierres savent attendre. Si un jour vous voulez qu'on puisse vous trouver, je serai là.",
+   "2": "Surveillez votre boîte mail : votre lecture arrive sous 24 heures.",
+   "3": "Prenez soin de vous, ma chère. Je commence bientôt."
+  },
+  "chain": {
+   "PATH_A_OPEN": "MANIFEST_REVEAL",
+   "PATH_B_OPEN": "MANIFEST_REVEAL",
+   "MANIFEST_REVEAL": "GAP",
+   "GAP": "INTRODUCE",
+   "AFTER_Q1": "INTRODUCE",
+   "INTRODUCE": "STONES",
+   "STONES": "MANIFEST_PERSONALIZE",
+   "AFTER_Q2": "MANIFEST_PERSONALIZE",
+   "MANIFEST_PERSONALIZE": "RITUAL_INSTRUCTION",
+   "RITUAL_INSTRUCTION": "WHAT_RECEIVE",
+   "WHAT_RECEIVE": "SOCIAL_PROOF",
+   "AFTER_Q3": "SOCIAL_PROOF",
+   "SOCIAL_PROOF": "PRICE",
+   "PRICE": "URGENCY"
+  },
+  "pauses": {
+   "MANIFEST_REVEAL": "Continuez",
+   "STONES": "Je vous écoute",
+   "WHAT_RECEIVE": "Dites-moi"
+  },
+  "downsellDeclineLabel": "Non merci, juste mes douze",
+  "placeholderNames": {
+   "0": "chère amie"
+  }
  }
 };
