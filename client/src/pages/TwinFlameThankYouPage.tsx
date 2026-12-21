@@ -22,6 +22,8 @@ import { useSearch } from "wouter";
 import { CosmicBackground } from "../components/CosmicBackground";
 import { CheckCircle, Mail } from "lucide-react";
 import { displayName } from "../lib/backendOffers";
+import { t } from "@/lib/i18n";
+import { tx } from "@/lib/rich";
 
 interface OrderData {
   firstName: string;
@@ -32,10 +34,11 @@ interface OrderData {
   bumpPurchased?: boolean;
 }
 
-// 02-P4 / 02-T1: the subject line is load-bearing and the two MUST match. It is
-// how she finds the product in a crowded inbox and it is the cheapest thing on
-// this page. Do not "improve" it in one place only.
-const EMAIL_SUBJECT = "%FIRSTNAME% — your twelve are laid";
+// 02-P4 / 02-T1: the subject line is load-bearing and MUST match the delivered
+// email's subject — in every language — because it is how she finds the product in a
+// crowded inbox. Translated via t() below (with a {firstName} placeholder the
+// translator keeps) so the French/Spanish page shows it in her language. Do not
+// "improve" it in one place only.
 
 // ⚠ Same placeholder as the upsells: /api/order/details returns whatever is on
 // the conversation row, and 02's checkout sets no name, so it is the literal
@@ -71,8 +74,8 @@ export default function TwinFlameThankYouPage() {
   // her real name; promising a subject line she will not receive is worse than
   // showing the distinctive half, which is what she actually searches for.
   const subject = known
-    ? EMAIL_SUBJECT.replace("%FIRSTNAME%", known)
-    : "Your twelve are laid";
+    ? t("{firstName} — your twelve are laid", { firstName: known })
+    : t("Your twelve are laid");
 
   return (
     <div className="min-h-screen relative flex flex-col items-center justify-center p-4">
@@ -89,7 +92,7 @@ export default function TwinFlameThankYouPage() {
         >
           {/* BEAT 1 */}
           <h1 className="font-serif text-3xl text-white mb-6 text-center">
-            Thank you, {firstName}.
+            {t("Thank you, {firstName}.", { firstName })}
           </h1>
 
           <div className="space-y-5 text-purple-100/85 leading-relaxed">
@@ -97,15 +100,12 @@ export default function TwinFlameThankYouPage() {
                 The only urgency on the page, and it is retrospective: it praises
                 a decision she has already made. */}
             <p>
-              You made the right decision, and you made it quickly. That matters
-              more than you know with a draw like yours — the cards came away on
-              their own, and cards that do that don't wait well.
+              {t("You made the right decision, and you made it quickly. That matters more than you know with a draw like yours — the cards came away on their own, and cards that do that don't wait well.")}
             </p>
 
             {/* BEAT 3 — the work begins now */}
             <p>
-              I'm starting tonight. The deck comes out after I finish this, and
-              I'll be with your twelve until they're laid.
+              {t("I'm starting tonight. The deck comes out after I finish this, and I'll be with your twelve until they're laid.")}
             </p>
 
             {/* BEAT 4 — exactly what to look for */}
@@ -113,9 +113,10 @@ export default function TwinFlameThankYouPage() {
               <p className="flex items-start gap-3">
                 <Mail className="w-5 h-5 text-blue-400 mt-1 shrink-0" />
                 <span>
-                  <strong className="text-white">Watch your inbox.</strong> Your
-                  reading arrives within <strong className="text-white">24 hours</strong>,
-                  and it will be titled:
+                  {tx(
+                    "<b>Watch your inbox.</b> Your reading arrives within <b>24 hours</b>, and it will be titled:",
+                    { b: (c) => <strong className="text-white">{c}</strong> },
+                  )}
                 </span>
               </p>
               <p
@@ -127,13 +128,11 @@ export default function TwinFlameThankYouPage() {
             </div>
 
             <p className="text-purple-200/70 text-sm">
-              Nothing else I send looks like that. If it hasn't reached you by
-              this time tomorrow, check the promotions tab and anything your
-              provider files as spam, then write to me and I'll send it again.
+              {t("Nothing else I send looks like that. If it hasn't reached you by this time tomorrow, check the promotions tab and anything your provider files as spam, then write to me and I'll send it again.")}
             </p>
 
             {/* BEAT 5 */}
-            <p>I'm on your side in this, dear.</p>
+            <p>{t("I'm on your side in this, dear.")}</p>
             <p className="font-serif text-xl text-white">— Evelyn</p>
           </div>
 
@@ -157,21 +156,26 @@ export default function TwinFlameThankYouPage() {
             >
               <p className="mb-3">
                 <strong className="text-white">
-                  P.S. — Your Astro Force clearing is ready now.
+                  {t("P.S. — Your Astro Force clearing is ready now.")}
                 </strong>
               </p>
               <p className="mb-3">
-                <a
-                  href="#"
-                  className="text-amber-300 underline underline-offset-4 hover:text-amber-200"
-                  data-testid="link-astro-force"
-                >
-                  Open it here.
-                </a>{" "}
-                It's one night's work and it wants doing before the twelve reach
-                you, so that what I'm reading isn't sitting under anything.
+                {tx(
+                  "<a>Open it here.</a> It's one night's work and it wants doing before the twelve reach you, so that what I'm reading isn't sitting under anything.",
+                  {
+                    a: (c) => (
+                      <a
+                        href="#"
+                        className="text-amber-300 underline underline-offset-4 hover:text-amber-200"
+                        data-testid="link-astro-force"
+                      >
+                        {c}
+                      </a>
+                    ),
+                  },
+                )}
               </p>
-              <p>Do it tonight if you can.</p>
+              <p>{t("Do it tonight if you can.")}</p>
             </div>
           )}
         </div>
