@@ -42,6 +42,7 @@ describe('fbOpenerEligible', () => {
     assert.equal(fbOpenerEligible({ flowB: false, locale: 'en', hasLane: false }), false)
     assert.equal(fbOpenerEligible({ flowB: true, locale: 'fr-FR', hasLane: false }), false)
     assert.equal(fbOpenerEligible({ flowB: true, locale: 'es-US', hasLane: false }), false)
+    assert.equal(fbOpenerEligible({ flowB: true, locale: 'it-IT', hasLane: false }), false)
     assert.equal(fbOpenerEligible({ flowB: true, locale: 'en', hasLane: true }), false)
   })
   it('is its own key, never the concluded chat-flow key', () => {

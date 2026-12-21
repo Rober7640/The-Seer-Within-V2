@@ -1955,7 +1955,8 @@ export async function registerRoutes(
       const visitorId = ensureVisitorId(req, res);
       // Each language enrols in its OWN experiment (fbChatFlowKeyForLocale): English →
       // the live English key, French → v1_fb_chat_flow_fr_2026, Mexican Spanish →
-      // v1_fb_chat_flow_es_2026. The client only lets en / fr-FR / es-US reach here on /fb.
+      // v1_fb_chat_flow_es_2026. The client only lets en / fr-FR / es-US / it-IT reach here
+      // on /fb. Italian uses the English key (concluded, winner B ⇒ chat B, no exposure).
       const locale = requestLocale();
       const key = fbChatFlowKeyForLocale(locale);
       const a = await resolveFbChatFlow(visitorId, key);

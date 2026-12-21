@@ -24,10 +24,11 @@ const verdict = (text: string, locale: "en" | "it-IT" = IT) => {
 };
 
 describe("it-IT locale", () => {
-  it("is euros, Italy, not live, alone lander only", () => {
+  it("is euros, Italy, not live here: /fb + the tarot alone lander only", () => {
     const d = LOCALES[IT];
     expect(d.market).toEqual({ country: "IT", currency: "eur", stripeLocale: "it", intl: "it-IT", hotlineCountry: "IT" });
     expect(d.live).toBe(false);
+    expect(d.serves?.funnels).toEqual(["fb", "tarot"]);
     expect(d.serves?.tarotHooks).toEqual(["cards-meant-alone"]);
     expect(FIXED_EURO_LOCALES).toContain(IT);
   });
