@@ -4,15 +4,12 @@ import { bookingFirstName } from '@/lib/funnel'
 import { track as trackPH } from '@/lib/posthog'
 import { beginBackendCheckout } from '@/lib/backendCheckout'
 import {
-  PAGE_HEADER,
-  PAGE_STATEMENTS,
-  PAGE_REQUEST,
-  PAGE_GIFT,
-  BUMP,
-  CHECKOUT,
+  TWIN_FLAME_BOOKING,
   TWIN_FLAME_PRICE_CENTS,
   TWIN_FLAME_BUMP_CENTS,
 } from '@/lib/twinFlameBooking'
+import { pick, t } from '@/lib/i18n'
+import { formatMoney } from '@/lib/money'
 
 // Offer 02 — Twin Flame Tarot booking, PAGE treatment. PREVIEW ONLY.
 //
@@ -39,11 +36,12 @@ import {
 // person and never speaks on this page. One sentence of her talking collapses
 // the commitment device.
 
-function centsToDollars(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`
-}
-
 export default function TwinFlameBookingPage() {
+  // All booking copy through one data twin: English returns it unchanged
+  // (byte-identical), a served French/Spanish visitor gets the translated overlay.
+  const { PAGE_HEADER, PAGE_STATEMENTS, PAGE_REQUEST, PAGE_GIFT, BUMP, CHECKOUT } =
+    pick('twinflame.booking', TWIN_FLAME_BOOKING)
+
   // ⚠ OPEN DECISION (00-FLOW-BEs.md #5): required vs decorative. Built as
   // REQUIRED — and like the gate, the button does not exist until every box is
   // ticked. The source's wireframe shows them PRE-CHECKED, which would make them
@@ -189,7 +187,7 @@ export default function TwinFlameBookingPage() {
             <div className="mt-8 flex items-baseline justify-between border-t border-gray-200 pt-6">
               <span className="text-[15px] text-gray-600">{CHECKOUT.totalLabel}</span>
               <span className="font-serif text-[30px] text-gray-900" data-testid="text-total">
-                {centsToDollars(totalCents)}
+                {formatMoney(totalCents)}
               </span>
             </div>
 
@@ -212,7 +210,7 @@ export default function TwinFlameBookingPage() {
                   className="py-4 text-center text-[13px] italic text-gray-400"
                   data-testid="text-locked-hint"
                 >
-                  Agree to all six above to continue
+                  {t('Agree to all six above to continue')}
                 </p>
               )}
               {/* A dead button is the worst outcome on the screen that takes the money —
@@ -233,8 +231,8 @@ export default function TwinFlameBookingPage() {
           </div>
 
           <div className="mt-6 flex justify-center gap-5 text-xs text-purple-200/50">
-            <span>🔒 Secure checkout</span>
-            <span>One-time · no subscription</span>
+            <span>{t('🔒 Secure checkout')}</span>
+            <span>{t('One-time · no subscription')}</span>
           </div>
         </div>
       </div>

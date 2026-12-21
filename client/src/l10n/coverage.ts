@@ -10,13 +10,19 @@ import { funnelDefForPath } from "@shared/funnelConfig";
 import { localeDef, type LocaleCode } from "@shared/locales";
 import { twinFor } from "@shared/i18n";
 import { DEFAULT_DECK, DEFAULT_HOOK } from "@/content/tarotReads";
-import { linkParams } from "@/lib/funnel";
+import { backendOfferPrefix, linkParams } from "@/lib/funnel";
 
 export function localeServesPath(locale: LocaleCode, pathname: string): boolean {
   const serves = localeDef(locale).serves;
   if (!serves) return true;
   const funnel = funnelDefForPath(pathname);
   if (funnel) return serves.funnels.includes(funnel.posthog);
+  // Backend offers (/tarot/twin-flame and its /welcome1·2·/success children) aren't in
+  // the ad-funnel registry, so funnelDefForPath can't see them. A locale opts into one
+  // by listing its URL prefix in serves.backendOffers; the whole offer is translated as
+  // a unit (unlike the per-hook tarot landers), so serving it == covering it.
+  const beOffer = backendOfferPrefix(pathname);
+  if (beOffer) return (serves.backendOffers ?? []).includes(beOffer);
   return serves.paths.includes(pathname.replace(/\/+$/, "") || "/");
 }
 
