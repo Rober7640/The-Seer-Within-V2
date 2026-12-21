@@ -187,10 +187,20 @@ export function hookOf(s: Segment): string | null {
   return null;
 }
 
+/** The 02 Twin Flame backend offer's own segments: its data twins (twinflame.*) and the
+ *  t() strings in its own page files. Scoped apart under "twinflame" so a Twin Flame run
+ *  never re-translates (or disturbs) the already-shipped /fb + /fb-tarot copy. The shared
+ *  UpsellPage/Upsell2Page stay "fb" — only Twin Flame's upsell COPY twin is ours. */
+export function isTwinFlameSegment(s: Segment): boolean {
+  if (typeof s.twin === "string" && s.twin.startsWith("twinflame.")) return true;
+  return /(?:pages\/TwinFlame|lib\/twinFlameBooking|lib\/upsellCopy\/twinFlame)/.test(s.file ?? "");
+}
+
 export function scopeSegments(all: Segment[], scopes: string[], hooks: Set<string>): Segment[] {
   return all.filter((s) => {
     const h = hookOf(s);
     if (h !== null) return scopes.includes("tarot") && (h === "__deck" || hooks.has(h));
+    if (isTwinFlameSegment(s)) return scopes.includes("twinflame");
     if (s.source === "legal") return scopes.includes("legal");
     if (s.source === "jsx") return scopes.includes("fb") || scopes.includes("jsx");
     return scopes.includes("fb");

@@ -155,5 +155,32 @@
    "fb-tarot"
   ],
   "note": "whole page per locale: translated from the English page through the pipeline (kind legal), then the market rules in localize/locales/<code>/legal.md applied by hand"
+ },
+ "twinflame.booking": {
+  "module": "client/src/lib/twinFlameBooking.ts",
+  "export": "TWIN_FLAME_BOOKING",
+  "kind": "object",
+  "scope": [
+   "twinflame"
+  ],
+  "note": "02 Twin Flame booking copy, both treatments: the page's six statements + request + gift, the chat script lines, the gate, the bump, the resume lines. The price CONSTANTS are not in this export; in-copy prices ride as ordinary strings."
+ },
+ "twinflame.upsell1": {
+  "module": "client/src/lib/upsellCopy/twinFlame.ts",
+  "export": "TWIN_FLAME_UPSELL1",
+  "kind": "object",
+  "scope": [
+   "twinflame"
+  ],
+  "note": "02 Twin Flame Upsell 1 (Protection Ritual) pitch. reply `value` keys stay English for intent matching; only the `text` is translated."
+ },
+ "twinflame.upsell2": {
+  "module": "client/src/lib/upsellCopy/twinFlame.ts",
+  "export": "TWIN_FLAME_UPSELL2",
+  "kind": "object",
+  "scope": [
+   "twinflame"
+  ],
+  "note": "02 Twin Flame Upsell 2 (Manifestation Bracelet) pitch, both Path A and Path B."
  }
 }

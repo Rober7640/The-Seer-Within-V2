@@ -4,14 +4,12 @@ import { bookingFirstName } from '@/lib/funnel'
 import { track as trackPH } from '@/lib/posthog'
 import { beginBackendCheckout } from '@/lib/backendCheckout'
 import {
-  CHAT_SCRIPT,
-  CHAT_GATE,
-  CHAT_BUMP,
-  CHAT_RESUME,
-  CHECKOUT,
+  TWIN_FLAME_BOOKING,
   TWIN_FLAME_PRICE_CENTS,
   TWIN_FLAME_BUMP_CENTS,
 } from '@/lib/twinFlameBooking'
+import { pick, t } from '@/lib/i18n'
+import { formatMoney } from '@/lib/money'
 
 // Offer 02 — Twin Flame Tarot booking, CHAT treatment. PREVIEW ONLY.
 //
@@ -44,7 +42,9 @@ const EVELYN_LINE_DELAY_MS = 550
 // ⚠ Only the POSITION is stored. Never the ticked boxes — see CHAT_RESUME.
 const RESUME_KEY = 'tft_booking_position'
 
-const GATE_INDEX = CHAT_SCRIPT.findIndex((b) => b.kind === 'gate')
+// Structural, so it reads the English manifest directly — the beat KINDS (and
+// therefore the gate's position) are the same in every locale; only the lines differ.
+const GATE_INDEX = TWIN_FLAME_BOOKING.CHAT_SCRIPT.findIndex((b) => b.kind === 'gate')
 
 interface ChatMessage {
   id: string
@@ -72,11 +72,13 @@ function resolveEntry(search: string): EntryMode {
   return stored ? 'refreshed' : 'fresh'
 }
 
-function centsToDollars(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`
-}
-
 export default function TwinFlameBookingChat() {
+  // All booking copy through one data twin: English unchanged (byte-identical), a
+  // served French/Spanish visitor gets the translated overlay. pick() is memoized,
+  // so CHAT_SCRIPT keeps a stable reference across renders (the effect relies on it).
+  const { CHAT_SCRIPT, CHAT_GATE, CHAT_BUMP, CHAT_RESUME, CHECKOUT } =
+    pick('twinflame.booking', TWIN_FLAME_BOOKING)
+
   // Resolved once, on the first render, so a re-render can't change how she
   // arrived halfway through the flow.
   const entry = useRef<EntryMode>(resolveEntry(window.location.search)).current
@@ -226,7 +228,7 @@ export default function TwinFlameBookingChat() {
           </div>
           <div>
             <h1 className="font-serif text-lg font-bold leading-none">Evelyn Cross</h1>
-            <span className="text-xs font-medium text-green-400">Online Now</span>
+            <span className="text-xs font-medium text-green-400">{t('Online Now')}</span>
           </div>
         </header>
 
@@ -288,7 +290,7 @@ export default function TwinFlameBookingChat() {
                 <div className="mx-5 mt-1 flex items-baseline justify-between border-t border-amber-100 pt-4">
                   <span className="text-[13px] text-gray-600">{CHECKOUT.totalLabel}</span>
                   <span className="font-serif text-[24px] text-gray-800" data-testid="text-total">
-                    {centsToDollars(TWIN_FLAME_PRICE_CENTS)}
+                    {formatMoney(TWIN_FLAME_PRICE_CENTS)}
                   </span>
                 </div>
 
@@ -319,8 +321,8 @@ export default function TwinFlameBookingChat() {
               </div>
 
               <div className="mt-3 flex justify-center gap-4 pb-2 text-xs text-gray-400">
-                <span>🔒 30-Day Guarantee</span>
-                <span>100% Secure</span>
+                <span>{t('🔒 30-Day Guarantee')}</span>
+                <span>{t('100% Secure')}</span>
               </div>
             </div>
           )}
@@ -394,8 +396,8 @@ export default function TwinFlameBookingChat() {
               </div>
 
               <div className="mt-3 flex justify-center gap-4 pb-2 text-xs text-gray-400">
-                <span>🔒 30-Day Guarantee</span>
-                <span>100% Secure</span>
+                <span>{t('🔒 30-Day Guarantee')}</span>
+                <span>{t('100% Secure')}</span>
               </div>
             </div>
           )}

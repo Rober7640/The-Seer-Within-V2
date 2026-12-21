@@ -24,6 +24,20 @@ describe("localeServesPath", () => {
   });
 });
 
+// The base PR adds the backend-offer coverage MECHANISM; each language PR adds the
+// serves.backendOffers entry + translations together. So in the base, the mechanism is
+// present but DORMANT — no non-English locale serves the Twin Flame pages yet.
+describe("localeServesPath — backend offers (Twin Flame)", () => {
+  const TF = ["/tarot/twin-flame", "/tarot/twin-flame/preview-page", "/tarot/twin-flame/preview-chat", "/tarot/twin-flame/welcome1", "/tarot/twin-flame/welcome2", "/tarot/twin-flame/success"];
+  it("English serves the whole Twin Flame funnel (unchanged)", () => {
+    for (const p of TF) expect(localeServesPath("en", p), p).toBe(true);
+  });
+  it("French and Spanish do NOT serve Twin Flame yet (dormant until their language PR)", () => {
+    for (const loc of ["fr-FR", "es-US"] as const)
+      for (const p of TF) expect(localeServesPath(loc, p), `${loc} ${p}`).toBe(false);
+  });
+});
+
 describe("localeCoversPage (tarot: per-hook)", () => {
   const translate = (loc: "es-US") => {
     registerData(loc, "tarot.headlines", { "cards-meant-alone": "…" });
