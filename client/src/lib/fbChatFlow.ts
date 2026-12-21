@@ -58,10 +58,12 @@ export async function fetchAssignedFbChatFlow(lane?: string): Promise<'a' | 'b'>
   // Pass the belief lane so the server tags the exposure with it (results can then
   // split plain /fb vs each lane). The server re-validates against the registry.
   // English, French and Mexican Spanish enrol on /fb (each in its OWN server-side
-  // experiment).
+  // experiment). Italian (2026-12-21) has no test of its own: the server falls back to
+  // the English key, which is DONE with winner B, so Italian always gets chat B and no
+  // exposure is logged. The opener test stays English-only (fbOpenerEligible).
   return fetchChatFlow(
     lane ? `/api/fb/chat-flow?lane=${encodeURIComponent(lane)}` : '/api/fb/chat-flow',
-    ['en', 'fr-FR', 'es-US'],
+    ['en', 'fr-FR', 'es-US', 'it-IT'],
   )
 }
 
@@ -70,7 +72,7 @@ export async function fetchAssignedFbChatFlow(lane?: string): Promise<'a' | 'b'>
  * Lanes use fetchAssignedFbChatFlow: they keep their own opener and never ask.
  */
 export async function fetchAssignedFbChatFlowAndOpener(): Promise<{ flow: 'a' | 'b'; opener?: FbOpener }> {
-  return fetchChatFlowAndOpener('/api/fb/chat-flow', ['en', 'fr-FR', 'es-US'])
+  return fetchChatFlowAndOpener('/api/fb/chat-flow', ['en', 'fr-FR', 'es-US', 'it-IT'])
 }
 
 /**

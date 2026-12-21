@@ -127,8 +127,9 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"] },
     live: true,
   },
-  // Italian for women in Italy: euros, Italian crisis lines, the /fb-tarot alone lander
-  // only (Lewis 2026-12-17). Live on www since 2026-12-18 (Lewis OK, after the dev test purchase).
+  // Italian for women in Italy: euros, Italian crisis lines. The /fb-tarot alone lander
+  // (Lewis 2026-12-17, live on www since 2026-12-18 after the dev test purchase), then /fb
+  // (Lewis 2026-12-21). Same Italian AWeber lists for both (lists are per language).
   "it-IT": {
     code: "it-IT",
     param: "it",
@@ -138,7 +139,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     register: "tu",
     market: { country: "IT", currency: "eur", stripeLocale: "it", intl: "it-IT", hotlineCountry: "IT" },
     suffix: { product: " - IT", aweber: "-it" },
-    serves: { funnels: ["tarot"], paths: ["/privacy", "/terms", "/refund"], tarotHooks: ["cards-meant-alone"] },
+    serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"], tarotHooks: ["cards-meant-alone"] },
     live: true,
   },
 };

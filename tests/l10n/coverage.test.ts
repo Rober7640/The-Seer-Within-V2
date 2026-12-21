@@ -13,6 +13,12 @@ describe("localeServesPath", () => {
     for (const p of ["/fb-palm", "/fb-palm/chat", "/fb2", "/gdn/chat", "/fb-read", "/login", "/reading", "/", "/chat"])
       expect(localeServesPath("fr-FR", p), p).toBe(false);
   });
+  it("Italian serves /fb (2026-12-21), /fb-tarot and the legal pages, nothing else", () => {
+    for (const p of ["/fb", "/fb/chat", "/fb/welcome1", "/fb/welcome2", "/fb/success", "/fb-tarot/chat", "/privacy", "/terms", "/refund"])
+      expect(localeServesPath("it-IT", p), p).toBe(true);
+    for (const p of ["/fb-palm", "/fb2", "/gdn/chat", "/fb-read", "/login", "/reading", "/", "/chat"])
+      expect(localeServesPath("it-IT", p), p).toBe(false);
+  });
   it("English serves everything", () => {
     expect(localeServesPath("en", "/fb-palm")).toBe(true);
   });

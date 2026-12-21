@@ -45,6 +45,19 @@ describe("fb chat-flow assignment", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
+  it("Italian asks the server on /fb (English key, concluded ⇒ chat B) but never on the home funnel", async () => {
+    __setLocaleForTests("it-IT");
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue({ ok: true, json: async () => ({ flow: "b" }) } as unknown as Response);
+    expect(await fetchAssignedFbChatFlow()).toBe("b");
+    expect((await fetchAssignedFbChatFlowAndOpener()).flow).toBe("b");
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSpy.mock.calls[0][0]).toBe("/api/fb/chat-flow");
+    expect(await fetchAssignedHomeChatFlow()).toBe("a");
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
   it("asks the server for an English visitor (unchanged)", async () => {
     __setLocaleForTests("en");
     const fetchSpy = vi

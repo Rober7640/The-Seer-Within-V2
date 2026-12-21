@@ -62,7 +62,21 @@ export const DATA: Readonly<Record<string, unknown>> = {
  "landing.variants": {
   "a": {
    "cta": "Sì, Evelyn, inizia il mio consulto GRATUITO!",
-   "trust": "Oltre 1.111 persone in cerca di risposte si sono affidate a Evelyn"
+   "trust": "Oltre 1.111 persone in cerca di risposte si sono affidate a Evelyn",
+   "headline": "Tutto ciò che desideri è a portata di mano",
+   "scarcity": "* Ogni consulto consuma l'energia di Evelyn. Se stai leggendo queste righe, sei stata scelta…"
+  },
+  "default": {
+   "headline": "Qualcosa ti trattiene — e io lo vedo",
+   "cta": "Sì, Evelyn, dimmi cosa mi blocca!",
+   "scarcity": "Evelyn può tenere solo un numero limitato di consulti al giorno. In questo momento c'è un posto libero per te.",
+   "trust": "Oltre 2.400 clienti si fidano di lei"
+  },
+  "b": {
+   "headline": "Evelyn ha un messaggio per te",
+   "cta": "Sì, Evelyn, dimmi cosa vedi!",
+   "scarcity": "Il messaggio potrebbe svanire da un momento all'altro. I consulti seguono l'ordine di arrivo.",
+   "trust": "Oltre 2.400 clienti si fidano di lei"
   }
  },
  "chat.bucketButtons": {
