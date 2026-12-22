@@ -1,0 +1,242 @@
+{
+  "_doc": "Renderings for the translator. `de` = the term to use; `note` = which context; `avoid` = wrong or unnatural here. Inflect freely. v1 2026-12-22. Scope is /fb: the buyer never sees a tarot card there, so no card words on /fb pages. v2 after Codex's review (F24-F29 taken).",
+  "terms": [
+    {
+      "en": "reading (the chat session with Evelyn)",
+      "de": "Gespräch",
+      "note": "\"unser Gespräch\"; \"Sitzung\" only for an explicitly scheduled consultation; never a card word on /fb (Legung, Kartenlegen) — she never sees a card there",
+      "avoid": [
+        "Lesung (= a public book reading)",
+        "Reading",
+        "Session"
+      ]
+    },
+    {
+      "en": "reading (the written 5–7 page deliverable sent by e-mail)",
+      "de": "schriftliche Deutung",
+      "note": "ONE noun everywhere it appears (chat, checkout, success page, e-mails); after the first mention \"deine Deutung\". Add \"persönliche\" only where the English says personalized. At first mention say, as the English does, what it covers and how it reaches her",
+      "avoid": [
+        "Bericht",
+        "Report",
+        "Lesung",
+        "Analyse"
+      ]
+    },
+    {
+      "en": "double reading / Double Your Reading (order bump)",
+      "de": "eine zweite schriftliche Deutung",
+      "note": "a second, separate reading is delivered, and the first goes deeper: say that. (No bump is shown on German /fb today; translate the line anyway)",
+      "avoid": [
+        "doppelte Deutung",
+        "Doppel-Reading"
+      ]
+    },
+    {
+      "en": "Energy Clearing Ritual (the product)",
+      "de": "Ritual zur energetischen Reinigung",
+      "note": "in running text also \"die energetische Reinigung\"; as a title or button \"Energetische Reinigung\""
+    },
+    {
+      "en": "clearing / clear (the act)",
+      "de": "reinigen / lösen / befreien (by meaning)",
+      "note": "\"deine Energie reinigen\", \"dir diese Last nehmen\", \"dich davon befreien\", \"die Blockade lösen\" (lösen for Blockaden, not for a Last)",
+      "avoid": [
+        "säubern",
+        "putzen",
+        "aufräumen"
+      ]
+    },
+    {
+      "en": "block / blocking your path",
+      "de": "Blockade / was dich zurückhält / was dir im Weg steht",
+      "note": "Blockade is the usual German word in this field; \"was deinen Weg blockiert\" only where the path is a deliberate picture"
+    },
+    {
+      "en": "shadow",
+      "de": "Schatten"
+    },
+    {
+      "en": "energy field",
+      "de": "Energiefeld"
+    },
+    {
+      "en": "energy signature",
+      "de": "energetische Signatur / deine ganz eigene Energie",
+      "note": "the plain form where it means her individual quality"
+    },
+    {
+      "en": "Protection Ritual",
+      "de": "Schutzritual"
+    },
+    {
+      "en": "lava stone / volcanic stone",
+      "de": "Lavastein",
+      "note": "the same noun every time"
+    },
+    {
+      "en": "charged (stone)",
+      "de": "by meaning: energetisch aufgeladen (a state) / den ich aufgeladen habe (Evelyn did it)",
+      "note": "say with what, if the English does"
+    },
+    {
+      "en": "Manifestation Bracelet",
+      "de": "Manifestationsarmband",
+      "note": "the product name; say on first mention what it is for"
+    },
+    {
+      "en": "manifest (verb)",
+      "de": "manifestieren / in dein Leben ziehen (by meaning)",
+      "note": "\"manifestieren\" is the normal word in German esoteric speech; vary with \"in dein Leben ziehen\""
+    },
+    {
+      "en": "altar",
+      "de": "Altar"
+    },
+    {
+      "en": "sage / sage smoke",
+      "de": "Salbei / Salbeirauch",
+      "note": "burning sage = \"mit Salbei räuchern\""
+    },
+    {
+      "en": "blessed water (blessed by Evelyn)",
+      "de": "von mir gesegnetes Wasser / Wasser, das ich gesegnet habe",
+      "note": "make clear Evelyn blessed it",
+      "avoid": [
+        "Weihwasser (a church's holy water)"
+      ]
+    },
+    {
+      "en": "the veil between worlds",
+      "de": "der Schleier zwischen den Welten"
+    },
+    {
+      "en": "soulmate",
+      "de": "Seelenpartner / Seelenpartnerin",
+      "note": "agree with the person meant; around a name placeholder of unknown gender: \"der Mensch, der zu dir gehört\"",
+      "avoid": [
+        "Soulmate"
+      ]
+    },
+    {
+      "en": "twin flame",
+      "de": "Dualseele",
+      "note": "the established German house term; \"Zwillingsflamme\" only where the English draws a distinction",
+      "avoid": [
+        "Twin Flame"
+      ]
+    },
+    {
+      "en": "karmic",
+      "de": "karmisch"
+    },
+    {
+      "en": "third eye",
+      "de": "drittes Auge"
+    },
+    {
+      "en": "spirit guides",
+      "de": "geistige Begleiter",
+      "note": "warmer for this audience; \"Geistführer\" only where the English uses it as a technical term"
+    },
+    {
+      "en": "the universe",
+      "de": "das Universum"
+    },
+    {
+      "en": "abundance",
+      "de": "Fülle"
+    },
+    {
+      "en": "law of attraction",
+      "de": "Gesetz der Anziehung"
+    },
+    {
+      "en": "Love / Money / Purpose (topics)",
+      "de": "Liebe / Geld / Lebensaufgabe",
+      "note": "standalone labels. Around an unchanged {topic} placeholder use a construction with no article or adjective that must agree with it (\"beim Thema {topic}\")"
+    },
+    {
+      "en": "minutes (chat credit)",
+      "de": "Minuten"
+    },
+    {
+      "en": "email (noun)",
+      "de": "E-Mail",
+      "note": "Duden spelling, feminine: \"eine E-Mail\"; \"E-Mail-Adresse\" for the field",
+      "avoid": [
+        "Email",
+        "Mail"
+      ]
+    },
+    {
+      "en": "refund guarantee / money back",
+      "de": "Geld-zurück-Garantie",
+      "note": "30 days is the time she has to ASK (\"du hast 30 Tage Zeit, eine Rückerstattung zu verlangen\"), not how long the refund takes"
+    },
+    {
+      "en": "checkout / order",
+      "de": "Bezahlung / Bestellung",
+      "avoid": [
+        "Checkout"
+      ]
+    },
+    {
+      "en": "most women",
+      "de": "die meisten Frauen",
+      "note": "keep the size of the claim; \"most people\" = \"die meisten Menschen\" (never turn people into women)",
+      "avoid": [
+        "fast alle"
+      ]
+    },
+    {
+      "en": "most people",
+      "de": "die meisten Menschen",
+      "note": "keep the population and the size of the claim"
+    },
+    {
+      "en": "cord (black cord)",
+      "de": "Kordel",
+      "note": "the same word each time the cord comes back",
+      "avoid": [
+        "Faden",
+        "Strick"
+      ]
+    },
+    {
+      "en": "seal the clearing",
+      "de": "das Ritual abschließen / die Reinigung besiegeln",
+      "avoid": [
+        "den Raum versiegeln (adds a space the English doesn't name)"
+      ],
+      "note": "'seal' as completing the ritual; name a space only where the English names one"
+    }
+  ],
+  "tarot": {
+    "_doc": "Not used on /fb (the buyer never sees a card there). Kept for a later /fb-tarot scope: standard German Rider-Waite names. Minor arcana: \"die Zwei der Kelche\", \"das Ass der Münzen\". Reversed: \"umgekehrt\".",
+    "The Fool": "Der Narr",
+    "The Magician": "Der Magier",
+    "The High Priestess": "Die Hohepriesterin",
+    "The Empress": "Die Herrscherin",
+    "The Emperor": "Der Herrscher",
+    "The Hierophant": "Der Hierophant",
+    "The Lovers": "Die Liebenden",
+    "The Chariot": "Der Wagen",
+    "Strength": "Die Kraft",
+    "The Hermit": "Der Eremit",
+    "Wheel of Fortune": "Das Rad des Schicksals",
+    "Justice": "Die Gerechtigkeit",
+    "The Hanged Man": "Der Gehängte",
+    "Death": "Der Tod",
+    "Temperance": "Die Mäßigkeit",
+    "The Devil": "Der Teufel",
+    "The Tower": "Der Turm",
+    "The Star": "Der Stern",
+    "The Moon": "Der Mond",
+    "The Sun": "Die Sonne",
+    "Judgement": "Das Gericht",
+    "The World": "Die Welt",
+    "Ace / Two … Ten": "Ass / Zwei … Zehn",
+    "Page / Knight / Queen / King": "Bube / Ritter / Königin / König",
+    "Cups / Pentacles / Swords / Wands": "Kelche / Münzen / Schwerter / Stäbe"
+  }
+}

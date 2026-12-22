@@ -254,7 +254,9 @@ export default function PaiCheckoutPage() {
                 config={config}
                 amountCents={order.totalCents}
                 submitLabel={t("Pay {money}", { money: money(order.totalCents) })}
-                consentNotice={currentLocale() === 'it-IT'
+                consentNotice={currentLocale() === 'de-DE'
+                  ? "Mit deiner Bestellung verlangst du, deine Deutung sofort zu erhalten, und bestätigst, dass du damit dein 14-tägiges Widerrufsrecht verlierst."
+                  : currentLocale() === 'it-IT'
                   ? "Confermando l'ordine, chiedi di ricevere subito la tua lettura e riconosci di perdere il diritto di recesso di 14 giorni."
                   : currentLocale() === 'fr-FR'
                   ? "En confirmant, vous demandez la mise à disposition immédiate de votre étude et reconnaissez perdre votre droit de rétractation de 14 jours."

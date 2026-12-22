@@ -1,4 +1,4 @@
-// French + the order bump: on for /fb-tarot, never on /fb (French, Spanish or Italian), and
+// French + the order bump: on for /fb-tarot, never on /fb (French, Spanish, Italian or German), and
 // shown in euros.
 //
 //   npx tsx --test server/lib/frenchBump.test.ts
@@ -11,7 +11,7 @@ import { withLocale } from './locale'
 describe('French order bump', () => {
   it('French and Spanish /fb refuse the bump, even for a QA email that gets it elsewhere', async () => {
     process.env.V1_BUMP_QA_EMAILS = 'qa@example.com'
-    for (const l of ['fr-FR', 'es-US', 'it-IT'] as const) {
+    for (const l of ['fr-FR', 'es-US', 'it-IT', 'de-DE'] as const) {
       assert.equal((await withLocale(l, () => resolveV1Bump('qa@example.com', 'v1-fb'))).bump, false)
       assert.equal((await withLocale(l, () => resolveV1Bump('qa@example.com', 'v1-tarot'))).bump, true)
     }

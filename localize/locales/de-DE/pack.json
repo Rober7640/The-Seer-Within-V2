@@ -1,0 +1,122 @@
+{
+  "_doc": "Locale pack for funnel-localize: German for women in Germany, Austria and Switzerland. Scope 1 = /fb only (lander, chat, checkout, U1, U2, success page, legal pages); no /fb-tarot. Joel 2026-12-11: same euro prices as French. Lewis 2026-12-22: /fb only, DE/AT/CH all in euros, du, feminine, legal pages = faithful translation (flag the missing Impressum), local build only. `decide` = proposals for the operator at Gate G2. Pack reviewed by Codex 2026-12-22: 37 findings; taken in full or in part except where noted in style.md/legal.md.",
+  "code": "de-DE",
+  "language": "German (standard German of Germany, also read in Austria and Switzerland)",
+  "register": "du",
+  "registerBothWays": {
+    "value": "du",
+    "decide": "Decided (Lewis 2026-12-22): Evelyn says du to the buyer, and the buyer's reply buttons say du to Evelyn."
+  },
+  "buyerGender": {
+    "value": "feminine",
+    "decide": "The funnel's buyers are women. German adjectives after 'sein' do not change, so this shows in nouns and pronouns about her: Kundin, die Erste, keine andere."
+  },
+  "market": {
+    "country": "DE",
+    "currency": "EUR",
+    "stripeLocale": "de",
+    "intl": "de-DE",
+    "hotline": "Per country, not per language (wired in server/lib/crisisHotlines.ts, not in copy). Checked 2026-12-22 on each service's own site: DE TelefonSeelsorge 0800 111 0 111 / 0800 111 0 222 / 116 123 (free, 24/7), emergency 112; AT Telefonseelsorge 142 (24/7), emergency 112 / 144; CH Die Dargebotene Hand 143 (24/7), emergency 112 / 144.",
+    "shipping": [
+      "DE",
+      "AT",
+      "CH",
+      "LU",
+      "LI",
+      "BE",
+      "NL",
+      "FR",
+      "IT",
+      "ES",
+      "PT",
+      "IE"
+    ],
+    "legal": "EU consumer law + German UWG/BGB (Austria and Switzerland read the same copy); see legal.md"
+  },
+  "prices": {
+    "_note": "Same numbers as French, in euros, VAT included, also for Austria and Switzerland. Written '35 €' / '12,77 €' (comma decimals, space before €).",
+    "decide": "Decided: Joel 2026-12-11 (Germany = the French euro prices); Lewis 2026-12-22 (AT and CH in euros too).",
+    "main": 35,
+    "downsell": 25,
+    "bump": 12.77,
+    "downsellBump": 9.77,
+    "upsell1": 47,
+    "upsell2": 47,
+    "upsell2Downsell": 30
+  },
+  "priceRule": "Three shapes in the English. (1) '${x}': the $ is a literal sign and {x} is a bare number → write '{x} €' (number, space, €). (2) '{price}', '{priceLabel}': the placeholder already holds the full amount with its currency → never add € or $ next to it. (3) a written amount like '$30' → '30 €' (same number). No '$' may remain in the German. Never write 'Euro' or 'EUR' in running text where the English has a sign. A literal decimal amount changes its separator too: $12.77 → 12,77 €.",
+  "suffix": {
+    "product": " - DE",
+    "aweber": "-de"
+  },
+  "lengthBands": {
+    "cta": 1.4,
+    "ui": 1.5,
+    "headline": 1.45,
+    "bubble": 1.5,
+    "server": 1.55,
+    "legal": 1.6
+  },
+  "doNotTranslate": [
+    "Evelyn Cross",
+    "Evelyn",
+    "The Seer Within",
+    "Luna Voss",
+    "Marcus Stone",
+    "Stripe",
+    "Apple Pay",
+    "Google Pay",
+    "PayPal"
+  ],
+  "prompts": {
+    "_doc": "The wording the pipeline's prompts need in THIS language (scripts/l10n/prompts.mts reads it). Everything else in the prompts is shared by every language. The model-facing JSON field for the translation is the language code before the dash (de).",
+    "languageWord": "German",
+    "writer": "You write it as a native German copywriter would write it from scratch: natural, spoken, warm German that does not read as translated.",
+    "cardNames": "German names for the Rider-Waite deck",
+    "editor": "a native German copy editor",
+    "buyer": "The buyer is a woman in Germany, Austria or Switzerland, usually 45+.",
+    "registerFlag": "the formal \"Sie\" (or Ihnen, Ihr/Ihre used for the buyer, or a Sie imperative such as \"Klicken Sie\") anywhere Evelyn or a label addresses the buyer, and the buyer's buttons not saying du to Evelyn",
+    "localeFlag": "Swiss or Austrian forms (Jänner, heuer, parkieren, Velo, 'ss' where standard German has 'ß'), English Title Case in headlines or buttons, US number or date formats, a \"$\" sign, English quote marks where German needs „…“, needless anglicisms (Mindset, Vibes, Journey, Healing)",
+    "nativePerson": "German person",
+    "intended": "prices in euros (\"35 €\") where the English has dollars; \"dear\" left out on most lines (\"Liebes\" or \"meine Liebe\" only at warm moments, at most once a message); \"du\" everywhere, in lower case, including the buyer's reply buttons; the house terms below; English names (Evelyn Cross, The Seer Within) kept; an English promise of an outcome (\"That I promise you\", \"it ends now\") softened on purpose for EU consumer law; German quote marks „…“; a short label in lower case where it completes a sentence the page builds (\"Evelyn Cross ist\" + \"online\").",
+    "rejectExamples": "\"Sie\", a proverb, a dollar sign, \"Liebes\" on every line, English Title Case, or it undoes the glossary"
+  },
+  "checks": {
+    "_doc": "Mechanical checks that depend on the language or market (scripts/l10n/check.mts). German 'will' (= wants) is an ordinary word, never leftover English.",
+    "currencyLeft": {
+      "pattern": "\\$",
+      "detail": "a '$' is left in the German (see pack.json priceRule)"
+    },
+    "openingMarks": false,
+    "quotedSpan": "„[^“]*“",
+    "notEnglish": [
+      "will"
+    ]
+  },
+  "review": {
+    "_doc": "Labels for the operator's review page (scripts/l10n/review-page.mts). risk = the market's rule behind each risk tag the translator sets (legal.md).",
+    "lawName": "German law",
+    "risk": {
+      "danger": {
+        "title": "Danger if she doesn't buy",
+        "rule": "UWG Anhang Nr. 12 bans false claims about the nature and extent of a threat to her personal safety or her family's if she doesn't buy; fear-based selling more broadly is judged under § 4a (aggressive: exploiting fear or distress) and § 5 UWG (misleading). Needs rewriting, not just a label."
+      },
+      "urgency": {
+        "title": "Time or places limited",
+        "rule": "UWG Anhang Nr. 7: a false claim that an offer is available only for a very short time, to push an immediate decision, is banned outright; a misleading stock or places count falls under § 5 UWG. Keep only limits that are true."
+      },
+      "claim": {
+        "title": "Claims that need proof",
+        "rule": "Customer counts, testimonials, Evelyn's lineage, promised results (§ 5 UWG). Reviews: say whether and how purchases are checked (§ 5b Abs. 3 UWG); fake or falsely 'verified' reviews are blacklisted (Anhang Nr. 23b, 23c)."
+      },
+      "ai-identity": {
+        "title": "Evelyn presented as a person",
+        "rule": "EU AI Act Art. 50(1): a person chatting with an AI must be told, unless it is obvious."
+      },
+      "consent": {
+        "title": "Consent, refunds, withdrawal, order buttons",
+        "rule": "E-mail and pixel consent (GDPR, § 7 UWG, TDDDG); the 14-day Widerrufsrecht and the refund promise described separately; every button that places a paid order must say plainly that it costs money (§ 312j Abs. 3 BGB, e.g. 'zahlungspflichtig bestellen' / 'Jetzt kaufen')."
+      }
+    }
+  }
+}
