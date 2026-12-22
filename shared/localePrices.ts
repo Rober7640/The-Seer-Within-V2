@@ -89,6 +89,19 @@ export function localePriceTable(locale: LocaleCode): LocalePriceTable | null {
 }
 
 /**
+ * True for a locale that charges a FIXED per-locale price and therefore sits out
+ * every US price / gate A/B (the euro markets today; the new-currency markets too).
+ * This is the single condition the assignment-time guards key off — one source of
+ * truth (LOCALE_PRICES), so a new market is excluded from the US tests the moment it
+ * gets a table, with nothing else to keep in sync. (Supersedes the old
+ * FIXED_EURO_LOCALES membership check, which it returns the same answer as for the
+ * euro locales it was built for.)
+ */
+export function isFixedPriceLocale(locale: LocaleCode): boolean {
+  return localePriceTable(locale) !== null;
+}
+
+/**
  * Render a NEW-currency amount (CZK, PLN, DKK, SEK, NOK) the way that market writes
  * it — symbol/placement, decimal comma, "kr"/"Kč"/"zł" — via Intl, from the locale's
  * own BCP-47 tag.

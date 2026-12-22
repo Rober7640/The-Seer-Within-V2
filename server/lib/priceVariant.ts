@@ -22,7 +22,7 @@
 // ⚠ It must never be set on the production service. It is logged loudly at every
 // pool refresh and surfaced as `variantsSource: 'env'` on /api/admin/price-test.
 
-import { FIXED_EURO_LOCALES } from '@shared/locales';
+import { isFixedPriceLocale, localePriceTable } from '@shared/localePrices';
 import { db } from './db';
 import { conversations, systemConfig } from '@shared/schema';
 import { eq, desc } from 'drizzle-orm';
@@ -314,14 +314,19 @@ export async function assignVariantIfMissing(
     // charged in EUR. Guard is fr-FR-ONLY, so English and es-US are byte-identical
     // to today (requestLocale() is never 'fr-FR' for them). French is dark today,
     // so this has no live effect until the locale is flipped on.
-    if (FIXED_EURO_LOCALES.includes(requestLocale())) {
+    if (isFixedPriceLocale(requestLocale())) {
+      // The fixed-price markets (euro today; CZK/PLN/Nordics next) take this locale's
+      // own table amounts and sit out the price split. For fr-FR/it-IT the table holds
+      // the US-control integers, so this is byte-identical to the old FALLBACK_VARIANT
+      // branch. The variant LABEL stays FALLBACK_VARIANT.id ('35') for attribution.
+      const table = localePriceTable(requestLocale())!;
       await db
         .update(conversations)
         .set({
           priceVariant: FALLBACK_VARIANT.id,
-          priceAmountCents: FALLBACK_VARIANT.priceCents,
-          downsellAmountCents: FALLBACK_VARIANT.downsellCents,
-          upsell1AmountCents: FALLBACK_VARIANT.upsell1Cents ?? DEFAULT_UPSELL1_CENTS,
+          priceAmountCents: table.mainCents,
+          downsellAmountCents: table.downsellCents,
+          upsell1AmountCents: table.u1Cents,
           updatedAt: new Date(),
         })
         .where(eq(conversations.id, row.id));
@@ -331,9 +336,9 @@ export async function assignVariantIfMissing(
       return {
         ...(frenchBump.bump ? { orderBump: true, bumpCopy: frenchBump.copy } : {}),
         variant: FALLBACK_VARIANT.id,
-        priceCents: FALLBACK_VARIANT.priceCents,
-        downsellCents: FALLBACK_VARIANT.downsellCents,
-        upsell1Cents: FALLBACK_VARIANT.upsell1Cents ?? DEFAULT_UPSELL1_CENTS,
+        priceCents: table.mainCents,
+        downsellCents: table.downsellCents,
+        upsell1Cents: table.u1Cents,
       };
     }
 
@@ -697,12 +702,15 @@ export async function getVariantForEmail(
   // French takes the fixed control price (€35/€25 in EUR), never the price split —
   // the read-side twin of the assignVariantIfMissing guard. fr-FR ONLY; English and
   // es-US fall through to the normal lookup unchanged.
-  if (FIXED_EURO_LOCALES.includes(requestLocale())) {
+  if (isFixedPriceLocale(requestLocale())) {
+    // Read-side twin of the assignVariantIfMissing guard: this locale's fixed table
+    // amounts, never the price split. Byte-identical for fr-FR/it-IT (US-control ints).
+    const table = localePriceTable(requestLocale())!;
     return {
       variant: FALLBACK_VARIANT.id,
-      priceCents: FALLBACK_VARIANT.priceCents,
-      downsellCents: FALLBACK_VARIANT.downsellCents,
-      upsell1Cents: FALLBACK_VARIANT.upsell1Cents ?? DEFAULT_UPSELL1_CENTS,
+      priceCents: table.mainCents,
+      downsellCents: table.downsellCents,
+      upsell1Cents: table.u1Cents,
     };
   }
   try {
