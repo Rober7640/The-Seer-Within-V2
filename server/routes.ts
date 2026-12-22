@@ -215,6 +215,7 @@ import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, sh
 import { localizedAweberList } from "./lib/aweberLocale";
 import { customerProductName, customerLineDescription } from "./lib/checkoutProductCopy";
 import { localeDef, resolveLocale, type LocaleCode } from "@shared/locales";
+import { localePriceTable } from "@shared/localePrices";
 import { addLeadToKit } from "./lib/kit";
 import { resolveLunaTyHandoff } from "./lib/lunaThankyouGift";
 import { evelynTyPersonaFor, isEvelynTyConversation, resolveEvelynTyHandoff } from "./lib/evelynThankyouGift";
@@ -1282,9 +1283,15 @@ export async function registerRoutes(
         bumpTier === "downsell" && typeof email === "string" && email.trim()
           ? await resolveV1DownsellBumpPrice(email, funnel)
           : null;
+      // A fixed-price market (euro today; CZK/PLN/Nordics next) charges its table's
+      // bump, never the US bump experiment — which resolveV1DownsellBumpPrice already
+      // declines for it, so this is the one place its amount is applied. fr-FR/it-IT
+      // hold 1277/977, so this is byte-identical; a USD locale (null table) keeps the
+      // existing experiment/default path untouched.
+      const fixedBumpTable = localePriceTable(requestLocale());
       const bumpCentsResolved = bumpTier === "downsell"
-        ? resolveBumpCents(bumpPriceArm?.cents, "downsell")
-        : V1_BUMP_CENTS;
+        ? (fixedBumpTable?.bumpDownsellCents ?? resolveBumpCents(bumpPriceArm?.cents, "downsell"))
+        : (fixedBumpTable?.bumpMainCents ?? V1_BUMP_CENTS);
       // Which second topic she was offered. Validated against the closed bucket
       // enum — it reaches Stripe metadata and Mike's n8n flow, so an arbitrary
       // client string must never flow through. An invalid/absent value falls back
@@ -4007,7 +4014,9 @@ export async function registerRoutes(
 
       const { checkoutSessionId, email, firstName, type, funnel, trackdeskClickId } =
         parseResult.data;
-      const amount = type === "full" ? 4700 : 3000;
+      // `amount` is resolved AFTER the session is retrieved, from the order's stored
+      // locale (stale-cookie safe) — see the block below the retrieve. The PAI branch
+      // returns before then and prices itself, so it never needs it here.
       // /fb Upsell 2 stone test: the bracelet the page showed, checked against her order.
       // Absent (arm A, every other funnel) ⇒ manifestation, no lookup. Never moves the price.
       const bracelet = await upsell2ChargeBracelet(parseResult.data.bracelet, checkoutSessionId);
@@ -4079,6 +4088,21 @@ export async function registerRoutes(
         );
         return res.json({ success: false, fallback: true });
       }
+
+      // U2 price in the ORIGINAL order's own table, keyed off the locale stored on that
+      // order's metadata — never the request cookie, which the FB iPhone app can drop
+      // mid-funnel (stale-cookie safe, exactly like `currency: session.currency` below).
+      // A USD order has no table ⇒ the historical 4700/3000. fr-FR/it-IT hold 4700/3000
+      // too, so euro orders are byte-identical; a CZK order charges its real U2 price,
+      // not 4700 haléř (47 Kč). The old hard-coded `amount` bypassed all of this.
+      const u2Table = localePriceTable(resolveLocale(session.metadata?.locale));
+      const amount = u2Table
+        ? type === "full"
+          ? u2Table.u2FullCents
+          : u2Table.u2DownsellCents
+        : type === "full"
+          ? 4700
+          : 3000;
 
       const customerId =
         typeof session.customer === "string"
@@ -4424,7 +4448,8 @@ export async function registerRoutes(
         const { email, firstName, bucket, originalSessionId, type, funnel } =
           parseResult.data;
         const trackdeskClickId = req.body?.trackdeskClickId as string | undefined;
-        const amount = type === "full" ? 4700 : 3000;
+        // `amount` is resolved AFTER the retrieve below, from the order's inherited
+        // locale (stale-cookie safe). The PAI and no-Stripe branches return before it.
         // /fb Upsell 2 stone test: the bracelet the page showed (see /api/upsell2/charge).
         const bracelet = await upsell2ChargeBracelet(parseResult.data.bracelet, originalSessionId);
         const braceletInfo = u2BraceletInfo(bracelet);
@@ -4480,6 +4505,17 @@ export async function registerRoutes(
         } catch (e) {
           logger.warn("Upsell2 fallback: noemail/src/device lookup failed (non-fatal)", e);
         }
+        // U2 price in the ORIGINAL order's table, from the locale inherited above
+        // (stale-cookie safe). USD orders ⇒ 4700/3000; fr-FR/it-IT match it; a CZK order
+        // gets its real price, not 4700 haléř.
+        const u2FallbackTable = localePriceTable(inheritLocale);
+        const amount = u2FallbackTable
+          ? type === "full"
+            ? u2FallbackTable.u2FullCents
+            : u2FallbackTable.u2DownsellCents
+          : type === "full"
+            ? 4700
+            : 3000;
         // Built AFTER the retrieve so it can carry the instrument.
         const productName = `${baseProductName}${fbSuffix(funnel, inheritReadDevice)}`;
 
