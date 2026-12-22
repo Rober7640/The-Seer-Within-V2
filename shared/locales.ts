@@ -39,8 +39,12 @@ export const LOCALE_HEADER = "x-seer-locale";
 export interface LocaleMarket {
   /** ISO 3166-1 alpha-2 country the funnel sells into. */
   country: string;
-  /** Stripe currency code. */
-  currency: "usd" | "eur";
+  /**
+   * Stripe currency code. "usd"/"eur" run the historical paths; the local-currency
+   * markets (Czech, Polish, Nordics) each carry a fixed per-locale price table in
+   * shared/localePrices.ts and sit out the US price A/B, exactly as the euro markets do.
+   */
+  currency: "usd" | "eur" | "czk" | "pln" | "dkk" | "sek" | "nok";
   /** Stripe Checkout `locale`; undefined = leave unset (today's behaviour). "es-419" = Latin American Spanish. */
   stripeLocale?: "fr" | "es" | "es-419" | "en" | "it";
   /** BCP-47 tag for Intl number/date formatting. */
