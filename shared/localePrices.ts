@@ -24,7 +24,11 @@
 // locale lookup, which would have charged a Czech buyer 47 Kč.
 
 import { V1_BUMP_CENTS, V1_BUMP_CENTS_DOWNSELL } from './orderBump';
-import { FIXED_EURO_LOCALES, localeDef, type LocaleCode } from './locales';
+import { FIXED_EURO_LOCALES, type LocaleCode } from './locales';
+
+// Re-exported so callers can reach it from the price hub; it lives in its own leaf
+// module (shared/moneyFormat.ts) to keep this file importable by orderBump without a cycle.
+export { formatNewCurrency } from './moneyFormat';
 
 /**
  * The seven amounts a V1 /fb funnel ever charges, in the locale's own currency,
@@ -103,31 +107,4 @@ export function localePriceTable(locale: LocaleCode): LocalePriceTable | null {
  */
 export function isFixedPriceLocale(locale: LocaleCode): boolean {
   return localePriceTable(locale) !== null || FIXED_EURO_LOCALES.includes(locale);
-}
-
-/**
- * Render a NEW-currency amount (CZK, PLN, DKK, SEK, NOK) the way that market writes
- * it — symbol/placement, decimal comma, "kr"/"Kč"/"zł" — via Intl, from the locale's
- * own BCP-47 tag.
- *
- * 🔴 USD and EUR are handled by the EXISTING per-site formatting (prompts.ts,
- *    orderBump.ts, the upsell CTAs), which this must NOT change — "$12.77" and
- *    "12,77 €" are asserted byte-for-byte and differ per site (a regular space in the
- *    AI prompt, a no-break space in the bump copy). So this throws if handed usd/eur:
- *    the only correct caller is a new-currency site. The new markets price in whole
- *    units (no subunit in practice), so this rounds to 0 fraction digits.
- */
-export function formatNewCurrency(cents: number, locale: LocaleCode): string {
-  const { currency, intl } = localeDef(locale).market;
-  if (currency === "usd" || currency === "eur") {
-    throw new Error(
-      `formatNewCurrency called for ${currency} (${locale}); usd/eur keep their existing per-site formatting`,
-    );
-  }
-  return new Intl.NumberFormat(intl, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-    maximumFractionDigits: 0,
-    minimumFractionDigits: 0,
-  }).format(cents / 100);
 }
