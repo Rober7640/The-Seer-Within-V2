@@ -24,7 +24,7 @@
 // locale lookup, which would have charged a Czech buyer 47 Kč.
 
 import { V1_BUMP_CENTS, V1_BUMP_CENTS_DOWNSELL } from './orderBump';
-import { localeDef, type LocaleCode } from './locales';
+import { FIXED_EURO_LOCALES, localeDef, type LocaleCode } from './locales';
 
 /**
  * The seven amounts a V1 /fb funnel ever charges, in the locale's own currency,
@@ -91,14 +91,18 @@ export function localePriceTable(locale: LocaleCode): LocalePriceTable | null {
 /**
  * True for a locale that charges a FIXED per-locale price and therefore sits out
  * every US price / gate A/B (the euro markets today; the new-currency markets too).
- * This is the single condition the assignment-time guards key off — one source of
- * truth (LOCALE_PRICES), so a new market is excluded from the US tests the moment it
- * gets a table, with nothing else to keep in sync. (Supersedes the old
- * FIXED_EURO_LOCALES membership check, which it returns the same answer as for the
- * euro locales it was built for.)
+ * The assignment-time guards key off this.
+ *
+ * 🔴 HONOURS BOTH SOURCES ON PURPOSE. A locale qualifies if it has a table OR if it
+ *    is in the legacy FIXED_EURO_LOCALES set. That second arm is what keeps a market
+ *    added the OLD way working: Lewis's in-flight de-DE / es-ES add themselves to
+ *    FIXED_EURO_LOCALES (the documented pattern) and must stay excluded from the US
+ *    price split without also needing a table entry. A table-less-but-listed locale
+ *    falls back to the control price in its own currency in the priceVariant guard,
+ *    exactly as the pre-table code did. New-currency markets qualify via the table.
  */
 export function isFixedPriceLocale(locale: LocaleCode): boolean {
-  return localePriceTable(locale) !== null;
+  return localePriceTable(locale) !== null || FIXED_EURO_LOCALES.includes(locale);
 }
 
 /**

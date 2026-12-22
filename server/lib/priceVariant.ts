@@ -318,15 +318,21 @@ export async function assignVariantIfMissing(
       // The fixed-price markets (euro today; CZK/PLN/Nordics next) take this locale's
       // own table amounts and sit out the price split. For fr-FR/it-IT the table holds
       // the US-control integers, so this is byte-identical to the old FALLBACK_VARIANT
-      // branch. The variant LABEL stays FALLBACK_VARIANT.id ('35') for attribution.
-      const table = localePriceTable(requestLocale())!;
+      // branch. A locale listed in the legacy FIXED_EURO_LOCALES set but with no table
+      // yet (Lewis's in-flight de-DE/es-ES) has no table, so it falls back to the exact
+      // old control amounts in its own currency — unchanged from before this refactor.
+      // The variant LABEL stays FALLBACK_VARIANT.id ('35') for attribution.
+      const table = localePriceTable(requestLocale());
+      const mainCents = table?.mainCents ?? FALLBACK_VARIANT.priceCents;
+      const downsellCents = table?.downsellCents ?? FALLBACK_VARIANT.downsellCents;
+      const upsell1Cents = table?.u1Cents ?? FALLBACK_VARIANT.upsell1Cents ?? DEFAULT_UPSELL1_CENTS;
       await db
         .update(conversations)
         .set({
           priceVariant: FALLBACK_VARIANT.id,
-          priceAmountCents: table.mainCents,
-          downsellAmountCents: table.downsellCents,
-          upsell1AmountCents: table.u1Cents,
+          priceAmountCents: mainCents,
+          downsellAmountCents: downsellCents,
+          upsell1AmountCents: upsell1Cents,
           updatedAt: new Date(),
         })
         .where(eq(conversations.id, row.id));
@@ -336,9 +342,9 @@ export async function assignVariantIfMissing(
       return {
         ...(frenchBump.bump ? { orderBump: true, bumpCopy: frenchBump.copy } : {}),
         variant: FALLBACK_VARIANT.id,
-        priceCents: table.mainCents,
-        downsellCents: table.downsellCents,
-        upsell1Cents: table.u1Cents,
+        priceCents: mainCents,
+        downsellCents: downsellCents,
+        upsell1Cents: upsell1Cents,
       };
     }
 
@@ -704,13 +710,14 @@ export async function getVariantForEmail(
   // es-US fall through to the normal lookup unchanged.
   if (isFixedPriceLocale(requestLocale())) {
     // Read-side twin of the assignVariantIfMissing guard: this locale's fixed table
-    // amounts, never the price split. Byte-identical for fr-FR/it-IT (US-control ints).
-    const table = localePriceTable(requestLocale())!;
+    // amounts, never the price split. Byte-identical for fr-FR/it-IT (US-control ints);
+    // a legacy-listed locale with no table falls back to the exact old control amounts.
+    const table = localePriceTable(requestLocale());
     return {
       variant: FALLBACK_VARIANT.id,
-      priceCents: table.mainCents,
-      downsellCents: table.downsellCents,
-      upsell1Cents: table.u1Cents,
+      priceCents: table?.mainCents ?? FALLBACK_VARIANT.priceCents,
+      downsellCents: table?.downsellCents ?? FALLBACK_VARIANT.downsellCents,
+      upsell1Cents: table?.u1Cents ?? FALLBACK_VARIANT.upsell1Cents ?? DEFAULT_UPSELL1_CENTS,
     };
   }
   try {
