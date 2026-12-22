@@ -339,6 +339,18 @@ const LOCALE_LINES: Partial<Record<LocaleCode, Record<string, CrisisHotline['lin
       { name: 'WhatsApp Telefono Amico', number: '324 011 7252 (tutti i giorni, dalle 18 alle 21)' },
     ],
   },
+  // Checked on each service's own site 2026-12-22: DE telefonseelsorge.de (0800 111 0 111,
+  // 0800 111 0 222, 116 123: free, 24/7); AT telefonseelsorge.at (142, 24/7); CH 143.ch
+  // (Die Dargebotene Hand, 143, 24/7). AT and CH have no English directory entry, so a
+  // German-speaking buyer there is given them through EXTRA_HOTLINES below; English unchanged.
+  'de-DE': {
+    DE: [
+      { name: 'TelefonSeelsorge', number: '0800 111 0 111 oder 0800 111 0 222 (kostenlos, rund um die Uhr)' },
+      { name: 'TelefonSeelsorge', number: '116 123 (kostenlos, rund um die Uhr)' },
+    ],
+    AT: [{ name: 'Telefonseelsorge', number: '142 (kostenlos, rund um die Uhr)' }],
+    CH: [{ name: 'Die Dargebotene Hand', number: '143 (rund um die Uhr)' }],
+  },
   'es-US': {
     US: [
       {
@@ -362,10 +374,23 @@ const DEFAULT_HOTLINE = HOTLINE_BY_CODE.get('US')!;
  * Look up crisis hotline info for a country code.
  * Returns US hotline as fallback if country not in directory.
  */
-export function getHotlineForCountry(countryCode: string | null): CrisisHotline {
+export function getHotlineForCountry(countryCode: string | null, locale: LocaleCode = 'en'): CrisisHotline {
   if (!countryCode) return DEFAULT_HOTLINE;
-  return HOTLINE_BY_CODE.get(countryCode.toUpperCase()) ?? DEFAULT_HOTLINE;
+  const code = countryCode.toUpperCase();
+  return HOTLINE_BY_CODE.get(code) ?? EXTRA_HOTLINES[locale]?.find((h) => h.countryCode === code) ?? DEFAULT_HOTLINE;
 }
+
+/**
+ * Countries a language's buyers come from that the English directory has no entry for. Only
+ * that language's sessions see them (English, which passes no locale, is unchanged). German:
+ * Austria and Switzerland, which would otherwise be shown the US 988.
+ */
+const EXTRA_HOTLINES: Partial<Record<LocaleCode, CrisisHotline[]>> = {
+  'de-DE': [
+    { country: 'Austria', countryCode: 'AT', lines: [{ name: 'Telefonseelsorge', number: '142' }], emergency: '112 or 144' },
+    { country: 'Switzerland', countryCode: 'CH', lines: [{ name: 'Die Dargebotene Hand', number: '143' }], emergency: '112 or 144' },
+  ],
+};
 
 // ============================================================
 // Geo-IP Lookup (lightweight, no external dependency)

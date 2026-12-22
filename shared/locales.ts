@@ -16,13 +16,13 @@
 // To add a language: one entry below + its catalog/data under
 // shared/l10n/<code>/ (produced by the funnel-localize skill).
 
-export type LocaleCode = "en" | "fr-FR" | "es-US" | "it-IT";
+export type LocaleCode = "en" | "fr-FR" | "es-US" | "it-IT" | "de-DE";
 
 /**
  * Euro markets that take the fixed control price (35 € / 25 €, the bump at its default) and
- * sit out every assignment-time price / gate test. Joel 2026-12-11: Italian = euros like French.
+ * sit out every assignment-time price / gate test. Joel 2026-12-11: Italian and German = euros like French.
  */
-export const FIXED_EURO_LOCALES: readonly LocaleCode[] = ["fr-FR", "it-IT"];
+export const FIXED_EURO_LOCALES: readonly LocaleCode[] = ["fr-FR", "it-IT", "de-DE"];
 
 export const DEFAULT_LOCALE: LocaleCode = "en";
 
@@ -42,7 +42,7 @@ export interface LocaleMarket {
   /** Stripe currency code. */
   currency: "usd" | "eur";
   /** Stripe Checkout `locale`; undefined = leave unset (today's behaviour). "es-419" = Latin American Spanish. */
-  stripeLocale?: "fr" | "es" | "es-419" | "en" | "it";
+  stripeLocale?: "fr" | "es" | "es-419" | "en" | "it" | "de";
   /** BCP-47 tag for Intl number/date formatting. */
   intl: string;
   /** Country code used to look up the crisis line in server/lib/crisisHotlines.ts. */
@@ -60,7 +60,7 @@ export interface LocaleDef {
   /** The language's own name, as said inside a sentence in that language ("English", "français"). */
   languageName: string;
   /** How Evelyn addresses the buyer, where the language distinguishes. */
-  register?: "vous" | "tu" | "usted" | "tú";
+  register?: "vous" | "tu" | "usted" | "tú" | "du";
   market: LocaleMarket;
   /**
    * Appended AFTER the funnel's own suffixes so attribution stays separate:
@@ -141,6 +141,21 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     suffix: { product: " - IT", aweber: "-it" },
     serves: { funnels: ["fb", "tarot"], paths: ["/privacy", "/terms", "/refund"], tarotHooks: ["cards-meant-alone"] },
     live: true,
+  },
+  // German for women in Germany, Austria and Switzerland: euros (the French prices, all three
+  // countries), German crisis lines per country, /fb only (Lewis 2026-12-22, local build).
+  // NOT live: the dev server and preview host only.
+  "de-DE": {
+    code: "de-DE",
+    param: "de",
+    htmlLang: "de",
+    label: "Deutsch",
+    languageName: "Deutsch",
+    register: "du",
+    market: { country: "DE", currency: "eur", stripeLocale: "de", intl: "de-DE", hotlineCountry: "DE" },
+    suffix: { product: " - DE", aweber: "-de" },
+    serves: { funnels: ["fb"], paths: ["/privacy", "/terms", "/refund"] },
+    live: false,
   },
 };
 

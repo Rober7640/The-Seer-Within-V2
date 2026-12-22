@@ -39,9 +39,18 @@ const LINE_DESCRIPTIONS: Partial<Record<LocaleCode, { lines: Readonly<Record<str
     },
     readingFor: "Lettura personalizzata per ",
   },
+  "de-DE": {
+    lines: {
+      "Charged black lava protection talisman": "Energetisch aufgeladener Schutztalisman aus schwarzem Lavastein",
+      "Eight-stone manifestation bracelet attuned to your energy":
+        "Manifestationsarmband mit acht Steinen, auf deine Energie abgestimmt",
+      "Personalized reading for you": "Persönliche Deutung für dich",
+    },
+    readingFor: "Persönliche Deutung für ",
+  },
 };
 
-/** The line under the product name on the hosted checkout page: translated for es-US and it-IT only. */
+/** The line under the product name on the hosted checkout page: translated for es-US, it-IT and de-DE only. */
 export function customerLineDescription(text: string, locale: LocaleCode): string {
   const d = LINE_DESCRIPTIONS[locale];
   if (!d) return text;

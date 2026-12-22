@@ -66,7 +66,8 @@ describe("resolveLocale", () => {
   });
   it("isKnownLocale", () => {
     expect(isKnownLocale("fr")).toBe(true);
-    expect(isKnownLocale("de")).toBe(false);
+    expect(isKnownLocale("de")).toBe(true);
+    expect(isKnownLocale("pl")).toBe(false);
   });
   it("English carries no suffixes, so attribution strings stay byte-identical", () => {
     expect(LOCALES.en.suffix).toEqual({ product: "", aweber: "" });

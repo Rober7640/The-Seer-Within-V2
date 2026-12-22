@@ -1,0 +1,152 @@
+{
+  "_doc": "Checked on every German segment (stage 4), on folded lower-case text (foldText: umlauts lose their dots ä→a ö→o ü→u, ß stays, ’→'). level fail = the segment must change; review = a candidate the adjudicator looks at in context. scope voice = only Evelyn's lines, headlines and reply buttons; all = every segment. Lower-case folding cannot tell formal Sie/Ihr from sie/ihr (she, her, they), so register rules match whole Sie phrases. v1 2026-12-22. v2 2026-12-22 after Codex's review (F14-F23 taken in part: Sie rules split into a high-confidence fail and a contextual review; 'Sinn machen', 'realisieren', 'nicht wirklich' are natural German and no longer flagged).",
+  "rules": [
+    {
+      "group": "register",
+      "level": "fail",
+      "scope": "all",
+      "pattern": "(?:^|[.!?…:\\n]\\s*|\\b(?:bitte|jetzt|einfach|hier)\\s+)(?:klicken|geben|wahlen|tippen|schreiben|lesen|sehen|schauen|nehmen|lassen|horen|machen|bestellen|bezahlen|kaufen|beachten|erzahlen|sagen|warten|kommen|gehen|bleiben|vertrauen|lassen|entscheiden|fullen|bestatigen)\\s+sie\\s+(?:hier|jetzt|bitte|mir|uns|sich|ihre?n?|auf|ein|unten|weiter)\\b",
+      "fix": "formal Sie imperative → du (klick, gib ein, schreib mir, lass dir Zeit)"
+    },
+    {
+      "group": "register",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:klicken|geben|wahlen|tippen|schreiben|lesen|sehen|schauen|nehmen|lassen|horen|machen|bestellen|bezahlen|kaufen|beachten|erzahlen|sagen|warten|kommen|gehen|bleiben|vertrauen|lassen|entscheiden|fullen|bestatigen)\\s+sie\\b|\\bsie\\s+(?:konnen|mochten|erhalten|bekommen|haben\\s+(?:noch|bereits|jetzt))\\b|\\b(?:fur|an|bei|mit|zu)\\s+sie\\s*(?:[.,!?]|$)|\\bwie\\s+(?:mochten|wollen|konnen)\\s+sie\\b|\\b(?:konnen|mochten|wurden|wollen|durfen|mussen)\\s+sie\\s+(?:mir|bitte|gerne|uns|hier|jetzt)\\b",
+      "fix": "formal Sie? → du (fine for she / they: read the line)"
+    },
+    {
+      "group": "register",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:ihnen|bitte\\s+sie|danke\\s+ihnen|sehr\\s+geehrte|liebe\\s+kundin)\\b|\\bihr(?:e|en|em|er)?\\s+(?:bestellung|e-mail|e-mail-adresse|konto|deutung|ritual|name|namen|adresse|einkauf|zahlung|daten|lieferadresse|kauf|rechnung|bestatigung)\\b",
+      "fix": "formal Sie/Ihnen/Ihr for the buyer? → du / dir / dein (fine for a third person: her, them)"
+    },
+    {
+      "group": "spelling",
+      "level": "fail",
+      "scope": "all",
+      "pattern": "\\b(?:fuer|ueber|koenn\\w*|moecht\\w*|waere\\w*|haette\\w*|muess\\w*|natuerlich|fuehl\\w*|zurueck\\w*|schoen\\w*|gruesse|moeglich\\w*|spuer\\w*|gefuehl\\w*|wuensch\\w*|frueh\\w*)\\b",
+      "fix": "write umlauts (für, über, können, möchte, wäre, hätte), never ae/oe/ue"
+    },
+    {
+      "group": "spelling",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:weiss\\w*|gross\\w*|strasse\\w*|gruss\\w*|fuss\\w*|schliesslich|heiss\\w*|ausser\\w*|massig\\w*|bloss)\\b",
+      "fix": "Swiss spelling? Germany writes ß: weiß, groß, Straße, Gruß, schließlich, außer"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\beventuell\\b",
+      "fix": "means 'possibly'; for 'eventually' → irgendwann / schließlich"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bam\\s+ende\\s+des\\s+tages\\b",
+      "fix": "figurative 'at the end of the day' → letztlich / im Grunde"
+    },
+    {
+      "group": "calque",
+      "level": "fail",
+      "scope": "all",
+      "pattern": "\\baktion\\s+(?:nehmen|ergreifen)\\b",
+      "fix": "take action → handeln / etwas tun / einen Schritt gehen"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bin\\s+ordnung\\s+zu\\b",
+      "fix": "'in order to' → um … zu"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b(?:zogere\\s+nicht|zogern\\s+sie\\s+nicht|fuhl\\s+dich\\s+frei|ich\\s+helfe\\s+ihnen\\s+gerne)\\b",
+      "fix": "customer-service register; say it as Evelyn would"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "(?:^|\\n)(?:daruber\\s+hinaus|des\\s+weiteren|folglich|zudem)\\b|\\bes\\s+ist\\s+wichtig\\s+zu\\s+beachten\\b",
+      "fix": "written-essay connector in a chat line"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:mindset|vibes?|journey|healing|soulmate|twin\\s+flame|reading|session|checkout)\\b",
+      "fix": "needless anglicism → German word (see glossary)"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bdoppelte\\w*\\s+deutung\\w*\\b|\\bweihwasser\\b|\\blesung\\w*\\b|\\blegung\\w*\\b|\\bkartenleg\\w*\\b|\\bkarten\\s+legen\\b",
+      "fix": "glossary: eine zweite schriftliche Deutung / von mir gesegnetes Wasser / Deutung (Lesung = a book reading); no card words on /fb"
+    },
+    {
+      "group": "superstition",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b(?:fluch|fluche|fluchs|verflucht\\w*|verfluch\\w*|boser\\s+blick|bosen\\s+blick\\w*|verhex\\w*|hexerei|schadenzauber|pech\\s+bring\\w*|ungluck\\s+bring\\w*|vom\\s+pech\\s+verfolgt|vom\\s+ungluck\\s+verfolgt)\\b",
+      "fix": "never add a curse, the evil eye or bad luck the English doesn't name (legal.md)"
+    },
+    {
+      "group": "endearment",
+      "level": "fail",
+      "scope": "voice",
+      "pattern": "(?:^|[,!?.…:\\n]\\s*|\\b(?:hallo|hey|ach|oh|danke|ja|nein)\\s*,?\\s+)(?:mein(?:e|\\s+kleiner)?\\s+)?(?:schatz|schatzchen|suße|liebling|mauschen|herzchen|kleines)(?=\\s*[,!?.…:]|$)",
+      "fix": "too intimate for Evelyn → Liebes / meine Liebe, sparingly, or nothing"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\bgarantier\\w*\\b|(?<!zuruck-)\\bgarantie\\b",
+      "fix": "no guaranteed outcome; fine: « Geld-zurück-Garantie », a disclaimer"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:ich\\s+verspreche|verspreche\\s+ich|versprochen|darauf\\s+kannst\\s+du\\s+dich\\s+verlassen|definitiv|auf\\s+jeden\\s+fall\\s+(?:zuruck|wieder)|du\\s+wirst\\s+(?:ihn|sie|es)\\s+zuruckbekommen)\\b",
+      "fix": "a promised outcome? → what she senses; keep a negation (ich kann dir nichts versprechen…)"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b100\\s*(?:%|prozent\\b)",
+      "fix": "certainty about an outcome? fine for a refund percentage"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bheil(?:en|t|st|te|ten|ung|end\\w*|wirkung|krafte?n?)\\b|\\bgeheilt\\b|\\bkurier(?:en|t|e|st|te)\\b|\\bschmerzlinderung\\b|\\blinder(?:n|t|ung)\\b|\\bbehandl\\w+\\s+(?:dein\\w*|deine)\\s+(?:schmerz\\w*|krankheit\\w*|beschwerden|leiden|depression\\w*)\\b",
+      "fix": "no healing or medical claim for a reading, ritual or stone"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b(?:ganz\\s+sicher|mit\\s+sicherheit|ohne\\s+zweifel|zweifellos|garantiert)\\b",
+      "fix": "certainty about the future?"
+    },
+    {
+      "group": "regional",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:janner|heuer|parkieren|velo|gruezi|natel|servus)\\b|\\bgru(?:ss|ß)\\s*gott\\b",
+      "fix": "Austrian or Swiss form → standard German of Germany"
+    }
+  ]
+}

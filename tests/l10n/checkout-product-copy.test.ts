@@ -66,3 +66,16 @@ describe("Italian checkout copy", () => {
     expect(customerLineDescription("Something else", "it-IT")).toBe("Something else");
   });
 });
+
+// German (2026-12-22, local): the line under the name in German.
+describe("German checkout copy", () => {
+  it("German line under the name, her name kept", () => {
+    expect(customerLineDescription("Personalized reading for Sabine", "de-DE")).toBe("Persönliche Deutung für Sabine");
+    expect(customerLineDescription("Personalized reading for you", "de-DE")).toBe("Persönliche Deutung für dich");
+    expect(customerLineDescription("Charged black lava protection talisman", "de-DE")).toMatch(/^Energetisch/);
+    expect(customerLineDescription("Eight-stone manifestation bracelet attuned to your energy", "de-DE")).toMatch(/^Manifestationsarmband/);
+  });
+  it("an unknown line stays as it is", () => {
+    expect(customerLineDescription("Something else", "de-DE")).toBe("Something else");
+  });
+});
