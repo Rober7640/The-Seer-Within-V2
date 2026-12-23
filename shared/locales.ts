@@ -157,7 +157,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     market: { country: "DE", alsoShipsTo: ["AT", "CH"], currency: "eur", stripeLocale: "de", intl: "de-DE", hotlineCountry: "DE" },
     suffix: { product: " - DE", aweber: "-de" },
     serves: { funnels: ["fb"], paths: ["/privacy", "/terms", "/refund"] },
-    live: false,
+    live: true,
   },
 };
 

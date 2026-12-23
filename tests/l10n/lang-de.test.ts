@@ -24,16 +24,16 @@ const verdict = (text: string, locale: "en" | "de-DE" = DE) => {
 };
 
 describe("de-DE locale", () => {
-  it("is euros, Germany, /fb only, not live", () => {
+  it("is euros, Germany, /fb only, live", () => {
     const d = LOCALES[DE];
     expect(d.market).toEqual({ country: "DE", alsoShipsTo: ["AT", "CH"], currency: "eur", stripeLocale: "de", intl: "de-DE", hotlineCountry: "DE" });
     expect(d.register).toBe("du");
-    expect(d.live).toBe(false);
+    expect(d.live).toBe(true);
     expect(d.serves?.funnels).toEqual(["fb"]);
     expect(FIXED_EURO_LOCALES).toContain(DE);
   });
-  it("is NOT served on production before G3", () => {
-    expect(localeServable(DE, { dev: false, hostname: "www.theseerwithin.com" })).toBe(false);
+  it("is served on production (live 2026-12-23)", () => {
+    expect(localeServable(DE, { dev: false, hostname: "www.theseerwithin.com" })).toBe(true);
   });
 });
 
