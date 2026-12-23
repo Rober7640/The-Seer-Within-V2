@@ -12,7 +12,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { NextFunction, Request, Response } from "express";
-import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_HEADER, isKnownLocale, localeDef, resolveLocale, type LocaleCode } from "@shared/locales";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_HEADER, isKnownLocale, localeDef, resolveLocale, withMarketCountries, type LocaleCode } from "@shared/locales";
 import { pickData, registerCatalog, registerData, translate, type Vars } from "@shared/i18n";
 import { SERVER_BUNDLES } from "@shared/l10n/serverBundles";
 import { LANG_PACKS } from "@shared/lang/packs";
@@ -78,9 +78,7 @@ export function requestStripeLocale(locale: LocaleCode = requestLocale()) {
  * unchanged; a country already present is never duplicated.
  */
 export function shippingCountries(base: readonly string[], locale: LocaleCode = requestLocale()): string[] {
-  const country = localeDef(locale).market.country;
-  if (country === "US" || base.includes(country)) return [...base];
-  return [...base, country];
+  return withMarketCountries(base, locale);
 }
 
 /**

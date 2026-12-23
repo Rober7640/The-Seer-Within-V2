@@ -25,6 +25,20 @@ describe('ShippingForm country options', () => {
     expect(defaultCountry(countryOptions())).toBe(country);
   });
 
+  it('German also offers Austria and Switzerland; no other language does', () => {
+    __setLocaleForTests('de-DE');
+    const de = countryOptions();
+    expect(de.length).toBe(10);
+    expect(de.find((c) => c.value === 'AT')?.label).toBe('Österreich');
+    expect(de.find((c) => c.value === 'CH')?.label).toBe('Schweiz');
+    for (const other of ['en', 'es-US', 'fr-FR', 'it-IT'] as const) {
+      __setLocaleForTests(other);
+      const codes = countryOptions().map((c) => c.value);
+      expect(codes).not.toContain('AT');
+      expect(codes).not.toContain('CH');
+    }
+  });
+
   it('a list without the visitor’s own country still starts on the US', () => {
     __setLocaleForTests('de-DE');
     expect(defaultCountry(countryOptions(['US', 'CA']))).toBe('US');

@@ -26,7 +26,7 @@ const verdict = (text: string, locale: "en" | "de-DE" = DE) => {
 describe("de-DE locale", () => {
   it("is euros, Germany, /fb only, not live", () => {
     const d = LOCALES[DE];
-    expect(d.market).toEqual({ country: "DE", currency: "eur", stripeLocale: "de", intl: "de-DE", hotlineCountry: "DE" });
+    expect(d.market).toEqual({ country: "DE", alsoShipsTo: ["AT", "CH"], currency: "eur", stripeLocale: "de", intl: "de-DE", hotlineCountry: "DE" });
     expect(d.register).toBe("du");
     expect(d.live).toBe(false);
     expect(d.serves?.funnels).toEqual(["fb"]);

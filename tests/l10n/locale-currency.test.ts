@@ -32,6 +32,10 @@ describe("shippingCountries", () => {
   it("leaves the base list unchanged for English (US market)", () => {
     expect(shippingCountries(BASE, "en")).toEqual(BASE);
   });
+  it("a German order ships to Germany, Austria and Switzerland", () => {
+    expect(shippingCountries(BASE, "de-DE")).toEqual([...BASE, "DE", "AT", "CH"]);
+    expect(shippingCountries(BASE, "es-US")).toEqual(BASE);
+  });
   it("adds the locale's market country (FR) for a French order", () => {
     expect(shippingCountries(BASE, "fr-FR")).toContain("FR");
     // everything that was there is still there, order preserved
