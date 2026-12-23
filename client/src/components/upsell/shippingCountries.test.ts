@@ -18,12 +18,31 @@ describe('ShippingForm country options', () => {
     expect(codes.length).toBe(8);
   });
 
-  it('starts on France for French only; English and Spanish stay on US', () => {
+  it('starts on the language’s own country; English and Spanish stay on US', () => {
     const start = () => defaultCountry(countryOptions().map((c) => c.value));
-    for (const [locale, want] of [['en', 'US'], ['es-US', 'US'], ['fr-FR', 'FR']] as const) {
+    for (const [locale, want] of [['en', 'US'], ['es-US', 'US'], ['fr-FR', 'FR'], ['it-IT', 'IT'], ['de-DE', 'DE']] as const) {
       __setLocaleForTests(locale);
       expect(start(), locale).toBe(want);
     }
+  });
+
+  it('German also offers Austria and Switzerland; no other language does', () => {
+    __setLocaleForTests('de-DE');
+    const de = countryOptions();
+    expect(de.length).toBe(10);
+    expect(de.find((c) => c.value === 'AT')?.label).toBe('Österreich');
+    expect(de.find((c) => c.value === 'CH')?.label).toBe('Schweiz');
+    for (const other of ['en', 'es-US', 'fr-FR', 'it-IT'] as const) {
+      __setLocaleForTests(other);
+      const codes = countryOptions().map((c) => c.value);
+      expect(codes).not.toContain('AT');
+      expect(codes).not.toContain('CH');
+    }
+  });
+
+  it('a list without the visitor’s own country still starts on the US', () => {
+    __setLocaleForTests('de-DE');
+    expect(defaultCountry(['US', 'CA'])).toBe('US');
   });
 
   it('backend offers can pass the worldwide list', () => {

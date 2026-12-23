@@ -20,7 +20,7 @@ import {
 import { t } from "@/lib/i18n";
 import { countryLabel, countryIntl } from "@/lib/countryName";
 import { currentLocale } from "@/lib/locale";
-import { localeDef } from "@shared/locales";
+import { localeDef, withMarketCountries } from "@shared/locales";
 import { useMemo } from "react";
 
 interface ShippingFormProps {
@@ -76,10 +76,7 @@ export function countryOptions(codes?: readonly string[]) {
     // to ship to France). Mirrors the server's shippingCountries() on the fallback checkout, so
     // the in-chat 1-click form and the hosted checkout offer the same countries. US-market
     // locales add nothing. Labels come from the browser in the visitor's language.
-    const market = localeDef(currentLocale()).market.country
-    const base = DEFAULT_COUNTRY_OPTIONS.map((o) => o.value)
-    const withMarket = market === 'US' || base.includes(market) ? base : [...base, market]
-    return withMarket
+    return withMarketCountries(DEFAULT_COUNTRY_OPTIONS.map((o) => o.value), currentLocale())
       .map((value) => ({ value, label: countryLabel(value, value) }))
       .sort((a, b) => a.label.localeCompare(b.label, countryIntl()))
   }

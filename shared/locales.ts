@@ -39,6 +39,8 @@ export const LOCALE_HEADER = "x-seer-locale";
 export interface LocaleMarket {
   /** ISO 3166-1 alpha-2 country the funnel sells into. */
   country: string;
+  /** Other countries this language is sold into, so their buyers can enter an address (German: AT, CH). */
+  alsoShipsTo?: readonly string[];
   /** Stripe currency code. */
   currency: "usd" | "eur";
   /** Stripe Checkout `locale`; undefined = leave unset (today's behaviour). "es-419" = Latin American Spanish. */
@@ -152,7 +154,7 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     label: "Deutsch",
     languageName: "Deutsch",
     register: "du",
-    market: { country: "DE", currency: "eur", stripeLocale: "de", intl: "de-DE", hotlineCountry: "DE" },
+    market: { country: "DE", alsoShipsTo: ["AT", "CH"], currency: "eur", stripeLocale: "de", intl: "de-DE", hotlineCountry: "DE" },
     suffix: { product: " - DE", aweber: "-de" },
     serves: { funnels: ["fb"], paths: ["/privacy", "/terms", "/refund"] },
     live: false,
@@ -162,6 +164,13 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
 const BY_PARAM: Record<string, LocaleCode> = Object.fromEntries(
   Object.values(LOCALES).map((l) => [l.param, l.code]),
 );
+
+/** `base` plus the countries `code` is sold into, never doubled. US-market languages add nothing. */
+export function withMarketCountries(base: readonly string[], code: LocaleCode): string[] {
+  const { country, alsoShipsTo = [] } = LOCALES[code].market;
+  const own = country === "US" ? [] : [country, ...alsoShipsTo];
+  return [...base, ...own.filter((c) => !base.includes(c))];
+}
 
 /** Coerce an untrusted value (URL param, cookie, request field) to a locale. */
 export function resolveLocale(value: unknown): LocaleCode {
