@@ -16,7 +16,7 @@
 // To add a language: one entry below + its catalog/data under
 // shared/l10n/<code>/ (produced by the funnel-localize skill).
 
-export type LocaleCode = "en" | "fr-FR" | "es-US" | "it-IT" | "de-DE";
+export type LocaleCode = "en" | "fr-FR" | "es-US" | "it-IT" | "de-DE" | "cs-CZ";
 
 /**
  * Euro markets that take the fixed control price (35 € / 25 €, the bump at its default) and
@@ -41,10 +41,14 @@ export interface LocaleMarket {
   country: string;
   /** Other countries this language is sold into, so their buyers can enter an address (German: AT, CH). */
   alsoShipsTo?: readonly string[];
-  /** Stripe currency code. */
-  currency: "usd" | "eur";
+  /**
+   * Stripe currency code. "usd"/"eur" run the historical paths; the local-currency
+   * markets (Czech, Polish, Nordics) each carry a fixed per-locale price table in
+   * shared/localePrices.ts and sit out the US price A/B, exactly as the euro markets do.
+   */
+  currency: "usd" | "eur" | "czk" | "pln" | "dkk" | "sek" | "nok";
   /** Stripe Checkout `locale`; undefined = leave unset (today's behaviour). "es-419" = Latin American Spanish. */
-  stripeLocale?: "fr" | "es" | "es-419" | "en" | "it" | "de";
+  stripeLocale?: "fr" | "es" | "es-419" | "en" | "it" | "de" | "cs";
   /** BCP-47 tag for Intl number/date formatting. */
   intl: string;
   /** Country code used to look up the crisis line in server/lib/crisisHotlines.ts. */
@@ -160,6 +164,23 @@ export const LOCALES: Record<LocaleCode, LocaleDef> = {
     register: "du",
     market: { country: "DE", alsoShipsTo: ["AT", "CH"], currency: "eur", stripeLocale: "de", intl: "de-DE", hotlineCountry: "DE" },
     suffix: { product: " - DE", aweber: "-de" },
+    serves: { funnels: ["fb"], paths: ["/privacy", "/terms", "/refund"] },
+    live: false,
+  },
+  // Czech for women in Czechia: Czech koruna (local currency — Joel 2026-12-11), Czech
+  // crisis lines, informal "ty" address (set in the lang pack, not the register field —
+  // Czech informal has no entry in the vous/tu union). /fb ONLY, no tarot. live:false
+  // until the translation, legal pages, AWeber lists and n8n flow land and the operator
+  // flips it (G3). Prices in shared/localePrices.ts (cs-CZ row). No catalog yet, so a
+  // dev-preview visit serves English copy with CZK prices until the bundle ships.
+  "cs-CZ": {
+    code: "cs-CZ",
+    param: "cs",
+    htmlLang: "cs",
+    label: "Čeština (Česko)",
+    languageName: "čeština",
+    market: { country: "CZ", currency: "czk", stripeLocale: "cs", intl: "cs-CZ", hotlineCountry: "CZ" },
+    suffix: { product: " - CZ", aweber: "-cz" },
     serves: { funnels: ["fb"], paths: ["/privacy", "/terms", "/refund"] },
     live: false,
   },

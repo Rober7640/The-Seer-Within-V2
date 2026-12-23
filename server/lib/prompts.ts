@@ -12,11 +12,18 @@ import { SIGNS } from '../../client/src/content/palmReads'
 // Belief lanes (/fb?lane=<id>). The same registry the lander renders from, so the
 // directive here is the approved lane copy and never a second hand-kept list.
 import { getLane } from '../../shared/beliefLanes'
-import { requestCurrency } from './locale'
+import { requestCurrency, requestLocale } from './locale'
+import { formatNewCurrency } from '../../shared/moneyFormat'
 
-// The price as the buyer is charged it: "$35", or "35 €" for a euro market (French).
+// The price as the buyer is charged it: "$35", "35 €" for a euro market (French), or
+// the market's own format for a new currency ("400 Kč"). `amount` is in MAJOR units,
+// so it is scaled to minor units for the Intl formatter. usd/eur keep their exact
+// hand-rolled strings — the regular space before € here differs from the bump's.
 function promptPrice(amount: number): string {
-  return requestCurrency() === 'eur' ? `${amount} €` : `$${amount}`
+  const currency = requestCurrency()
+  if (currency === 'eur') return `${amount} €`
+  if (currency === 'usd') return `$${amount}`
+  return formatNewCurrency(amount * 100, requestLocale())
 }
 
 // ============================================

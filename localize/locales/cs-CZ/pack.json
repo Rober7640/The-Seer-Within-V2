@@ -1,0 +1,119 @@
+{
+  "_doc": "Locale pack for funnel-localize: Czech for women in Czechia. Scope = /fb ONLY (no /fb-tarot — Mike/Lewis 2026-12-18). Local currency CZK (Joel 2026-12-11; main 400 Kč income-parity first test, 2026-12-18). Chat B is the shipped flow (Joel declared B the winner 2026-12-09); flow A is translated too as the server-fail fallback; the opener A/B/C test is English-only and never runs for Czech. `decide` = proposals for the operator at Gate G2. Templated from it-IT (newest EU pack).",
+  "code": "cs-CZ",
+  "language": "Czech (Czechia)",
+  "register": "ty",
+  "registerBothWays": {
+    "value": "ty",
+    "decide": "Evelyn says ty (tyká) to the buyer and the buyer's reply buttons say ty back to Evelyn (as in Spanish/Italian). Formal vykání (Vy) is never used."
+  },
+  "buyerGender": {
+    "value": "feminine",
+    "decide": "The funnel's buyers are women, and Czech agrees gender on BOTH adjectives AND past-tense verbs: « připravená », « byla jsi », « cítila ses » — never the masculine « připravený / byl jsi »."
+  },
+  "market": {
+    "country": "CZ",
+    "currency": "CZK",
+    "stripeLocale": "cs",
+    "intl": "cs-CZ",
+    "hotline": "CZ (Linka první psychické pomoci 116 123, zdarma, nonstop; emergency 112)",
+    "shipping": [
+      "CZ",
+      "SK",
+      "DE",
+      "AT",
+      "PL",
+      "HU",
+      "FR",
+      "IT",
+      "ES",
+      "NL",
+      "BE",
+      "IE"
+    ],
+    "legal": "EU consumer law + Czech Občanský zákoník (§1810–1867 consumer contracts, §1829 14-day withdrawal) + zákon č. 634/1992 Sb. o ochraně spotřebitele; see legal.md"
+  },
+  "prices": {
+    "_note": "CZK, written '400 Kč' (number, space, Kč) — WHOLE koruna, no haléř/decimals shown. ⚠ Unlike French/Italian, the Czech NUMBERS are NOT the dollar numbers: 35→400, 25→290, 12.77→150, 9.77→110, 47→540, 30→340. A literal dollar amount in the English maps to its Czech row here, never to its own digits.",
+    "decide": "Decided: Joel 2026-12-18. Main 400 Kč (income-parity first test); upsells cost-cleared by Paulin (~85–90% margin at 540 Kč).",
+    "main": 400,
+    "downsell": 290,
+    "bump": 150,
+    "downsellBump": 110,
+    "upsell1": 540,
+    "upsell2": 540,
+    "upsell2Downsell": 340
+  },
+  "priceRule": "The code fills every PLACEHOLDER with the CZK amount already formatted (cs-CZ Intl: '400 Kč', space before Kč, whole koruna). (1) '{price}', '{priceLabel}', '{priceDollars}', '{total}': the placeholder already carries the full amount — NEVER add Kč, €, $ or a number next to it. (2) '${x}' where the $ is a literal sign and {x} a bare number placeholder → write '{x} Kč' (placeholder, space, Kč). (3) a LITERAL written amount like '$35' or '$47' → map through the Czech price table and write the Czech amount with Kč: $35→'400 Kč', $25→'290 Kč', $47→'540 Kč', $30→'340 Kč', $12.77→'150 Kč', $9.77→'110 Kč'. NEVER keep the dollar digits (writing '35 Kč' for '$35' is WRONG). No '$' may remain in the Czech. Czech prices are whole koruna, so never add ',00' or decimals.",
+  "suffix": {
+    "product": " - CZ",
+    "aweber": "-cz"
+  },
+  "lengthBands": {
+    "cta": 1.25,
+    "ui": 1.35,
+    "headline": 1.3,
+    "bubble": 1.35,
+    "server": 1.4,
+    "legal": 1.5
+  },
+  "doNotTranslate": [
+    "Evelyn Cross",
+    "Evelyn",
+    "The Seer Within",
+    "Luna Voss",
+    "Marcus Stone",
+    "Stripe",
+    "Apple Pay",
+    "Google Pay",
+    "PayPal"
+  ],
+  "prompts": {
+    "_doc": "The wording the pipeline's prompts need in THIS language (scripts/l10n/prompts.mts reads it). Everything else in the prompts is shared. The model-facing JSON field for the translation is the language code before the dash (cs).",
+    "languageWord": "Czech",
+    "writer": "You write it as a native Czech copywriter would write it from scratch: natural, spoken, warm Czech that does not read as translated. Full diacritics always (č, ř, š, ž, ů, á, é, í, ó, ú, ý, ě, ň, ť, ď).",
+    "cardNames": "Czech names for the Rider-Waite deck (not used in practice — Czech scope is /fb only, no tarot cards shown)",
+    "editor": "a native Czech copy editor",
+    "buyer": "The buyer is a woman in Czechia, usually 45+.",
+    "registerFlag": "formal vykání — \"Vy\", a Vy verb form or possessive (váš/vaše), or a plural-of-courtesy — used for the buyer or for Evelyn (both always say \"ty\": tvůj, tvoje, cítíš, jsi)",
+    "localeFlag": "Slovak instead of Czech (viem, dobrý deň, -ieť verbs), US formats, a \"$\" sign, missing or wrong diacritics (reseni for řešení, muze for může, strelec)",
+    "nativePerson": "Czech person",
+    "intended": "prices in CZK (\"400 Kč\") where the English has dollars, mapped through the price table (NOT the dollar digits); \"dear\" left out on most lines (\"drahá\"/\"zlatíčko\" only at a warm moment, at most once a message); \"ty\" everywhere, including the buyer's reply buttons; feminine agreement for the buyer on adjectives AND past-tense verbs; the house terms below; English names (Evelyn Cross, The Seer Within) kept; an English promise of an outcome (\"That I promise you\", \"it ends now\") softened on purpose for EU consumer law; a short label in lower case where it completes a sentence the page builds.",
+    "rejectExamples": "\"Vy\" / vykání, a dollar sign, dollar digits kept as koruna (\"35 Kč\"), Slovak forms, stripped diacritics, a literal endearment on every line, or it undoes the glossary"
+  },
+  "checks": {
+    "_doc": "Mechanical checks that depend on the language or market (scripts/l10n/check.mts).",
+    "currencyLeft": {
+      "pattern": "\\$",
+      "detail": "a '$' is left in the Czech (see pack.json priceRule — dollars map to the Czech Kč table)"
+    },
+    "openingMarks": false,
+    "quotedSpan": null
+  },
+  "review": {
+    "_doc": "Labels for the operator's review page (scripts/l10n/review-page.mts). risk = the market's rule behind each risk tag the translator sets (legal.md).",
+    "lawName": "Czech law",
+    "risk": {
+      "danger": {
+        "title": "Danger if she doesn't buy",
+        "rule": "Inaccurate claims about a risk to her or her family if she doesn't buy are banned outright in the EU (UCPD / zákon č. 634/1992 Sb. §4–5, aggressive & misleading practices); exploiting distress is an aggressive practice. Needs rewriting, not just a label."
+      },
+      "urgency": {
+        "title": "Time or places limited",
+        "rule": "False scarcity is banned outright in the EU. Keep only limits that are true."
+      },
+      "claim": {
+        "title": "Claims that need proof",
+        "rule": "Customer counts, testimonials, Evelyn's lineage, promised results (zákon o ochraně spotřebitele, misleading practices)."
+      },
+      "ai-identity": {
+        "title": "Evelyn presented as a person",
+        "rule": "EU AI Act Art. 50(1): a person chatting with an AI must be told, unless it is obvious."
+      },
+      "consent": {
+        "title": "Consent, refunds, withdrawal",
+        "rule": "E-mail and pixel consent (GDPR / ÚOOÚ); the 14-day withdrawal right (Občanský zákoník §1829) and the refund promise must be described separately."
+      }
+    }
+  }
+}

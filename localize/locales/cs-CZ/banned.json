@@ -1,0 +1,110 @@
+{
+  "_doc": "Checked on every Czech segment (stage 4), on accent-FOLDED lower-case text (háček/čárka/kroužek stripped: č→c, ř→r, ů→u, á→a). So patterns are written WITHOUT diacritics, and a 'stripped-diacritics' spelling check is impossible here — the diacritics requirement is enforced by the writer prompt + notEnglish/foreignWords + Codex, not by a banned rule. level fail = the segment must change; review = a candidate the adjudicator looks at in context. scope voice = Evelyn's lines, headlines, reply buttons; all = every segment. v1 DRAFT, pre-Codex-review — expect the pilot to add/narrow patterns.",
+  "rules": [
+    {
+      "group": "register",
+      "level": "fail",
+      "scope": "all",
+      "pattern": "\\bvazen[ay]\\s+(?:zakaznice|klientko|pani)\\b|\\bprosim\\s+vas\\b|\\bnerus(?:te|il)\\b",
+      "fix": "formal customer-service vykání → tu (řekni mi, prosím tě, neboj se)"
+    },
+    {
+      "group": "register",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:kliknete|zadejte|vyberte|zvolte|stisknete|vyplnte|pokracujte|zavrete|otevrete|napiste|zadej te)\\b",
+      "fix": "Vy imperative? → ty form (klikni, zadej, vyber, pokračuj); fine if genuinely plural"
+    },
+    {
+      "group": "register",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:muzete|chcete|mate|citite|vite|budete|dostanete|cekate|najdete|uvidite)\\b",
+      "fix": "Vy verb for one buyer? → ty (můžeš, chceš, máš, cítíš, víš); fine for the two of them together"
+    },
+    {
+      "group": "register",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:vas|vase|vasi|vaseho|vasim|vasich|vami)\\b",
+      "fix": "váš/vaše for the buyer? → tvůj / tvoje / tebe (keep vás/váš for a genuine plural)"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b(?:slibuj\\w*|zarucuj\\w*|garantuj\\w*|zarucim|slibim)\\b",
+      "fix": "no guaranteed outcome; fine: « záruka vrácení peněz » (the refund), a disclaimer"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b100\\s*(?:%|procent)\\b",
+      "fix": "certainty about an outcome? fine for a refund percentage"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b(?:urcite|zcela\\s+jiste|bezpochyby|rozhodne|naprosto\\s+jiste|stoprocentne)\\b",
+      "fix": "certainty about the future? → what she senses"
+    },
+    {
+      "group": "promise",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:vylec\\w*|lec(?:i|it|ime|ite)|uzdrav\\w*|zbavi\\s+te\\s+nemoci)\\b",
+      "fix": "no healing or medical claim for a reading, ritual or stone"
+    },
+    {
+      "group": "endearment",
+      "level": "fail",
+      "scope": "voice",
+      "pattern": "(?:^|[,!?.…\\n]\\s*)(?:lasko|milacku|poklade|broucku|zlato\\s+moje|mila\\s+zlata)(?=\\s*[,!?.…]|$)",
+      "fix": "too intimate for Evelyn → drahá, sparingly, or nothing"
+    },
+    {
+      "group": "superstition",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\b(?:uhranut\\w*|urknut\\w*|kletb[ay]|proklet\\w*|zle\\s+oko|smul[ay]|cary|zacarov\\w*)\\b",
+      "fix": "never add a curse, the evil eye or bad luck the English doesn't name (legal.md); a denial is fine"
+    },
+    {
+      "group": "regional",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:viem|neviem|dakujem|hladat|hladam|chcem|budem|teraz|nieco|vsetko|iba|lebo|velmi\\s+pekne)\\b",
+      "fix": "Slovak form → standard Czech (vím, děkuji, hledat, chci, budu, teď, něco, všechno)"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\b(?:vzit|vzala|udelat)\\s+(?:nejakou\\s+)?akci\\b",
+      "fix": "take action → jednat / udělat krok"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "all",
+      "pattern": "\\bna\\s+konci\\s+dne\\b",
+      "fix": "figurative 'at the end of the day' → koneckonců / v konečném důsledku (fine for the time of day)"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "(?:^|\\n)(?:navic|nicmene|tudiz|proto)\\b|\\bje\\s+dulezite\\s+(?:poznamenat|zminit)\\b",
+      "fix": "essay connector or cliché in a chat line → say it the way Evelyn would"
+    },
+    {
+      "group": "calque",
+      "level": "review",
+      "scope": "voice",
+      "pattern": "\\bneostychej\\s+se\\b|\\bnevahej\\b|\\bklidne\\s+se\\s+na\\s+me\\s+obrat\\b",
+      "fix": "customer-service register; say it as Evelyn would"
+    }
+  ]
+}

@@ -11,6 +11,7 @@
 
 import { msg, translate } from './i18n';
 import { localeDef, type LocaleCode } from './locales';
+import { formatNewCurrency } from './moneyFormat';
 
 /** The four topics the V1 funnel reads on. Mirrors the client `Bucket` union. */
 export type BumpBucket = 'love' | 'money' | 'purpose' | 'someone';
@@ -69,14 +70,23 @@ export function bumpCents(tier: BumpTier = 'main'): number {
  * disagree the moment an arm overrides the default.
  */
 export function bumpPriceLabel(cents: number = V1_BUMP_CENTS, locale: LocaleCode = 'en'): string {
+  // New currencies defer to Intl (symbol + placement, "150 Kč"); usd/eur keep the exact
+  // hand-rolled strings below (asserted byte-for-byte, nbsp and all).
+  const currency = localeDef(locale).market.currency;
+  if (currency !== 'usd' && currency !== 'eur') return formatNewCurrency(cents, locale);
   const amount = bumpAmount(cents, locale);
   return localeDef(locale).market.currency === 'eur' ? `${amount}\u00a0€` : `$${amount}`;
 }
 
-/** The bare number as the buyer's market writes it: `12.77`, or `12,77` in euros. */
+/** The bare number as the buyer's market writes it: `12.77`, `12,77` in euros, or a
+ *  whole unit (`150`) in a new currency that shows no subunit. The symbol is added by
+ *  bumpPriceLabel; the "{total} total" line is deliberately symbol-less, so a bare
+ *  number is what it wants in every currency. */
 export function bumpAmount(cents: number, locale: LocaleCode = 'en'): string {
-  const amount = (cents / 100).toFixed(2);
-  return localeDef(locale).market.currency === 'eur' ? amount.replace('.', ',') : amount;
+  const currency = localeDef(locale).market.currency;
+  if (currency === 'eur') return (cents / 100).toFixed(2).replace('.', ',');
+  if (currency === 'usd') return (cents / 100).toFixed(2);
+  return (cents / 100).toFixed(0);
 }
 
 /**

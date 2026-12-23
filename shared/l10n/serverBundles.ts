@@ -13,6 +13,7 @@ import { CATALOG as FR_FR_CATALOG } from "./fr-FR/catalog";
 import { CATALOG as ES_US_CATALOG } from "./es-US/catalog";
 import { CATALOG as IT_IT_CATALOG } from "./it-IT/catalog";
 import { CATALOG as DE_DE_CATALOG } from "./de-DE/catalog";
+import { CATALOG as CS_CZ_CATALOG } from "./cs-CZ/catalog";
 
 // The server needs only the catalog: every data twin is client copy.
 export const SERVER_BUNDLES: Partial<Record<Exclude<LocaleCode, "en">, LocaleBundle>> = {
@@ -20,4 +21,5 @@ export const SERVER_BUNDLES: Partial<Record<Exclude<LocaleCode, "en">, LocaleBun
   "es-US": { catalog: ES_US_CATALOG },
   "it-IT": { catalog: IT_IT_CATALOG },
   "de-DE": { catalog: DE_DE_CATALOG },
+  "cs-CZ": { catalog: CS_CZ_CATALOG },
 };

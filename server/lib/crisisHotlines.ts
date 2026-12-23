@@ -129,6 +129,13 @@ const HOTLINE_DIRECTORY: CrisisHotline[] = [
     emergency: '112',
   },
   {
+    country: 'Czech Republic', countryCode: 'CZ',
+    lines: [
+      { name: 'Linka první psychické pomoci', number: msg('116 123 (free, 24/7)') },
+    ],
+    emergency: '112',
+  },
+  {
     country: 'Brazil', countryCode: 'BR',
     lines: [
       { name: 'CVV (Centro de Valorização da Vida)', number: msg('188 (24/7)') },
@@ -358,6 +365,15 @@ const LOCALE_LINES: Partial<Record<LocaleCode, Record<string, CrisisHotline['lin
         number: 'llama al 988 y marca 2 para español, o envía AYUDA por mensaje de texto al 988; también por chat en 988lifeline.org/es',
       },
       { name: 'Crisis Text Line', number: 'envía AYUDA por mensaje de texto al 741741' },
+    ],
+  },
+  // Checked 2026-12-18 (helpline's own leaflet linkapsychickepomoci.cz + findahelpline):
+  // 116 123 (Linka první psychické pomoci, run by Cesta z krize z.ú.) is the free, 24/7,
+  // anonymous ADULT crisis line — NOT 116 111, which is the children's Linka bezpečí. The
+  // English CZ entry above is unchanged.
+  'cs-CZ': {
+    CZ: [
+      { name: 'Linka první psychické pomoci', number: '116 123 (zdarma, nonstop)' },
     ],
   },
 };

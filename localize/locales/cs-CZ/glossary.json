@@ -1,0 +1,204 @@
+{
+  "_doc": "Renderings for the translator. `cs` = the term to use; `note` = which context; `avoid` = wrong or unnatural here. Inflect freely (Czech has 7 cases). /fb scope — no tarot card section (Czech ships /fb only). v1 DRAFT, pre-Codex-review.",
+  "terms": [
+    {
+      "en": "reading (the free reading she gets in the chat)",
+      "cs": "bezplatný výklad / výklad zdarma (the reading itself); rozhovor / chat (the dialogue mechanics)",
+      "note": "Native-editor call (ChatGPT audit 2026-12-23): the thing she RECEIVES is a výklad, not a konzultace — konzultace reads as a clinical paid consult. Use výklad consistently for the reading across every CTA; use konzultace ONLY where a genuine consultation is meant.",
+      "avoid": [
+        "konzultace (for the reading)",
+        "sezení",
+        "session"
+      ]
+    },
+    {
+      "en": "reading (the written 5–7 page deliverable sent by e-mail)",
+      "cs": "písemný výklad",
+      "note": "ONE noun everywhere it appears (chat, checkout, success page, e-mails); after the first mention \"tvůj výklad\". Add \"osobní\" only where the English says personalized",
+      "avoid": [
+        "zpráva",
+        "report",
+        "studie",
+        "rozbor"
+      ]
+    },
+    {
+      "en": "double reading / Double Your Reading (order bump)",
+      "cs": "druhý písemný výklad",
+      "note": "a second, separate reading is delivered, on her {topic}, and the first goes deeper: say that",
+      "avoid": [
+        "dvojitý výklad",
+        "zdvojnásob výklad"
+      ]
+    },
+    {
+      "en": "Energy Clearing Ritual (the product)",
+      "cs": "rituál energetického očištění",
+      "note": "lower case in running text; capital only as a title or button"
+    },
+    {
+      "en": "clearing / clear (the act)",
+      "cs": "očistit / zbavit / uvolnit (by meaning)",
+      "note": "\"očistit tvou energii\", \"zbavit tě té tíhy\", \"uvolnit, co tě drží\"",
+      "avoid": [
+        "úklid (sounds like housework)",
+        "vyčištění jako úklid"
+      ]
+    },
+    {
+      "en": "block / blocking your path",
+      "cs": "blok / to, co tě drží / to, co ti brání jít dál",
+      "note": "prefer these in ordinary chat; \"to, co blokuje tvou cestu\" only where the path is a deliberate picture"
+    },
+    {
+      "en": "shadow",
+      "cs": "stín"
+    },
+    {
+      "en": "energy field",
+      "cs": "energetické pole"
+    },
+    {
+      "en": "energy signature",
+      "cs": "energetický otisk"
+    },
+    {
+      "en": "Protection Ritual",
+      "cs": "ochranný rituál"
+    },
+    {
+      "en": "lava stone / volcanic stone",
+      "cs": "lávový kámen / sopečný kámen"
+    },
+    {
+      "en": "charged (stone)",
+      "cs": "by meaning: nabitý energií (a state) / který jsem nabila (Evelyn did it — feminine)",
+      "note": "say with what, if the English does; Evelyn is a woman: \"nabila jsem\", not \"nabil jsem\""
+    },
+    {
+      "en": "Manifestation Bracelet",
+      "cs": "náramek pro manifestaci",
+      "note": "the product name; say on first mention what it is for",
+      "avoid": [
+        "manifestační náramek"
+      ]
+    },
+    {
+      "en": "manifest (verb)",
+      "cs": "by meaning: přitáhnout … do svého života / uskutečnit",
+      "note": "keep \"manifestace\" for the practice",
+      "avoid": [
+        "manifestovat peníze"
+      ]
+    },
+    {
+      "en": "altar",
+      "cs": "oltář"
+    },
+    {
+      "en": "sage / sage smoke",
+      "cs": "šalvěj / kouř ze šalvěje"
+    },
+    {
+      "en": "blessed water (blessed by Evelyn)",
+      "cs": "voda, které jsem požehnala / voda, jíž jsem požehnala",
+      "note": "make clear Evelyn (a woman) blessed it",
+      "avoid": [
+        "svěcená voda (a church's holy water)"
+      ]
+    },
+    {
+      "en": "the veil between worlds",
+      "cs": "závoj mezi světy"
+    },
+    {
+      "en": "soulmate",
+      "cs": "spřízněná duše"
+    },
+    {
+      "en": "twin flame",
+      "cs": "dvojplamen"
+    },
+    {
+      "en": "karmic",
+      "cs": "karmický"
+    },
+    {
+      "en": "third eye",
+      "cs": "třetí oko"
+    },
+    {
+      "en": "spirit guides",
+      "cs": "duchovní průvodci"
+    },
+    {
+      "en": "the universe",
+      "cs": "vesmír"
+    },
+    {
+      "en": "abundance",
+      "cs": "hojnost"
+    },
+    {
+      "en": "law of attraction",
+      "cs": "zákon přitažlivosti"
+    },
+    {
+      "en": "Love / Money / Purpose (topics)",
+      "cs": "Láska / Peníze / Smysl života",
+      "note": "standalone labels; in running speech \"peníze\" is the natural word. Czech agrees case AND gender around an unchanged {topic} placeholder — use a construction that doesn't force an article, preposition or adjective to agree with it"
+    },
+    {
+      "en": "minutes (chat credit)",
+      "cs": "minuty",
+      "note": "Czech counts: 1 minuta, 2–4 minuty, 5+ minut — check every {n} minutes line"
+    },
+    {
+      "en": "email (noun)",
+      "cs": "e-mail",
+      "note": "\"e-mailová adresa\" for the field"
+    },
+    {
+      "en": "refund guarantee / money back",
+      "cs": "záruka vrácení peněz",
+      "note": "30 days is the time she has to ASK (\"máš 30 dní na to, abys požádala o vrácení peněz\"), not how long the refund takes",
+      "avoid": [
+        "spokojenost zaručena (shop slogan)"
+      ]
+    },
+    {
+      "en": "checkout / order",
+      "cs": "platba / objednávka",
+      "avoid": [
+        "checkout"
+      ]
+    },
+    {
+      "en": "most women / most people",
+      "cs": "většina žen",
+      "note": "keep the size of the claim",
+      "avoid": [
+        "skoro všechny",
+        "téměř každá"
+      ]
+    },
+    {
+      "en": "cord (black cord)",
+      "cs": "šňůrka",
+      "note": "the same word each time the cord comes back",
+      "avoid": [
+        "provázek"
+      ]
+    },
+    {
+      "en": "seal the clearing",
+      "cs": "zapečetit uvolněný prostor",
+      "avoid": [
+        "zapečetit očištění"
+      ]
+    }
+  ],
+  "tarot": {
+    "_doc": "Empty on purpose: Czech ships /fb only, so no tarot card is ever shown. The shared prompt builder requires this key to exist; leaving it with no card entries yields an empty card-name list."
+  }
+}
