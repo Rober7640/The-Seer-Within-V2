@@ -94,6 +94,13 @@ export function countryOptions(codes?: readonly string[]) {
     .sort((a, b) => a.label.localeCompare(b.label, countryIntl() === 'en' ? undefined : countryIntl()))
 }
 
+/** The country the form starts on: the visitor's own market when it is in the list (Germany for a
+ *  German buyer), else the US as always. English and US-Spanish: US, unchanged. */
+export function defaultCountry(options: readonly { value: string }[]): string {
+  const market = localeDef(currentLocale()).market.country
+  return options.some((o) => o.value === market) ? market : 'US'
+}
+
 export function ShippingForm({ defaultName = '', productLabel = t("protection stone"), countries, onSubmit }: ShippingFormProps) {
   const countryList = countryOptions(countries)
   const shippingSchema = useMemo(makeShippingSchema, [])
@@ -106,7 +113,7 @@ export function ShippingForm({ defaultName = '', productLabel = t("protection st
       city: '',
       state: '',
       postal: '',
-      country: 'US',
+      country: defaultCountry(countryList),
     },
   })
 

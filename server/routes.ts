@@ -213,6 +213,7 @@ import {
 import { stripeUpsellAlreadyBought, upsellChargeQueue } from "./lib/upsellRepeatGuard";
 import { collectsPhoneAtCheckout } from "./lib/checkoutPhone";
 import { smsConsentSessionParams, smsConsentSessionMetadata, showsPostPurchaseSmsOptIn } from "./lib/smsConsent";
+import { geoLookupUrl, geoCountryName } from "./lib/geoNames";
 import { localeMetadata, requestLocale, requestCurrency, requestStripeLocale, shippingCountries, localeProductSuffix } from "./lib/locale";
 import { localizedAweberList } from "./lib/aweberLocale";
 import { customerProductName, customerLineDescription } from "./lib/checkoutProductCopy";
@@ -1071,14 +1072,15 @@ export async function registerRoutes(
       }
 
       const response = await fetch(
-        `http://ip-api.com/json/${ip}?fields=city,country`,
+        geoLookupUrl(ip, requestLocale()),
       );
       const data = await response.json();
 
+      const country = geoCountryName(data, requestLocale());
       if (data.city) {
-        return `${data.city}${data.country ? `, ${data.country}` : ""}`;
+        return `${data.city}${country ? `, ${country}` : ""}`;
       }
-      return data.country || null;
+      return country;
     } catch {
       return null;
     }
@@ -1104,13 +1106,13 @@ export async function registerRoutes(
       }
 
       const response = await fetch(
-        `http://ip-api.com/json/${ip}?fields=city,country`,
+        geoLookupUrl(ip, requestLocale()),
       );
       const data = await response.json();
 
       return res.json({
         city: data.city || null,
-        country: data.country || null,
+        country: geoCountryName(data, requestLocale()),
       });
     } catch (error) {
       logger.error("Location API error:", error);
