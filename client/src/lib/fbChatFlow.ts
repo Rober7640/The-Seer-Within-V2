@@ -64,7 +64,7 @@ export async function fetchAssignedFbChatFlow(lane?: string): Promise<'a' | 'b'>
   // (fbOpenerEligible).
   return fetchChatFlow(
     lane ? `/api/fb/chat-flow?lane=${encodeURIComponent(lane)}` : '/api/fb/chat-flow',
-    ['en', 'fr-FR', 'es-US', 'it-IT', 'de-DE'],
+    ['en', 'fr-FR', 'es-US', 'it-IT', 'de-DE', 'cs-CZ'],
   )
 }
 
@@ -73,7 +73,7 @@ export async function fetchAssignedFbChatFlow(lane?: string): Promise<'a' | 'b'>
  * Lanes use fetchAssignedFbChatFlow: they keep their own opener and never ask.
  */
 export async function fetchAssignedFbChatFlowAndOpener(): Promise<{ flow: 'a' | 'b'; opener?: FbOpener }> {
-  return fetchChatFlowAndOpener('/api/fb/chat-flow', ['en', 'fr-FR', 'es-US', 'it-IT', 'de-DE'])
+  return fetchChatFlowAndOpener('/api/fb/chat-flow', ['en', 'fr-FR', 'es-US', 'it-IT', 'de-DE', 'cs-CZ'])
 }
 
 /**

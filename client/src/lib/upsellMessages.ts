@@ -1,6 +1,7 @@
 import type { Bucket } from '@shared/types'
 import { packReply } from "./langPack";
-import { purchaseCurrency } from "./locale";
+import { currentLocale, purchaseCurrency } from "./locale";
+import { formatNewCurrency } from "@shared/moneyFormat";
 import { fillNames } from "./upsellNames";
 
 // ============================================
@@ -323,8 +324,12 @@ export const UPSELL_SHIPPING_CONFIRMED = [
 // variant-specific price is available.
 export function formatUpsellPrice(cents?: number | null): string {
   const amount = cents ? Math.round(cents / 100) : 47
-  // EUR (a French order) reads "47 €" in French convention; English stays "$47", byte-identical.
-  return purchaseCurrency() === 'EUR' ? `${amount} €` : `$${amount}`
+  const currency = purchaseCurrency()
+  // English stays "$47" (byte-identical); EUR (France/Italy/Germany) reads "47 €".
+  if (currency === 'USD') return `$${amount}`
+  if (currency === 'EUR') return `${amount} €`
+  // Local-currency markets (CZK, PLN, Nordics) → Intl-format in the page's locale ("540 Kč").
+  return formatNewCurrency(amount * 100, currentLocale())
 }
 
 // `{downsellPrice}` is the U1 downsell's price (12 first), fed from the server's

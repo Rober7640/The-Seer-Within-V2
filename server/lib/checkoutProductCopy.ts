@@ -48,6 +48,15 @@ const LINE_DESCRIPTIONS: Partial<Record<LocaleCode, { lines: Readonly<Record<str
     },
     readingFor: "Persönliche Deutung für ",
   },
+  "cs-CZ": {
+    lines: {
+      "Charged black lava protection talisman": "Ochranný talisman z černé lávy, nabitý energií",
+      "Eight-stone manifestation bracelet attuned to your energy":
+        "Manifestační náramek z osmi kamenů, naladěný na tvou energii",
+      "Personalized reading for you": "Osobní výklad pro tebe",
+    },
+    readingFor: "Osobní výklad pro ",
+  },
 };
 
 /** The line under the product name on the hosted checkout page: translated for es-US, it-IT and de-DE only. */

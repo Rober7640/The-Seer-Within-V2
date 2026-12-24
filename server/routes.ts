@@ -1605,7 +1605,9 @@ export async function registerRoutes(
         // French reading = digital content: express consent to immediate delivery +
         // waiver of the 14-day withdrawal right, shown at the pay step (Code de la
         // consommation L221-28 13°). English orders carry no custom_text (unchanged).
-        ...(requestLocale() === "de-DE"
+        ...(requestLocale() === "cs-CZ"
+          ? { custom_text: { submit: { message: "Potvrzením objednávky žádáš o okamžité dodání svého výkladu a bereš na vědomí, že tím ztrácíš právo odstoupit od smlouvy do 14 dnů." } } }
+          : requestLocale() === "de-DE"
           ? { custom_text: { submit: { message: "Mit deiner Bestellung verlangst du, deine Deutung sofort zu erhalten, und bestätigst, dass du damit dein 14-tägiges Widerrufsrecht verlierst." } } }
           : requestLocale() === "it-IT"
           ? { custom_text: { submit: { message: "Confermando l'ordine, chiedi di ricevere subito la tua lettura e riconosci di perdere il diritto di recesso di 14 giorni." } } }

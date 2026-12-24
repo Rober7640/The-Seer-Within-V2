@@ -12,7 +12,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { NextFunction, Request, Response } from "express";
-import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_HEADER, isKnownLocale, localeDef, resolveLocale, withMarketCountries, type LocaleCode } from "@shared/locales";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_HEADER, isKnownLocale, localeDef, resolveLocale, withMarketCountries, type LocaleCode, type LocaleMarket } from "@shared/locales";
 import { pickData, registerCatalog, registerData, translate, type Vars } from "@shared/i18n";
 import { SERVER_BUNDLES } from "@shared/l10n/serverBundles";
 import { LANG_PACKS } from "@shared/lang/packs";
@@ -45,7 +45,7 @@ export function requestLocale(): LocaleCode {
  * order) read from the visitor's locale; for an off-session upsell charge read
  * the ORIGINAL order's currency instead (the cookie may be stale).
  */
-export function requestCurrency(locale: LocaleCode = requestLocale()): "usd" | "eur" {
+export function requestCurrency(locale: LocaleCode = requestLocale()): LocaleMarket["currency"] {
   return localeDef(locale).market.currency;
 }
 
