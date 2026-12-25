@@ -261,6 +261,22 @@ Query strings that change what you see:
 | `?cancelled=1` | the page | the back-from-checkout line, her details restored from `sessionStorage`, bump unticked |
 | `?s=<session>` | the receipt | the receipt for that order (`?offer=lucky-numbers` is added by the page). No `?s=`, or any other offer's session → the fallback |
 
+### 14 — The Twelve Words *(Reading · $35 fixed + $12.77 bump · no reply needed)*
+
+| Screen | Path | Treatment | State |
+|---|---|---|---|
+| Booking — her two fields and the optional bump | `/tarot/twelve-words` | page | ✅ built · preview · walked at four phone sizes (`scripts/walk-14-smoke.mjs`, API stubbed) — screens in `booking-page/screens/` |
+| Booking | — | chat | ❌ not built: page only, as 11 |
+| Upsell 1 → Upsell 2 | `/offers/upsell/welcome1` → `/welcome2` *(shared engine)* | chat | ✅ built · walked with stubs, charge calls aborted. ⚠ A successful charge and the shipping form have not been walked |
+| Thank-you *(receipt, no gift)* | `/tarot/twelve-words/success?s=<session>` | page | ✅ built · preview · walked with stubs |
+
+⛔ `readyForMoney: false`, and the button logs `[preview] would checkout {…}` and stops. Run the client
+alone with `npx vite dev --port 5099 --strictPort --host 127.0.0.1`. The upsells and the receipt need
+the walk's stubs.
+
+`?fn=Sarah&c=3` rides through and is never shown · `?cancelled=1` is the back-from-checkout state ·
+`?s=<session>` shows that order's receipt, or the fallback.
+
 ### 05 — Hex Her
 
 Nothing built. 05 is `/offers/wiccan/hex-her` when it comes — beside 03 and 04.
@@ -447,7 +463,7 @@ every citation to buy nothing.
 Claude proposes, you confirm. Ten minutes, and it unblocks everything. Write the
 answers into **the offer's deliverables doc**, not here.
 
-### ☐ A2. The booking page — **and its chat**
+### ☑ A2. The booking page — **and its chat**
 **Read:** `0X-C1`, and `00e-FRAMEWORK-BEs.md` §3.
 
 ⛔ **Operator lock, 2026-10 (09 v2): a commitment page is ONE short tick, with the price and
@@ -534,7 +550,7 @@ starts.
 everything, it logs instead of charging, and 📎 **both treatments have rows in *Every screen
 we have built*** with whatever query string they need.
 
-### ☐ A3. The order bump
+### ☑ A3. The order bump
 **Read:** `0X-C3`.
 
 Sits inline beside the total, and is **never pre-checked** — a pre-selected paid
@@ -543,7 +559,7 @@ add-on is a negative option under FTC and card-network rules.
 ⚠ It must carry **its own product code**. The fulfilment robot matches on that
 exact text, so a reused code sends her the wrong thing.
 
-### ☐ A4. Upsell 1
+### ☑ A4. Upsell 1
 **Read:** `0X-U*` (the U1 sections), and [`00j`](../00j-WORKFLOW-UPSELLS.md).
 
 Most of the copy is already drafted. Claude wires it in and keeps the questions
@@ -553,7 +569,7 @@ unless you say otherwise.
 of every buyer's product. Any drafted variants that key off her details are not
 used — see the settled rule above.
 
-### ☐ A5. Upsell 2
+### ☑ A5. Upsell 2
 **Read:** the U2 section of the same file.
 
 Two openings: one for buyers who took upsell 1, one for those who didn't.
@@ -562,7 +578,7 @@ Two openings: one for buyers who took upsell 1, one for those who didn't.
 flow get replaced with fixed copy unless this offer genuinely knows her concern
 at that moment.
 
-### ☐ A6. The thank-you page
+### ☑ A6. The thank-you page
 **Read:** `0X-T1`.
 
 Receipt or intake — see the archetype table. Getting this backwards is the
@@ -577,7 +593,7 @@ the woman who cannot write it at that moment, and — because she has already pa
 — a **fallback record** for whoever never comes back. ⛔ A paid product must
 never fail to arrive.
 
-### ☐ A7. Wiring and tests
+### ☑ A7. Wiring and tests
 Routes for all four pages. Test file copied from 02's and re-pointed.
 
 ⚠ Tests must prove the live funnel is untouched. ⚠ The offer needs the scrolling
@@ -588,7 +604,7 @@ every route registered here should already have a row, and this is where a
 missed one shows up. Rows added at the end of a build are the ones with the
 wrong query string in them.
 
-### ☐ A8. Walk it and screenshot it
+### ☑ A8. Walk it and screenshot it
 Claude drives a real browser through the whole thing and saves the screenshots so
 you can read the flow without sitting through it.
 
