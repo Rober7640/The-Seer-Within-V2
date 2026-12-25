@@ -243,10 +243,10 @@ describe('the shared CTAs keep V1’s words for everyone else', () => {
     expect(down).toMatch(/reassurance = (?:t\()?['"]Same\ eight\ stones\.\ Same\ manifestation\ energy\.['"]/);  // t() wrapper allowed: same words
   });
 
-  it('only 11 and 12 override them', () => {
+  it('only 11, 12 and 14 override them', () => {
     for (const [offer, pitch] of Object.entries(BACKEND_UPSELL_PITCH)) {
-      // 12 copied 11's pattern (12-U1a, 12-U2a): "Take your time." and an empty downsell line.
-      if (offer === 'unsent-letter' || offer === 'lucky-numbers') continue;
+      // 12 and 14 copied 11's pattern (12-U1a, 12-U2a, 14-U1a, 14-U2a): "Take your time." and an empty downsell line.
+      if (offer === 'unsent-letter' || offer === 'lucky-numbers' || offer === 'twelve-words') continue;
       expect(pitch?.upsell1.ctaReassurance, offer).toBeUndefined();
       expect(pitch?.upsell2.downsellReassurance, offer).toBeUndefined();
     }

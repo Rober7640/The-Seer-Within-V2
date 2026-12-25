@@ -241,6 +241,21 @@ export const BACKEND_OFFERS: Record<BackendOfferKey, BackendOfferListing> = {
     initialListId: '6972552',
     bumpListId: '6972554',
   },
+  // ⭐ 14 — The Twelve Words. REUSES 02's lists — initial 6972552, bump 6972554 — told apart only
+  // by the be-14 tags, exactly as 03/04/11/12 do. Campaign triggers (none built yet, code only):
+  // the purchase tag (T3) and the delivered tag (T4). ⭐ The bump (The Answer) is the last page of
+  // her PDF, so `be-14-bump` + the bump list are a segment only.
+  // ⛔ A Campaign on 6972554 must never trigger on `be-14-twelve-words`: the purchase tag rides
+  //    the bump-list write too, so it would send the thank-you twice.
+  'twelve-words': {
+    number: '14',
+    name: 'The Twelve Words',
+    tag: 'be-14-twelve-words',
+    bumpTag: 'be-14-bump',
+    deliveredTag: 'be-14-delivered',
+    initialListId: '6972552',
+    bumpListId: '6972554',
+  },
 };
 
 /** Tags to apply at the moment she pays. */

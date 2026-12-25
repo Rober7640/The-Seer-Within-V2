@@ -761,6 +761,32 @@ describe('09 · the Reiki charging bump', () => {
   });
 });
 
+describe('14 · a twelve-words order', () => {
+  const META = { product: 'be_twelve_words', offer: 'twelve-words', bump: '1', bumpProduct: 'the_answer', readingCents: '3500' };
+
+  it('records the $35, The Answer and the name from the intake, never the card', async () => {
+    state.intake = { firstName: 'Sarah', fullBirthName: 'Sarah Jane Miller' };
+    await recordBackendOrder(session({ amount_total: 4777, customer_details: { name: 'Robert Cardholder' } } as never, META));
+    expect(state.inserted).toMatchObject({
+      offer: 'twelve-words',
+      offerNumber: '14',
+      readingCents: 3500,
+      bumpPurchased: true,
+      bumpCents: 1277,
+      bumpProductKey: 'the_answer',
+      amountCents: 4777,
+      firstName: 'Sarah',
+      status: 'paid',
+    });
+  });
+
+  it('no ?fn= and no birth name: the order has no name (→ "dear")', async () => {
+    state.intake = { firstName: null };
+    await recordBackendOrder(session({ customer_details: { name: 'Robert Cardholder' } } as never, META));
+    expect(state.inserted).toMatchObject({ firstName: null });
+  });
+});
+
 // ─── 04 · The Turn ─────────────────────────────────────────────────────────────
 // Her first name rides no Stripe metadata (`piiOutOfStripe`): only the intake's ?fn= name goes on
 // the order. ⛔ Never the name on the card, which is a full name and may not be hers.

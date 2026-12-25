@@ -7,6 +7,7 @@ import {
   TEA_READING_PRICE_ARMS,
   UNSENT_LETTER_DELIVERY_HOURS,
   LUCKY_NUMBERS_DELIVERY_HOURS,
+  TWELVE_WORDS_DELIVERY_HOURS,
   takesBirthIntake,
   backendOfferForStripeProduct,
   backendOrderDescriptor,
@@ -896,7 +897,7 @@ router.post('/checkout', async (req: Request, res: Response) => {
     // as 08's above, plus two: the name must have two parts (11-C1's first error), and she
     // must be 18, as the terms say and as 10 refuses. Parked on be_order_intake below, NEVER on
     // Stripe metadata. Her first name is not here: it is the letter's ?fn=, with no field.
-    // 12 Lucky Numbers takes the same two fields under the same rules (takesBirthIntake).
+    // 12 Lucky Numbers and 14 The Twelve Words take the same two fields under the same rules (takesBirthIntake).
     let be11Person: { fullBirthName: string; dateOfBirth: string } | null = null;
     if (takesBirthIntake(offerKey)) {
       const trimmed = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
@@ -1445,8 +1446,8 @@ async function publicOrder(
 
   // 12h with 08's '+ 12-hour delivery' bump, 24h without — the same rule that stamps
   // `due_at` (server/lib/beOrders.ts, prepareBe08). ⛔ 04's Double Turning is NOT a speed bump,
-  // so 04 is always TEA_READING_DELIVERY_HOURS. 11's Closing the Door and 12's The Full Year are
-  // not one either. Every
+  // so 04 is always TEA_READING_DELIVERY_HOURS. 11's Closing the Door, 12's The Full Year
+  // and 14's The Answer are not one either. Every
   // other offer keeps the rule it had.
   const deliveryHours =
     row.offer === 'tea-reading'
@@ -1455,6 +1456,8 @@ async function publicOrder(
         ? UNSENT_LETTER_DELIVERY_HOURS
         : row.offer === 'lucky-numbers'
           ? LUCKY_NUMBERS_DELIVERY_HOURS
+          : row.offer === 'twelve-words'
+          ? TWELVE_WORDS_DELIVERY_HOURS
           : row.bumpPurchased
           ? 12
           : 24;

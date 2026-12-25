@@ -813,3 +813,44 @@ describe('12 · the tag strings and lists', () => {
       .toEqual(['be-customer', 'be-12-lucky-numbers', 'be-12-upsell2-bracelet']);
   });
 });
+
+// ─── 14 · The Twelve Words ────────────────────────────────────────────────────
+// A reading offer on 02's shared lists, told apart only by the be-14 tags (like 03/04/11/12). Its
+// bump (The Answer) is the last page of her PDF, so `be-14-bump` is a segment, not a send. Literals, because
+// AWeber exact-matches them.
+describe('14 · the tag strings and lists', () => {
+  it('are the exact strings the 14 AWeber Campaigns will be triggered by', () => {
+    expect(BACKEND_OFFERS['twelve-words']).toEqual({
+      number: '14',
+      name: 'The Twelve Words',
+      tag: 'be-14-twelve-words',
+      bumpTag: 'be-14-bump',
+      deliveredTag: 'be-14-delivered',
+      initialListId: '6972552',
+      bumpListId: '6972554',
+    });
+    expect(deliveredTag('twelve-words')).toBe('be-14-delivered');
+  });
+
+  it('adds be-14-bump only when she took the bump', () => {
+    expect(purchaseTags('twelve-words', false)).toEqual(['be-customer', 'be-14-twelve-words']);
+    expect(purchaseTags('twelve-words', true)).toEqual(['be-customer', 'be-14-twelve-words', 'be-14-bump']);
+  });
+
+  it('a bump buyer gets a SECOND write to the order-bump list; a non-bump buyer only the first', () => {
+    expect(purchaseListWrites('twelve-words', false)).toEqual([
+      { listId: '6972552', tags: ['be-customer', 'be-14-twelve-words'], role: 'initial' },
+    ]);
+    expect(purchaseListWrites('twelve-words', true)).toEqual([
+      { listId: '6972552', tags: ['be-customer', 'be-14-twelve-words'], role: 'initial' },
+      { listId: '6972554', tags: ['be-customer', 'be-14-twelve-words', 'be-14-bump'], role: 'bump' },
+    ]);
+  });
+
+  it('tags a 14 upsell buyer be-14-upsell1-protection / be-14-upsell2-bracelet', () => {
+    expect(upsellPurchaseTags('twelve-words', 'be_protection_ritual'))
+      .toEqual(['be-customer', 'be-14-twelve-words', 'be-14-upsell1-protection']);
+    expect(upsellPurchaseTags('twelve-words', 'be_bracelet'))
+      .toEqual(['be-customer', 'be-14-twelve-words', 'be-14-upsell2-bracelet']);
+  });
+});

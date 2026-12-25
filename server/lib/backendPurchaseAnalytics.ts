@@ -89,6 +89,7 @@ const BACKEND_STEP: Record<string, string> = {
   be_soulmate_initials: 'sales',
   be_unsent_letter: 'sales',
   be_lucky_numbers: 'sales',
+  be_twelve_words: 'sales',
   be_protection_ritual: 'upsell1',
   be_bracelet: 'upsell2',
   be_08_marcus_audio: 'upsell1',
@@ -106,6 +107,7 @@ const BACKEND_FUNNEL: Record<string, string> = {
   'soulmate-initials': 'evelynvsl',
   'unsent-letter': 'unsentletter',
   'lucky-numbers': 'luckynumbers',
+  'twelve-words': 'twelvewords',
 };
 
 export function buildBackendPurchaseEvent(input: BackendPurchaseInput): BackendPurchaseEvent {
