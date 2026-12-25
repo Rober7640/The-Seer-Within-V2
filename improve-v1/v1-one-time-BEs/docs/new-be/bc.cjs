@@ -1,0 +1,6 @@
+const fs=require('fs');const S='/private/tmp/claude-501/s/197694724116/scratchpad/';const env=Object.fromEntries(fs.readFileSync('.env','utf8').split('\n').filter(l=>/^[A-Z_0-9]+=/.test(l)).map(l=>{const i=l.indexOf('=');return[l.slice(0,i),l.slice(i+1).trim().replace(/^["']|["']$/g,'')]}));
+const L='https://api.aweber.com/1.0/accounts/442730/lists/6936953/broadcasts';const g=async u=>{for(let i=0;i<4;i++){const r=await fetch(u,{headers:{Authorization:'Bearer '+env.AWEBER_BROADCAST_ACCESS_TOKEN,'User-Agent':'x'}});const t=await r.text();if(r.ok)return JSON.parse(t);if(!/rate/i.test(t))throw Error(t.slice(0,200));await new Promise(r=>setTimeout(r,2500*(i+1)))}throw Error('throttled')};
+(async()=>{let u=L+'?status=sent&ws.size=100',all=[];for(let i=0;i<4&&u;i++){const d=await g(u);all.push(...d.entries);u=d.next_collection_link}
+all=all.filter(b=>b.sent_at>='2026-08-01');const out=[];
+for(let i=0;i<all.length;i+=6)out.push(...await Promise.all(all.slice(i,i+6).map(async b=>{const x=await g(L+'/'+b.broadcast_id);return{id:b.broadcast_id,at:x.sent_at,subject:x.subject,stats:x.stats,lists:(x.include_lists||[]).length,html:x.body_html,text:x.body_text}})));
+fs.writeFileSync(S+'bc.json',JSON.stringify(out));console.log('broadcasts',out.length)})().catch(e=>console.log('ERR',e.message));
