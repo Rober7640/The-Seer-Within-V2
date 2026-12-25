@@ -62,7 +62,7 @@ export const PRICE_NOTES = [
 // ⛔ Never pre-checked: a pre-selected paid add-on is a negative option under FTC and
 // card-network rules. ⛔ Not a speed bump.
 export const BUMP = {
-  label: 'Yes, I want my answer ready',
+  label: 'Yes, get my answer ready',
   priceLabel: `+${priceLabel(TWELVE_WORDS_BUMP_CENTS)}`,
   noteName: 'The Answer',
   noteAfter: 'is one page for the next time I hear it said: four words I say in my head. Nobody else will know.',

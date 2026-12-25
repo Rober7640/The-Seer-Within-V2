@@ -14,7 +14,7 @@
 
 ## The copy
 
-**☐ Yes, I want my answer ready · +$12.77**
+**☐ Yes, get my answer ready · +$12.77**
 
 **The Answer** is one page for the next time I hear it said: four words I say in my head. Nobody else will know.
 
