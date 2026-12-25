@@ -143,7 +143,7 @@ Justice won't tell me what the words are, or why they were ever said, or how you
 
 What I need from you
 
-I need two things: your birth name, the full one you were given, and your date of birth. They set how your cards are laid, so check the date before you send it.
+I need two things: your birth name, the full one you were given, and your date of birth. Your date sets which twelve cards I lay, and your birth name goes at the top of the sheet, so check them both before you send them.
 
 -> You can give me both here
 {{BOOKING_URL}}?c=2

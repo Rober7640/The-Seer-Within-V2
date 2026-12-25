@@ -39,7 +39,9 @@ Strength replaces The Star from the first pitch: 02's second letter already used
 
 ⚠ A card can't be *about* the word "the". Each card has its own section and gives up one word at the end of it, so the sentence builds down the reading.
 
-## The paid reading *(proposed)*
+## The paid reading
+
+**Joel, 2026-12-26:** it must read like the Energy Clearing, not like Twin Flame. The shape is now `product/14-P2-shape.md`, with the sample in `product/14-P2-sample-strong-one.md`. The table below is the old plan.
 
 | Act | Cards | Closes |
 |---|---|---|
@@ -61,6 +63,13 @@ Strength replaces The Star from the first pitch: 02's second letter already used
 | Length and cards | About 5,000 words, 12 cards, one PDF per buyer |
 | D1, the URL | `/tarot/twelve-words` |
 | Bump | *The Answer*: one page, what to say the next time she hears it |
+
+## Still to do in code (after Joel answers the board)
+
+- Booking page quote says "Your birth name and date set how I lay your twelve cards." Change it to the letter's wording: the date sets which twelve cards, the name goes at the top of the sheet.
+- Add the one booking question if Joel says yes.
+- Bump page 14-C4 says "Card twelve told you what to do". In the new reading that advice is in "What's Coming".
+- Sentence map: see the table in `product/14-P0-sentences.md`.
 
 ## Open
 

@@ -162,7 +162,7 @@ Justice won't tell me what the words are, or why they were ever said, or how you
 
 ## What I need from you
 
-I need two things: your birth name, the full one you were given, and your date of birth. They set how your cards are laid, so check the date before you send it.
+I need two things: your birth name, the full one you were given, and your date of birth. Your date sets which twelve cards I lay, and your birth name goes at the top of the sheet, so check them both before you send them.
 
 **[You can give me both here]({{BOOKING_URL}}?c=2)**
 
@@ -256,7 +256,7 @@ Card questions are in `../product/14-P1-plan.md`. The wording per buyer is in `.
 - The answer to Strength is one or the other, never "a bit of both".
 - The end of the reading tells her to read the new sentence out loud.
 - The Sun, Strength and Justice stay out of the paid twelve.
-- Both her birth name and her birth date must really change how the cards are laid.
+- Her birth date must really decide which twelve cards she gets, and her birth name must be written at the top of the reading.
 - Delivery is about 24 hours.
 
 **Lorraine's sentence** ("She's a bit much...") is quoted in full so the reader can see what the product is. It is not one of the twelve, and must not become one while this letter runs. Her aunt appears in the wedding scene only. The payoff is the words and the reason for them. Lorraine is a story in Evelyn's voice, not a customer review.
