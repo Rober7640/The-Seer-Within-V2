@@ -78,3 +78,14 @@ The match lines in `14-P4-passages.md` still work: they go in front of the passa
 11. **Sharing.** A friend may have another reading. No shared scene, habit, joke or child.
 
 **Test:** cover everything but the bold answers. Could she tell a friend what was said, why, what it did and what to do now?
+
+## From the blind read (2026-12-26, one AI reader, story version A vs this shape B)
+
+Scores A / B: kept reading 7/7 · written for me 8/8 · clear 5/9 · worth $35 7/8 · trust 7/8 · tell a friend 7/8. B preferred. Rules for the other eleven:
+
+1. **Don't run the same pattern twelve times.** Question and bold answer always come first. After that, on at least four cards, start with HER and let the picture come later, or fold it into one sentence.
+2. **Don't give away the peak.** Nothing in the opening or the cards may hint at the turn in the centerpiece (05's opening gave away "one short").
+3. **Keep one quiet, painful habit at the low point (card 8),** seen from outside: 05's is the box carried to the trash after dark. It was the best moment in either version.
+4. **Fewer clever last lines.** At most four cards may end on a joke or a neat line. Let the word come and stop.
+5. **The centerpiece keeps the full scene.** Don't cut resistance or the pause before the peak line.
+6. **Read the passages for clashes with the reading's own idea of her,** and soften the reading's line, never the passage.

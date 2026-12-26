@@ -10,7 +10,7 @@ Cards in order: Fool, Temperance, High Priestess, Hierophant, Moon, Devil, Wheel
 
 {{FIRST_NAME}},
 
-You were out in the middle of a river when I found you. It was a wide one, brown and quick, with stepping stones all the way over. You were on the last stone, one step from the far bank, and you had your back to it. You were pointing at the stones behind you, one after another, counting. It kept coming out one short, so you'd start again.
+You were out in the middle of a river when I found you. It was a wide one, brown and quick, with stepping stones all the way over. You were on the last stone, one step from the far bank, and you had your back to it. You were pointing at the stones behind you, one after another, counting. You'd get to the end, shake your head, and start again.
 
 Each of your twelve cards answers one question about the words that put you there, and each one gives me a word. After the twelfth you'll have the whole sentence, what I did about it that night, and the twelve words that take its place.
 
@@ -62,7 +62,7 @@ Nobody ever told you not to go. They only looked at their watches. After enough 
 
 That's how it's done. You can obey a thing for years without ever hearing it, if everybody around you is already expecting it. **Enough.**
 
-*She's bright enough.* So much for the nice thing.
+*She's bright enough.*
 
 ### Why it was said
 
@@ -78,7 +78,7 @@ Nobody sat down and plotted it, either. It was a much smaller thing than that, a
 
 I'm only talking about a thing said when you were out of the room. If anyone's ever stood in front of you and called you a quitter, and watched it go in, that was cruelty, and nothing on these cards excuses it.
 
-**But.** Well, I could hear that one coming.
+**But.**
 
 **Card 5, the Moon: What was really behind it?**
 
@@ -98,11 +98,11 @@ It was midnight when I wrote down the next word, the same as the first. **She's.
 
 **You're bright, and you do leave things half made. That much is true. "Never finished" isn't.**
 
-Two people stand in front of the Devil with chains around their necks. It looks bad until you see how wide the loops are. They could duck right out.
-
-*Never* is that kind of word. It has to be true every single time, and one time undoes it. So look at what you do when there's a person waiting at the other end. The ride you said you'd give, the friend who needed somebody there until it was over. You see those through, and you don't look at your watch.
+*Never* has to be true every single time, and one time undoes it. So look at what you do when there's a person waiting at the other end. The ride you said you'd give, the friend who needed somebody there until it was over. You see those through, and you don't look at your watch.
 
 You can finish, {{FIRST_NAME}}. You always could. What you leave are the things you took up to find out about, and you leave them when you've found out. Nobody calls it quitting when you close a cookbook.
+
+The two people on the Devil card have chains around their necks, and it looks bad until you see how wide the loops are. They could duck right out.
 
 The word for this one was the big one. **Never.**
 
@@ -137,6 +137,8 @@ It wasn't you who put her there, and she does mean well. She thinks she's saving
 The Hanged Man is either halfway up that tree or halfway down it. He's got one leg crossed behind the other like a man in a hammock, and nobody's told him it's a problem.
 
 You got told, every time somebody laughed. So now you look a thing up, and find out what day it meets, and get as far as picking what you'd wear. Then you say, "I'd only leave it," and you go and fold the laundry. A friend goes instead, and comes back and says, "You'd have loved it."
+
+And when one of the old things has to go, you don't let anybody see. You wait until it's dark and carry the box out to the trash yourself, and you stand there a minute with the lid in your hand. You used to get up early for what's in that box.
 
 I know how strong that pull is, because at two in the morning it got me. I have a brown scarf in my workbasket that I gave up on in the spring, and I decided I couldn't turn your next card until I'd finished it. I knitted nine rows. I can't stand that brown. All I'd ever wanted was to learn the stitch, and I'd learned it by the second week.
 
@@ -184,9 +186,9 @@ I read it back to the empty kitchen, to hear if it sounded like you. It did. You
 
 **"Ooh, another project! How many is that now?" It's coming inside the week, with a laugh, from somebody who's fond of you.**
 
-The Emperor sits in a big stone chair with his armor on. I don't believe that man has ever had wet feet.
+They'll have no idea it's been said before, and they won't mean a thing by it. It won't be the same twelve words. You'll know it because it wants the same thing from you. It wants the count.
 
-Whoever says it won't have, either. They'll have no idea it's been said before, and they won't mean a thing by it. It won't be the same twelve words. You'll know it because it wants the same thing from you. It wants the count.
+Look at the Emperor, up there in his stone chair with his armor on. I don't believe that man has ever had wet feet. It's generally somebody like that who asks.
 
 And you'll be halfway through telling them what happened to the last one before you know you've started. That's the turn. It's as small as that. **Her.**
 
