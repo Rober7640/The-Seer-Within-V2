@@ -1,29 +1,35 @@
-# 14-U1a — U1 beats *(The Twelve Words → Protection Ritual)*
+# 14-U1a: Upsell 1, the full script *(The Twelve Words → New Words Ritual + clear crackle quartz bracelet)*
 
 | | |
 |---|---|
-| **Product sold** | the engine's **Protection Ritual + charged lava stone** (`be_protection_ritual`), unchanged. Price from `{upsellPrice}`, never typed |
-| **Sells** | "Keep the old words out while the new ones settle." |
-| **How** | A ritual Evelyn performs for her. The stone carries it |
+| **Product sold** | Evelyn's **New Words Ritual** and the **clear crackle quartz bracelet** she does it over (`be_quartz_words_ritual`). $47, downsell $30, both from tokens, never typed |
+| **The hook** | "I say your twelve new words over the quartz, so you're wearing them." |
+| **Who does what** | Evelyn does the ritual tonight. The bracelet carries it. The buyer only puts it on, left wrist |
 | **Runs** | right after payment, before she has read anything. Every line is true of every buyer |
 | **Personal details** | none beyond `{firstName}`, which falls back to "dear" |
 
-**What the reading does, so what the upsell must never say**
+Joel, 2026-12-26: the lava stone is gone from 14. The hook, the stone and the wrist are his.
 
-| The reading | So never |
+**What this script must never say**
+
+| Never | Because |
 |---|---|
-| gives her the words, the why and the replacement, whole | that it's incomplete, or won't work without the stone |
-| never says who said it | anything about who |
-| settles protect or keep small in cards 4–6 | which way it goes |
-| gives her the replacement on the last page | any hint of the old words or the new ones |
+| a slip, writing, engraving, or anything personal in or on the bracelet. No mention of the capsule | the packers can't do it (Joel) |
+| that the reading is incomplete, or works better with the bracelet | the reading is whole |
+| who said the words, or anything about them | the words and the why, never the person |
+| any hint of the old words or the new ones | she reads them first in her reading |
+| numbers, sums or numerology | hidden in 14's upsells |
+| a pouch, a card, a guide, a bead count | nothing we hold says the quartz ships with them |
+
+**The one everyday picture** is the open door, and it's the letter's own.
 
 ---
 
-## Opening beats
+## The script
 
 **`CONFIRMATION`**
 
-> It's done, {firstName}. I'll lay your twelve and write the words out myself, and your reading will be with you in about 24 hours.
+> It's done, {firstName}. I'll lay your twelve cards tonight. Your reading will be with you in about 24 hours.
 >
 > You've nothing to do for that. Don't call around the family, and don't sit up trying to guess it.
 >
@@ -31,142 +37,184 @@
 
 **`GAP`**
 
-> Your reading does its own job. You'll have what was said, why it was said, and the twelve words that replace it. It needs nothing added to it.
+> Your reading is whole as it is. You'll have what was said, why it was said, and the twelve words that replace it. It needs nothing added to it.
 >
-> But think how long you've had the old words, {firstName}. You've had them for years. The new ones will be a day old.
+> But think how long you've had the old words, {firstName}. They've had years.
 >
-> When you put a young plant out, you put a bit of netting around it for the first few weeks. There's nothing wrong with the plant.
+> They go everywhere you go. Your new ones will be a day old.
 
 **`RISK`**
 
-> I told you it's about to be said again. Somebody new will say it, somebody fond of you, with a smile.
+> You know that open door I wrote to you about. The old words have been on the step with you every time.
 >
-> You'll know it when you hear it, because you'll have it written down.
+> The new ones haven't been there once.
 >
-> But people who've known you for years have their little sayings about you, and they won't stop because you've had a reading.
->
-> On a good day you'll hear one and think nothing of it.
->
-> Then you'll hear one when you're worn out, {firstName}, and you'll start to go along with it out of habit.
->
-> That's what I'd like to keep off you for the first few weeks.
+> So the next time a door opens, {firstName}, I'd like you to have the new ones on you.
 
 **`QUESTION_1`**
 
-> Tell me honestly, {firstName}. Has somebody ever said a small thing about you, with a smile, and it was still going around your head days later?
+> Have you ever wanted to say yes to something, and heard yourself say "let me think about it"?
 
-**`QUESTION_1_REPLIES`:** `Yes, that's happened to me` · `I think so, yes` · `I'm not sure`
+**`QUESTION_1_REPLIES`:** `Yes, often` · `Sometimes` · `I'm not sure`
 
 **`AFTER_Q1` · `yes`**
 
-> Then you know how it goes.
+> I thought so. That's the old words, getting in first.
 >
-> It didn't sound like much when it was said. It was afterwards you found you were still carrying it about.
->
-> I'd rather the next one didn't get that far.
+> Next time, I'd like the new ones to be right there with you.
 
 **`AFTER_Q1` · `maybe`**
 
-> Most women only notice afterwards.
+> That's how it goes. It isn't every time. It's mostly when it's something you want.
 >
-> You're doing the dishes, or driving home, and there it is again.
->
-> I'd rather the next one didn't get that far.
+> That's when I'd like the new ones right there with you.
 
 **`AFTER_Q1` · `unsure`**
 
-> That's all right. They're easy to miss, because they're usually said kindly.
+> That's all right, dear. It's over so fast that hardly anybody catches it.
 >
-> You'll hear them sooner once you've got your twelve words in front of you.
->
-> I'd still like something standing guard while you get used to it.
+> You don't have to catch it. Let me do my part.
 
 **`AFTER_Q1` · `default`**
 
-> You know the kind of thing I mean. It's small, and it's said with a smile.
+> It's a small thing when it happens, and it's over in a second.
 >
-> Let me keep those off you for a while.
+> Let me do my part, dear.
 
 **`SOLUTION`**
 
-> So there's one more piece of work I do alongside a reading like yours. A Protection Ritual.
+> So here's what I'd like to do for you tonight. I call it the New Words Ritual.
 >
-> I do it for you, {firstName}. It keeps the old words out while the new ones settle. It starts the night I do the work, so your stone doesn't have to reach you first.
+> I say your twelve new words over a clear quartz bracelet, out loud. Then I send it to you, so you're wearing them.
 >
-> And I put it into something you can wear, so it's on you when you're out among people.
+> I do all the work. You only put it on.
 
----
+**`LAVA_INTRO`** *(the engine's name for the stone; the quartz photo shows after it)*
 
-## The rest of the flow, so nothing old leaks
+> For this I use clear quartz.
+>
+> *(V1 `UPSELL_LAVA_INTRO[1]`: It's not a random choice, {firstName}.)*
+>
+> Clear quartz is the stone that holds what's said to it. That's all I need it to do.
+>
+> You'll see fine cracks inside every bead. They're how this quartz is made, and they catch the light.
 
-**Replace** = new line. **V1** = kept by reference, never retyped.
+**`RITUAL`** *(then the pause tap: `I'm listening`)*
 
-### Route
+> *(V1 `UPSELL_RITUAL[0]`: Here's exactly what I'll do for you, {firstName}...)*
+>
+> Tonight, when the house is quiet, I'll lay your twelve cards and write out your new words.
+>
+> *(V1 `UPSELL_RITUAL[2]`: I'll place your stone on my altar, beside a white candle and a vessel of blessed water.)*
+>
+> I'll pass the quartz through sage smoke, so there's nothing on it from before you.
+>
+> Then I'll call you forward by your name, and I'll say your twelve new words over it. Out loud, and slowly, from the first to the last.
+>
+> *(V1 `UPSELL_RITUAL[7]`: When I'm done, I'll place your stone under moonlight until dawn to lock the charge.)*
 
-| Edge | V1 | 14 | Why |
-|---|---|---|---|
-| `LAVA_INTRO` → | `QUESTION_2` | `RITUAL` | V1's answers say "Your energy recognized it" |
-| `FEEL` → | `QUESTION_3` | `BUCKET` | Same problem |
+**`FEEL`**
 
-**`pauses`:** `RITUAL`: *I'm listening* · `BUCKET`: *Tell me*
+> Some women feel it the night I work, {firstName}.
+>
+> Warmth in the chest. Dreams that stay with them after they wake.
+>
+> Others feel nothing at all, and the work's done just the same.
 
-### Lines
+**`BUCKET`** *(one block for everyone; then the pause tap: `Tell me`)*
 
-| Export · index | 14 |
+> Wear it on your left wrist, {firstName}. Always the left.
+>
+> The left is the side that takes things in. The old words came in on that side.
+>
+> So that's where I'd like your new ones.
+
+**`DELIVERY`**
+
+> *(V1 `UPSELL_DELIVERY[0]`: Once the ritual is complete, I'll ship your charged stone directly to you.)*
+>
+> When it comes, put it on. That's your whole part.
+
+**`OFFER`**
+
+> The New Words Ritual is {upsellPrice}, {firstName}.
+>
+> That includes your clear quartz bracelet, shipped straight to your door.
+>
+> You'll have your twelve new words in your reading either way. This is so you're wearing them as well.
+>
+> Shall I say them over your quartz tonight?
+
+**Buy card**
+
+| Field | Text |
 |---|---|
-| `LAVA_INTRO[0–2]` | V1 |
-| `LAVA_INTRO[3]` | When a volcano erupts, the old ground goes and new ground is left behind. New ground wants a little while before you walk on it. |
-| `LAVA_INTRO[4]` | The stone is porous, full of tiny holes. What's said at you goes into the stone before it gets to you. |
-| `RITUAL[0, 2, 4, 6, 7]` | V1 |
-| `RITUAL[1]` | Tonight, between 2 and 4am, when the house is quiet, I'll begin. |
-| `RITUAL[3]` | I'll call you forward by your three cards. The Sun, Strength and Justice are more than enough to find you by. |
-| `RITUAL[5]` | I'll circle your stone with sage smoke seven times. Each time around I tell it out loud what it's for: to keep out what was said behind your back. |
-| `FEEL[0]` | Some women feel it the night I work, {firstName}. |
-| `FEEL[1]` | Warmth in the chest. Dreams that stay with them after they wake. |
-| `FEEL[2]` | Others feel nothing at all, and the work's done just the same. |
-| `DELIVERY[0–3]` | V1 |
-| `DELIVERY[4]` | The protection holds strong for at least 30 days, longer for most people. That's time enough for twelve new words to feel like yours. |
-| `OFFER[0–1]` | V1 |
-| `OFFER[2]` | If you were at my table I'd tell you to have both. The reading gives you the new words. The stone keeps the old ones out while they settle. |
-| `OFFER[3]` | Shall I do your stone tonight? |
-| `SUCCESS[0, 3, 4]` | V1 |
-| `SUCCESS[1]` | Your reading and your stone are both booked now. |
-| `SUCCESS[2]` | I'll do your stone tonight. Your reading still comes in about 24 hours. |
-| `SHIPPING_CONFIRMED[0–2]` | V1 |
-| `SHIPPING_CONFIRMED[3]` | If you feel warmth tonight, or your dreams run vivid, that's me. |
-| `SHIPPING_CONFIRMED[4]` | Watch your inbox. Your reading arrives in about 24 hours. |
-| `SHIPPING_CONFIRMED[5]` | Thank you for letting me do this, {firstName}. |
-| `SHIPPING_CONFIRMED[6]` | Read it when it comes, dear. Don't wait for the stone. |
-| `SOFT_DECLINE[0]` | I understand, {firstName}. That's your call. |
-| `SOFT_DECLINE[1]` | Your reading's whole without the stone. You'll have everything I promised you. |
-| `SOFT_DECLINE[2]` | If somebody says a little something about you this week, don't agree with it. That's all you need to remember. |
-| `SOFT_DECLINE[3]` | For now, watch your inbox. Your reading arrives in about 24 hours. |
-| `SOFT_DECLINE[4]` | Take care of yourself, dear. And no calling around the family. |
+| `ctaReassurance` | Take your time. |
+| `acceptLabel` | Yes, say them over my quartz |
+| `priceNoteItem` | your clear quartz bracelet |
 
-### The stone block (`bucketMessages`, one for every buyer)
+**`DOWNSELL`** *(after the first no)*
 
-> Once your stone is charged, it keeps watch over what's said to you.
+> *(V1 `UPSELL2_DOWNSELL[0]`: {firstName}... I hear you.)*
 >
-> `UPSELL_BUCKET_MESSAGES.love[1]` — V1's left-wrist line, kept because `DELIVERY` and U2 lean on it
+> I don't want the price to be what stops you.
 >
-> The left side takes things in. Every "that's just how she is", every little joke at the table, comes in on that side first.
+> It's the same ritual tonight and the same quartz bracelet, sent to you the same way. Nothing's left out.
 >
-> The stone takes the weight of it before it gets to you. You'll still hear every word, {firstName}. It won't settle, that's all.
->
-> It doesn't do your reading's job. Your reading gives you the new words. The stone stands on your left while they settle.
+> I'll do it for {downsellPrice} instead.
 
-**`acceptLabel`:** Yes, keep the old words out
+| Field | Text |
+|---|---|
+| `downsellAcceptLabel` | Yes, do it for {downsellPrice} |
+| `downsellDeclineLabel` | No thanks, just my reading |
+| `downsellReassurance` | empty: the bubble above already says it's the same |
 
-**`ctaReassurance`:** Take your time.
+**`SUCCESS`** *(either price)*
+
+> *(V1 `UPSELL_SUCCESS[0]`: Beautiful choice, {firstName}.)*
+>
+> I'll say your new words over your quartz tonight.
+>
+> Your clear quartz bracelet will ship within 48 hours.
+>
+> *(V1 `UPSELL_SUCCESS[4]`: I just need to know where to send it.)*
+
+**`shippingLabel`** *(the address form, and the photo's alt text)*: Clear Quartz Bracelet
+
+**`SHIPPING_CONFIRMED`**
+
+> Perfect. Your quartz goes in the mail once the ritual's done, {firstName}.
+>
+> When it comes, put it on your left wrist. That's all you do.
+>
+> Watch your inbox. Your reading arrives in about 24 hours.
+>
+> Read it when it comes, dear. Don't wait for the bracelet.
+
+**`SOFT_DECLINE`** *(after the second no)*
+
+> I understand, {firstName}. That's your call.
+>
+> Your reading's whole without the bracelet. You'll have everything I promised you.
+>
+> For now, watch your inbox. Your reading arrives in about 24 hours.
+>
+> Take care of yourself, dear. And no calling around the family.
 
 **`placeholderNames`:** `["Friend"]`
 
 ---
 
+## Route
+
+| Edge | V1 | 14 | Why |
+|---|---|---|---|
+| `LAVA_INTRO` → | `QUESTION_2` | `RITUAL` | one question is enough here |
+| `FEEL` → | `QUESTION_3` | `BUCKET` | same |
+
 ## Build notes
 
-- **"It needs nothing added to it"** comes before the pitch on purpose, so nobody reads the stone as the missing half.
-- **The hook is about her:** a small thing said with a smile that she carried about for days. She can answer it in a second.
-- **The one picture** is the netting around a young plant.
-- **"Tonight" is only ever about the stone.** The reading is always "about 24 hours".
-- ⚠ **Many of these buyers already have a lava stone** from the front end, as on 11.
+- **Tonight, and about 24 hours.** She lays the cards and writes the words tonight, so she can say them over the quartz tonight. The reading still reaches the buyer in about 24 hours, and no line says it comes sooner.
+- **Kept from V1 by reference:** the opening of the ritual, the altar, the moonlight, the shipping line and the address line. V1's "between 2 and 4am", "it's necessary work", the 30-day protection and the phrase on the lava stone's card are left out: they belong to the lava stone, or say she needs it.
+- **V1 has no guarantee line on Upsell 1**, so there isn't one here. Upsell 2 carries it.
+- **"Fine cracks inside every bead"** comes from the /fb crackle quartz script (`fbU2Crackle.ts`) and the photo.
