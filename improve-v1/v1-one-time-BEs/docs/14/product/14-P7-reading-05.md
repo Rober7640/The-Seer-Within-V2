@@ -120,7 +120,7 @@ You look a thing up, and get as far as picking what you'd wear. Then you say, "I
 
 And when one of the old things has to go, you don't let anybody see. You carry the box out to the trash after dark, and stand there a minute with the lid in your hand. You used to get up early for what's in that box.
 
-The Hanged Man is halfway up his tree, or halfway down it. At two in the morning, so was I. I'd gotten out a brown scarf I gave up on in the spring, and decided I couldn't take out another word until I'd finished it. I knitted nine rows before I saw what I was doing. All I'd ever wanted was to learn the stitch, and I'd learned it by the second week.
+The Hanged Man is halfway up his tree, or halfway down it. At two in the morning, so was I. I'd gotten out a brown scarf I gave up on years ago, and decided I couldn't take out another word until I'd finished it. I knitted nine rows before I saw what I was doing. All I'd ever wanted was to learn the stitch, and I'd learned it by the second week.
 
 First days frighten most of us half to death. I think they frighten you too, and you've learned to go in anyway.
 

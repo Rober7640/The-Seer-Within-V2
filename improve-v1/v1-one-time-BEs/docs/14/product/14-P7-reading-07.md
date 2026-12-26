@@ -84,7 +84,7 @@ You'll still hear it, if you listen for it. "I was *going* to call you," people 
 
 Each of the four creatures on the Wheel of Fortune sits in a corner on its own private cloud, reading.
 
-**Out.** That was five, and I got up to put another log on.
+**Out.** That was five, and I got up to stretch my legs.
 
 **Card 6, the High Priestess: Was any of it true?**
 

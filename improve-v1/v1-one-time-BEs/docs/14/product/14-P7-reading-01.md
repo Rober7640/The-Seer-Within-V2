@@ -10,7 +10,7 @@ Cards in order: Hermit, Fool, Lovers, Moon, High Priestess, Magician, Hanged Man
 
 {{FIRST_NAME}},
 
-I was driving in the snow when I came across you. There was a car pulled over with its hood up, and you were out in the road beside it with a flashlight. I thought you were flagging me down, and I started to brake. Then I saw which way your arm was going. You were waving me past. "I'm fine, you go on!" you called, with snow on your eyelashes. All along the edge of that road were the tire marks of people who'd begun to pull over.
+I was driving in the rain when I came across you. There was a car pulled over with its hood up, and you were out in the road beside it with a flashlight. I thought you were flagging me down, and I started to brake. Then I saw which way your arm was going. You were waving me past. "I'm fine, you go on!" you called, with rain running off your eyelashes. All along the edge of that road, in the mud, were the tire marks of people who'd begun to pull over.
 
 Twelve words put you out there. Somebody said them when you were out of the room, and they've been in you ever since. Tonight I'm taking them out, one card at a time.
 
@@ -94,9 +94,9 @@ The Magician has one arm straight up in the air with a wand in it, and you can't
 
 **They make you say you're fine, and wave people on. So they go.**
 
-I'd driven past, you know, like all the others. I was half a mile down the road before I thought, she's only got one glove. So I turned the car around.
+I'd driven past, you know, like all the others. I was half a mile down the road before I thought, that flashlight's about to go out. So I turned the car around.
 
-She has your face, and a big bright voice that carries. She's wearing a yellow rain slicker in the snow, because she wouldn't admit that it was going to be this cold. I call her the One Who Waves You On. People who know you have been catching sight of that slicker for years:
+She has your face, and a big bright voice that carries. She's wearing a yellow slicker that's split all the way down the back, and if you mention it, she'll tell you it's only a drizzle. I call her the One Who Waves You On. People who know you have been catching sight of that slicker for years:
 
 - "You should have *said!* I'd have come and gotten you."
 - They hear about the hard week a month after it's over, with the jokes already put in.
@@ -104,7 +104,7 @@ She has your face, and a big bright voice that carries. She's wearing a yellow r
 - Somebody holds out a hand for a bag, and you walk by them with all six.
 - You had to put down a name to call in an emergency, and you've never told that person.
 
-The one line she lives by is, "If I ask and nobody comes, then I'll know." She'd sooner freeze.
+The one line she lives by is, "If I ask and nobody comes, then I'll know." She'd sooner stand out there all night.
 
 She isn't a second thing to get rid of. She's only what a sentence like that leaves behind, and she goes quiet once the sentence is out.
 
@@ -226,17 +226,17 @@ She didn't like that. "I'm fine!" she said. "It's only a hose. I've fixed it bef
 
 The trunk of her car was open. There was a blanket in there, and a shovel, and jumper cables, and a spare one of everything. She'd bought every bit of it the morning after a night when she'd needed it.
 
-I rolled down my window, and the snow came in all over my lap. "What do you need?" I said.
+I rolled down my window, and the rain came in all over my lap. "What do you need?" I said.
 
 "Nothing! There's somebody back there who *really* needs help. They've got a baby." Then she came up close. "They'll stop answering, you know," she said, "if you keep on asking."
 
 I asked her again, and after that I kept quiet. It's an awful thing to do to a person.
 
-The snow covered the windshield until I couldn't see her at all. I could hear her boots going up and down. "I'm fine," she said, very near. And I'm sorry to tell you that my hand went to the key. I'd asked, hadn't I? I could have been home by two.
+I'd wound the window up again, and it fogged over until I couldn't see her at all. I could hear her boots going up and down. "I'm fine," she said, very near. And I'm sorry to tell you that my hand went to the key. I'd asked, hadn't I? I could have been home by two.
 
 I took it off again.
 
-I don't know how long it was. Then there was a scratching noise. She was clearing the snow from my side window with the hand that had no glove. She made a hole the size of a saucer, and put her face to it. The hood had slipped back.
+I don't know how long it was. Then there was a tap on the glass, so light that I thought it was only the rain. I rubbed a hole in the fog, the size of a saucer, and there was her face in it. The hood had slipped back.
 
 "I do know how to fix it," she said.
 
@@ -244,7 +244,7 @@ I don't know how long it was. Then there was a scratching noise. She was clearin
 
 "Stay," she said.
 
-So I got out and held the light. It took her four minutes. She'd never had both hands free for it before. When she let the hood down with a bang, there was nobody there but you, with a red nose, wearing my gloves.
+So I got out, and put my raincoat around her, and held the light. It took her four minutes. She'd never had both hands free for it before. When she let the hood down with a bang, there was nobody there but you, with a wet nose, wearing my raincoat.
 
 I said the new ones there in the road.
 
@@ -274,7 +274,7 @@ Say them yourself now, out loud. The first lot were said when you were out of th
 
 ## Before I Put the Cards Away
 
-It had stopped snowing, and next door's light was still on.
+The rain had stopped, and next door's light was still on.
 
 **Is it too late for me?**
 
@@ -308,7 +308,7 @@ And two things to do, for thirty days:
 
 **Ask for one thing, twice a week.** Make it something you could do perfectly well. Have somebody reach the high shelf, or walk with you to the car. And let them finish.
 
-I drove by once more before I put my coat away. There were headlights all the way back up the hill. They'd pulled in one behind another and turned their engines off. You had your head under the hood of something a good deal bigger than a car, and you were calling out, "Over here a bit. No, *higher*," and there were a dozen people standing around you in the snow, holding up their lights.
+I drove by once more before I put my car keys away. There were headlights all the way back up the hill. They'd pulled in one behind another and turned their engines off. You had your head under the hood of something a good deal bigger than a car, and you were calling out, "Over here a bit. No, *higher*," and there were a dozen people standing around you in the rain, holding up their lights.
 
 The peaches are very good. I went and knocked. He came over in his slippers, and he did the olives, too.
 
