@@ -13,13 +13,13 @@
 
 ### The Answer
 
-You've read your twelve cards, so you'll know the old sentence when you hear it. Your reading told you what to do. This page is what you say while you're doing it.
+You've read your reading, so you'll know the old sentence when you hear it. Your reading told you what to do. This page is what you say while you're doing it.
 
 Nobody's going to hear you say it. It goes in your head.
 
-They won't use the same words. It'll be something close, said with a smile, and you'll feel yourself start to nod.
+They won't use the same words. It'll be something close, said with a smile, and you'll feel yourself start to do what you always do.
 
-1. Breathe out, and keep your head still.
+1. Breathe out, and keep still.
 2. In your head, not out loud, say: **"That one isn't mine."**
 3. Say it once more, slower. Then do what your reading told you.
 
@@ -31,7 +31,7 @@ Don't tell the person what they've said. They don't know, and they most likely m
 
 This is for small things said with a smile. If somebody is being cruel to you, you don't have to sit there answering in your head. Get up and go.
 
-If you miss it and you nod, nothing's lost. Say your four words later, over the dishes. They work late as well.
+If you miss it and go along with it, nothing's lost. Say your four words later, over the dishes. They work late as well.
 
 You'll know it's taken on an ordinary day. Somebody will say their little something, you'll answer it in your head, and you'll go right on buttering your toast.
 
