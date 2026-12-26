@@ -3,10 +3,9 @@
 Mechanic: the confession. Angle: Evelyn had a sentence of her own, and somebody read it to her.
 Free cards: Ace of Wands, Queen of Cups, Nine of Swords.
 
-## Subject lines
+## Subject line
 
-1. 🤫 {{ subscriber.first_name | capitalize }}, they talked behind my back too *(pick)*
-2. 💔 {{ subscriber.first_name | capitalize }}, they said I'd end up alone with my cards
+🤫 {{ subscriber.first_name | capitalize }}, they talked about me too
 
 **Preheader:** I found mine out at thirty-four. I think yours is still out there working.
 

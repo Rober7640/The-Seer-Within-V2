@@ -2,10 +2,9 @@
 
 Approved by Joel 2026-12-26 (letter-2, then the number taken out). Not sent. Plain-text twin: `14-E1-esl-v1.txt`. Changed after Joel's note "not enough emphasis on how the 12 words can hinder, obstruct": the obstruction now leads, and the birth number is the reason the words stuck.
 
-## Subject lines
+## Subject line
 
-1. 😱 {{ subscriber.first_name | capitalize }}, someone talked about you behind your back *(pick)*
-2. someone talked about you behind your back
+😱 {{ subscriber.first_name | capitalize }}, someone talked behind your back
 
 **Preheader:** You weren't in the room. They've been in your way ever since.
 

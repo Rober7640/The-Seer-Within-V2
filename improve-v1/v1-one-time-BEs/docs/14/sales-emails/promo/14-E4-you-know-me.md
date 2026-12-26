@@ -3,10 +3,9 @@
 Mechanic: interactive, "before you read on". Angle: what she says about herself after "you know me" is the worn-down end of the twelve words.
 Free cards: Nine of Pentacles, Ace of Cups, Ten of Wands.
 
-## Subject lines
+## Subject line
 
-1. 😳 {{ subscriber.first_name | capitalize }}, you're repeating what they said behind your back *(pick)*
-2. 😳 {{ subscriber.first_name | capitalize }}, do you put yourself down before they can?
+😳 {{ subscriber.first_name | capitalize }}, stop putting yourself down
 
 **Preheader:** Whatever you just said, those weren't your words to begin with.
 

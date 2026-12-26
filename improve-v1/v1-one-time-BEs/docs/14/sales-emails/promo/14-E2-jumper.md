@@ -3,10 +3,9 @@
 Mechanic: the jumper. Angle: the next time you walked in, people had changed.
 Free cards: Queen of Wands, Six of Cups, Eight of Swords.
 
-## Subject lines
+## Subject line
 
-1. 😱 {{ subscriber.first_name | capitalize }}, what was said behind your back changed how they treat you *(pick)*
-2. 😱 {{ subscriber.first_name | capitalize }}, a card fell out. It's about what was said behind your back
+😱 {{ subscriber.first_name | capitalize }}, they act different around you
 
 **Preheader:** It's the card I'd have picked last. It's about something said behind your back.
 

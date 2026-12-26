@@ -3,10 +3,9 @@
 Mechanic: the triple pull. Angle: love. Why somebody brand new ends up treating you the way the last one did.
 Free cards: Two of Cups, Four of Cups, Seven of Swords.
 
-## Subject lines
+## Subject line
 
-1. 💔 {{ subscriber.first_name | capitalize }}, what was said behind your back is ruining your love life *(pick)*
-2. 💔 {{ subscriber.first_name | capitalize }}, why do men start out sweet, then go cold on you?
+💔 {{ subscriber.first_name | capitalize }}, why men go cold on you
 
 **Preheader:** I shuffled properly each time. It's about why the new ones turn into the old ones.
 

@@ -3,10 +3,9 @@
 Mechanic: the hidden card. Angle: it's going to be said to her face this week, and it'll sound like a compliment.
 Free cards: Three of Cups, Six of Wands, Page of Swords.
 
-## Subject lines
+## Subject line
 
-1. ⚠️ {{ subscriber.first_name | capitalize }}, it was said behind your back. This week it'll be said to your face *(pick)*
-2. ⚠️ {{ subscriber.first_name | capitalize }}, someone's going to say this to your face this week
+⚠️ {{ subscriber.first_name | capitalize }}, they'll say it to your face
 
 **Preheader:** The first two are good news. The third one is about to open its mouth.
 
