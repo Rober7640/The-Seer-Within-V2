@@ -73,7 +73,7 @@ const list = buyers(P.details, READY), used = { lp: new Set(), a: new Set(), s: 
     const heads = [...html.matchAll(/<div class="card"><img src="[^"]*tarot-rws\/([a-z-]+)\.jpg"[^>]*><div><p class="which">Card (\d+), [^<]+<\/p><p class="q">[^<]+\?<\/p><p class="a">[^<]+<\/p>/g)];
     if (heads.length !== 12 || heads.map((m) => m[1]).join() !== R[lp].cards.join() || heads.some((m, i) => +m[2] !== i + 1)) err(b, 'the twelve card headings, pictures and answers are not all there in order');
     if ((html.match(/<p class="hername">/g) || []).length !== (d.first_name ? 1 : 0)) err(b, 'her name line is wrong');
-    const ans = html.split('<div class="answer">').length - 1; bumps += ans; if (ans !== (b.bump ? 1 : 0) || (b.bump && !text.trim().endsWith('buttering your toast.'))) err(b, `${ans} Answer pages`);
+    const ans = html.split('<div class="answer">').length - 1; bumps += ans; if (ans !== (b.bump ? 1 : 0) || (b.bump && !text.trim().endsWith('stirring your coffee.'))) err(b, `${ans} Answer pages`);
   }
   errs.slice(0, 15).forEach((e) => console.log('       ' + e));
   need(!errs.length, `${list.length - waiting} buyers: text word for word, no token, comment, digit, numerology word or em dash; twelve words read as the sentence; both sentences exact`);
