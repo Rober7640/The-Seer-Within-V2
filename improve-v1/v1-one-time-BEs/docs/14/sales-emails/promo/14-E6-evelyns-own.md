@@ -5,9 +5,8 @@ Free cards: Ace of Wands, Queen of Cups, Nine of Swords.
 
 ## Subject lines
 
-1. they said twelve words about me too *(pick: a secret of Evelyn's, not used in any earlier send)*
-2. {{ subscriber.first_name | capitalize }}, I've never told you what they said about me
-3. I told people I worked in an office
+1. 🤫 {{ subscriber.first_name | capitalize }}, they talked behind my back too *(pick)*
+2. 💔 {{ subscriber.first_name | capitalize }}, they said I'd end up alone with my cards
 
 **Preheader:** I found mine out at thirty-four. I think yours is still out there working.
 

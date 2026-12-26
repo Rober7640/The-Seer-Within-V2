@@ -5,9 +5,8 @@ Free cards: Three of Cups, Six of Wands, Page of Swords.
 
 ## Subject lines
 
-1. {{ subscriber.first_name | capitalize }}, I left your last card face down all night *(pick: the hard third card did the selling in 02 and 11, and this puts it in the subject)*
-2. someone's going to say it to your face this week
-3. {{ subscriber.first_name | capitalize }}, careful what you laugh at this week
+1. ⚠️ {{ subscriber.first_name | capitalize }}, it was said behind your back. This week it'll be said to your face *(pick)*
+2. ⚠️ {{ subscriber.first_name | capitalize }}, someone's going to say this to your face this week
 
 **Preheader:** The first two are good news. The third one is about to open its mouth.
 

@@ -100,7 +100,7 @@ The funnel name is `twelvewords` on both sides. Run the `posthog-track-funnel` s
 ### 7. Sales email
 
 - Paste `sales-emails/14-E1-esl-v1.html` and its `.txt`. To change either, edit the `.md` and run `python3 scripts/build-14-email.py`.
-- Subject: `someone said twelve words about you`. The preheader is already in the HTML.
+- Subject: `😱 {{ subscriber.first_name | capitalize }}, someone talked about you behind your back`. The preheader is already in the HTML.
 - Upload the picture first, from `v1-one-time-BEs`: `node scripts/host-be-asset.cjs file docs/14/sales-emails/img/hero-twelve-words.jpg evelyn/backend-14/hero-twelve-words.jpg`. Check the address opens before sending.
 - Every link already carries `c=1` to `c=5` and UTM tags. ⚠ Send a test and check AWeber fills in the first name inside the links.
 - ⛔ Joel confirms the lists and the date. Never send it to 6972552, the customer list. Check that people who already bought are left out.

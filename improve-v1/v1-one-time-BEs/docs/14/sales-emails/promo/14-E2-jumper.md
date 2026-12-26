@@ -5,9 +5,8 @@ Free cards: Queen of Wands, Six of Cups, Eight of Swords.
 
 ## Subject lines
 
-1. {{ subscriber.first_name | capitalize }}, a card jumped out when I said your name *(pick: a one-line story with her in it, the shape of "three cards came out on their own", $123 to $141)*
-2. they were different with you after that day
-3. {{ subscriber.first_name | capitalize }}, they stopped talking when you walked in
+1. 😱 {{ subscriber.first_name | capitalize }}, what was said behind your back changed how they treat you *(pick)*
+2. 😱 {{ subscriber.first_name | capitalize }}, a card fell out. It's about what was said behind your back
 
 **Preheader:** It's the card I'd have picked last. It's about something said behind your back.
 

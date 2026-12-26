@@ -5,9 +5,8 @@ Free cards: Nine of Pentacles, Ace of Cups, Ten of Wands.
 
 ## Subject lines
 
-1. {{ subscriber.first_name | capitalize }}, finish this: "Oh, you know me, I'm..." *(pick: she does it in her head before she opens, like 11's "you already know who I mean")*
-2. you didn't make that up about yourself
-3. {{ subscriber.first_name | capitalize }}, somebody else said it first
+1. 😳 {{ subscriber.first_name | capitalize }}, you're repeating what they said behind your back *(pick)*
+2. 😳 {{ subscriber.first_name | capitalize }}, do you put yourself down before they can?
 
 **Preheader:** Whatever you just said, those weren't your words to begin with.
 

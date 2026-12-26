@@ -5,9 +5,8 @@ Free cards: Two of Cups, Four of Cups, Seven of Swords.
 
 ## Subject lines
 
-1. {{ subscriber.first_name | capitalize }}, I got the same card three times *(pick: something happened, uninvited, to her)*
-2. why he started treating you like the last one did
-3. {{ subscriber.first_name | capitalize }}, he's never met them, but he heard what they said
+1. 💔 {{ subscriber.first_name | capitalize }}, what was said behind your back is ruining your love life *(pick)*
+2. 💔 {{ subscriber.first_name | capitalize }}, why do men start out sweet, then go cold on you?
 
 **Preheader:** I shuffled properly each time. It's about why the new ones turn into the old ones.
 

@@ -4,11 +4,8 @@ Approved by Joel 2026-12-26 (letter-2, then the number taken out). Not sent. Pla
 
 ## Subject lines
 
-1. someone said twelve words about you *(pick)*
-2. what they said after you left the room
-3. I heard your name last night
-4. the twelve words standing in your way
-5. they're about to say it about you again
+1. 😱 {{ subscriber.first_name | capitalize }}, someone talked about you behind your back *(pick)*
+2. someone talked about you behind your back
 
 **Preheader:** You weren't in the room. They've been in your way ever since.
 
