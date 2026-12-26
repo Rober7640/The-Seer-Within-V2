@@ -19,4 +19,4 @@ if (r.error !== undefined) {
 if (!r.order) throw new Error(`${WHEN} — the app answered without an order for ${sessionId}`);
 if (r.order.deliveredAt)
   return [{ json: { go: false, order_id: sessionId, why: `${WHEN} — already delivered at ${r.order.deliveredAt}. Not sent again.` } }];
-return [{ json: { go: true, body: hook.body, order: r.order, intake: r.intake || null } }];
+return [{ json: { go: true, body: hook.body, order: r.order, intake: r.intake || null, earlier: r.earlierOrders } }];

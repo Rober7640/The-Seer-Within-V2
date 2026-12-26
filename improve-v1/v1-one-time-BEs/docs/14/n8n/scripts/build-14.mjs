@@ -9,7 +9,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { SCRIPTS, BUILD, CARD_NAMES, readings, readingStatus, readyNumbers, NUMBERS, passages, answerPage, deliverySubject, fontFaces } from './lib-14.mjs';
+import { SCRIPTS, BUILD, CARD_NAMES, againOpenings, readings, readingStatus, readyNumbers, NUMBERS, passages, answerPage, deliverySubject, fontFaces } from './lib-14.mjs';
 
 // ─── the contract with the app (shared/backendOffers.ts, server/lib/backendCustomerList.ts) ───
 export const C = {
@@ -48,7 +48,8 @@ Object.assign(X, {
 Object.assign(X, {
   // 🔴 custom_fields replaces her whole set: write back what the find returned, change only 14's own field.
   custom_fields: `{ ...($json.custom_fields || {}), '${C.field}': ${X.reading_url} }`,
-  tags: `{ add: ['${C.deliveredTag}'] }`,
+  // Her second and third orders get their own tag: a Campaign on one she already has may not send again.
+  tags: `{ add: ['${C.deliveredTag}' + (${H}.mail_nth > 1 ? '-' + ${H}.mail_nth : '')] }`,
   delivered_url: `'${C.app}/api/be/${C.offer}/delivered'`,
   delivered_body: `{ sessionId: ${H}.order_id, readingUrl: ${X.reading_url} }`,
 });
@@ -78,6 +79,7 @@ export function buildLive() {
     `1. **AWeber custom field** \`${C.field}\` on list ${C.aweberList}. Make it by hand. The send fails without it.`,
     `2. **AWeber email "delivery"** (14-T4), started by the tag \`${C.deliveredTag}\`, linking to that field. Subject, word for word: **${subject}**`,
     `3. **AWeber email "confirmation"** (14-T3), started by the tag \`${C.buyTag}\`.`,
+    `   **Copies of both for customers who order again:** the same emails started by \`${C.deliveredTag}-2\` and \`-3\`, and \`${C.buyTag}-2\` and \`-3\`.`,
     `4. **Stripe webhook** for \`checkout.session.completed\`, pointing at this flow's Production URL (path \`${C.webhook}\`).`,
     '5. **Logins**: the same four 11 uses (app, PDFShift, Supabase, AWeber). Open each red node and check the login is there.',
     `6. **Settings → Error workflow** = the team's error email (\`${C.errorFlow}\`, 11's).`,
@@ -97,7 +99,7 @@ export function buildLive() {
   stop('Stop — already delivered or not paid', 0);
   code('3 · Her details', 0, js('details.js'), 'Email, bump, paid time and name come from the app. The birth date picks the reading, the birth name picks the passages. A name with no a, e, i, o or u counts its Y. HOLDs if anything is missing or the name gives nothing.');
   const { bank, match } = passages();
-  code('4 · Assemble the reading', 200, js('assemble.js', { __READINGS__: JSON.stringify(readings()), __BANK__: JSON.stringify(bank), __MATCH__: JSON.stringify(match) }), `No model. The fixed reading, her four passages, her name and date.${readyNumbers().length < 12 ? ` ⛔ Only ${readyNumbers().length} of 12 readings are in this build; everyone else HOLDs.` : ''}`);
+  code('4 · Assemble the reading', 200, js('assemble.js', { __READINGS__: JSON.stringify(readings()), __BANK__: JSON.stringify(bank), __MATCH__: JSON.stringify(match), __AGAIN__: JSON.stringify(againOpenings()) }), `No model. The fixed reading, her four passages, her name and date.${readyNumbers().length < 12 ? ` ⛔ Only ${readyNumbers().length} of 12 readings are in this build; everyone else HOLDs.` : ''}`);
   code(HTML, 400, js('html.js', { __S3__: C.s3, __CARD_NAMES__: JSON.stringify(CARD_NAMES), __ANSWER__: JSON.stringify(answerPage()), __FONTS__: fontFaces() }), "The PDF page. A bump buyer's ends with The Answer (14-C4).");
   node('6 · PDFShift → PDF', 'httpRequest', 4.2, [600, y], { method: 'POST', url: 'https://api.pdfshift.io/v3/convert/pdf', ...auth,
     sendHeaders: true, headerParameters: { parameters: [{ name: 'Content-Type', value: 'application/json' }] }, sendBody: true, specifyBody: 'json',
@@ -152,7 +154,7 @@ export const DOB_OF = { 1: '1950-07-15', 2: '1950-03-11', 3: '1950-04-29', 4: '1
 export function scenarios() {
   const order = (label, name, dob, expect, o = {}) => {
     const sid = `cs_test_14_drive_${label}`, email = `dryrun-14-${label}@example.com`, f = o.first === undefined ? name.split(' ')[0] : o.first;
-    const ok = { offer: C.offer, offerNumber: '14', order: { id: 0, stripeSessionId: sid, email, firstName: f, displayFirstName: f, amountCents: 0, bumpPurchased: !!o.bump, bumpProductKey: o.bump ? 'the_answer' : null,
+    const ok = { offer: C.offer, offerNumber: '14', ...(o.oldApp ? {} : { earlierOrders: o.earlier || [] }), order: { id: 0, stripeSessionId: sid, email, firstName: f, displayFirstName: f, amountCents: 0, bumpPurchased: !!o.bump, bumpProductKey: o.bump ? 'the_answer' : null,
       paidAt: o.soon ? '__DUE_SOON__' : '__DUE_NOW__', deliveredAt: o.delivered ? '2026-12-27T09:00:00.000Z' : null, readingUrl: null },
       intake: o.noIntake ? null : { fullBirthName: name, dateOfBirth: dob, firstName: f, email, speedBump: null, stone: null }, draw: null, edition: null };
     const status = o.aweber === undefined ? 'subscribed' : o.aweber;
@@ -161,6 +163,7 @@ export function scenarios() {
     return { body: { type: 'checkout.session.completed', data: { object: { id: sid, payment_status: o.unpaid ? 'unpaid' : 'paid', metadata: o.noProduct ? {} : { app: 'the-seer-within', product: o.product || C.product, offer: C.offer, bump: o.bump ? '1' : '0' } } } },
       _script: { label, expect, app_start: o.start || ok, app_recheck: o.recheck || ok, aweber: { entries, total_size: entries.length } } };
   };
+  const past = (fullBirthName, dateOfBirth, deliveredAt = '2026-12-02T12:00:00.000Z') => ({ paidAt: '2026-12-01T12:30:00.000Z', deliveredAt, fullBirthName, dateOfBirth });
   // Turn by turn through the readings that are ready.
   const ready = readyNumbers(), waiting = NUMBERS.filter((n) => !ready.includes(n)); let turn = 0;
   const dob = () => DOB_OF[ready[turn++ % ready.length]];
@@ -183,6 +186,13 @@ export function scenarios() {
     order('not-14', 'Diane Sue Testerly', dob(), '^ignored', { product: 'be_unsent_letter' }),
     order('no-product', 'Diane Sue Testerly', dob(), '^ignored', { noProduct: true }),
     order('unpaid', 'Diane Sue Testerly', dob(), '^ignored', { unpaid: true }),
+    // She orders again. Each earlier order is listed as the app lists it, oldest first.
+    order('second-order', 'Brenda Lynn Testerly', DOB_OF[5], '^delivered', { earlier: [past('Brenda Lynn Testerly', DOB_OF[5])] }),
+    order('third-order', 'Brenda Lynn Testerly', DOB_OF[5], '^delivered', { earlier: [past('Brenda Lynn Testerly', DOB_OF[5]), past('Brenda Lynn Mockford', DOB_OF[5])] }),
+    order('for-somebody-else', 'Wanda Fay Mockford', DOB_OF[9], '^delivered', { first: 'Brenda', earlier: [past('Brenda Lynn Testerly', DOB_OF[5])] }),
+    order('ordered-twice', 'Brenda Lynn Testerly', DOB_OF[5], 'before her last reading had gone out', { earlier: [past('Brenda Lynn Testerly', DOB_OF[5], null)] }),
+    order('fourth-order', 'Brenda Lynn Testerly', DOB_OF[5], 'send this one by hand', { earlier: [1, 2, 3].map(() => past('Brenda Lynn Testerly', DOB_OF[5])) }),
+    order('app-too-old', 'Brenda Lynn Testerly', DOB_OF[5], "didn't say whether she has ordered before", { oldApp: true }),
     order('app-down', 'Judith Mae Testerly', dob(), 'HTTP 500, it said Internal Server Error', { start: refused(500, { error: 'Internal Server Error' }) }),
     ...(waiting.length ? [order('reading-not-ready', 'Carol Mae Testerly', DOB_OF[waiting[0]], 'not in this build yet')] : []),
   ];

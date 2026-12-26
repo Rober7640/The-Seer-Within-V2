@@ -17,7 +17,7 @@ export const render = (v, item, $) => { if (typeof v !== 'string' || !v.startsWi
 export function pipeline(wf = load(LIVE)) {
   const fn = Object.fromEntries(['3 ·', '4 ·', '5 ·'].map((p) => [p, new Function('$input', wf.nodes.find((n) => n.name.startsWith(p)).parameters.jsCode)]));
   const go = (p, j) => fn[p]({ first: () => ({ json: j }), all: () => [{ json: j }] })[0].json;
-  const details = (b) => go('3 ·', { order: { stripeSessionId: b.id || 'cs_test_14', email: 'made-up@example.com', bumpPurchased: !!b.bump, paidAt: '2026-12-26T12:00:00.000Z', firstName: b.orderFirst || null },
+  const details = (b) => go('3 ·', { earlier: b.earlier || [], order: { stripeSessionId: b.id || 'cs_test_14', email: 'made-up@example.com', bumpPurchased: !!b.bump, paidAt: '2026-12-26T12:00:00.000Z', firstName: b.orderFirst || null },
     intake: { fullBirthName: b.name, dateOfBirth: b.dob, firstName: b.first ?? null } });
   return { details, run: (b) => { const d = details(b), a = go('4 ·', d); return { d, a, html: go('5 ·', a).html }; } };
 }

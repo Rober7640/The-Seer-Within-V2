@@ -99,3 +99,16 @@ export function fontFaces() {
     ['Newsreader Display', 'normal', 400, 'display-regular'], ['Newsreader Display', 'italic', 400, 'display-italic']].map(([fam, st, w, file]) =>
     `  @font-face { font-family: '${fam}'; font-style: ${st}; font-weight: ${w}; src: url(data:font/woff2;base64,${fs.readFileSync(path.join(SCRIPTS, `fonts/newsreader-${file}.woff2`)).toString('base64')}) format('woff2'); }`).join('\n');
 }
+
+/** The openings for a second and third reading (14-P8-again.md), and the usual lines they replace. */
+export function againOpenings() {
+  const usual = { paper: "I couldn't find a clean piece of paper in the house tonight.", first: 'First, there are twelve words that have to come out.', look: 'The date told me where to look, and the name told me the rest.' };
+  const out = { usual };
+  for (const part of read('product/14-P8-again.md').split(/^## /m).slice(1)) {
+    const n = part.split('\n')[0].trim(), get = (k) => [...part.matchAll(new RegExp(`^${k}: (.+)$`, 'gm'))].map((m) => m[1].trim());
+    out[n] = { welcome: get('WELCOME'), paper: get('PAPER')[0], first: get('FIRST')[0], look: get('LOOK')[0] };
+    need(out[n].welcome.length && out[n].paper && out[n].first && out[n].look, `14-P8-again.md: part ${n} is missing a line`);
+  }
+  need(out[2] && out[3], '14-P8-again.md: needs parts 2 and 3');
+  return out;
+}

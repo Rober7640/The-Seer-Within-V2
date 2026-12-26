@@ -828,6 +828,7 @@ describe('14 · the tag strings and lists', () => {
       deliveredTag: 'be-14-delivered',
       initialListId: '6972552',
       bumpListId: '6972554',
+      repeatOrderTags: true,
     });
     expect(deliveredTag('twelve-words')).toBe('be-14-delivered');
   });
@@ -845,6 +846,15 @@ describe('14 · the tag strings and lists', () => {
       { listId: '6972552', tags: ['be-customer', 'be-14-twelve-words'], role: 'initial' },
       { listId: '6972554', tags: ['be-customer', 'be-14-twelve-words', 'be-14-bump'], role: 'bump' },
     ]);
+  });
+
+  it('her second and third orders get their own tag on the reading list, and only 14 does this', () => {
+    expect(purchaseListWrites('twelve-words', true, undefined, 2)).toEqual([
+      { listId: '6972552', tags: ['be-customer', 'be-14-twelve-words-2'], role: 'initial' },
+      { listId: '6972554', tags: ['be-customer', 'be-14-twelve-words', 'be-14-bump'], role: 'bump' },
+    ]);
+    expect(purchaseListWrites('twelve-words', false, undefined, 3)[0].tags).toEqual(['be-customer', 'be-14-twelve-words-3']);
+    expect(purchaseListWrites('lucky-numbers', false, undefined, 2)).toEqual(purchaseListWrites('lucky-numbers', false));
   });
 
   it('tags a 14 upsell buyer be-14-upsell1-quartz / be-14-upsell2-citrine', () => {

@@ -135,5 +135,5 @@ __FONTS__
 ${body}
 ${j.bump ? `<div class="answer">${ANSWER}</div>` : ''}
 </div></body></html>`;
-return [{ json: { order_id: j.order_id, email: j.email, paid_at: j.paid_at, bump: j.bump, birth_name: j.birth_name, first_name: j.first_name,
+return [{ json: { order_id: j.order_id, email: j.email, paid_at: j.paid_at, bump: j.bump, mail_nth: j.mail_nth, birth_name: j.birth_name, first_name: j.first_name,
   html, pdfFileName: `${j.order_id}.pdf` } }];

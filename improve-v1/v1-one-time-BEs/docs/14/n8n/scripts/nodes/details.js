@@ -21,14 +21,40 @@ if (!email) throw new Error(`HOLD ${orderId} — the app's order has no email`);
 const LV = { a:1,j:1,s:1, b:2,k:2,t:2, c:3,l:3,u:3, d:4,m:4,v:4, e:5,n:5,w:5, f:6,o:6,x:6, g:7,p:7,y:7, h:8,q:8,z:8, i:9,r:9 };
 const sumDigits = (n) => String(Math.abs(n)).split('').reduce((a, d) => a + parseInt(d, 10), 0);
 const reduce = (n) => { while (n > 9 && n !== 11 && n !== 22 && n !== 33) n = sumDigits(n); return n; };
-const letters = rawName.toLowerCase().replace(/[^a-z]/g, '').split('').filter(Boolean);
-const sumOf = (keep) => letters.reduce((a, l) => a + (keep(l) ? LV[l] : 0), 0);
-const lp = reduce(reduce(mm) + reduce(dd) + reduce(sumDigits(yy)));
-const ex = reduce(sumOf(() => true));
-const su = reduce(sumOf((l) => 'aeiou'.includes(l))) || reduce(sumOf((l) => l === 'y'));
+const numbersOf = (name, date) => {
+  const [y, m, d] = date.split('-').map(Number);
+  const letters = name.toLowerCase().replace(/[^a-z]/g, '').split('').filter(Boolean);
+  const sumOf = (keep) => letters.reduce((a, l) => a + (keep(l) ? LV[l] : 0), 0);
+  const lp = reduce(reduce(m) + reduce(d) + reduce(sumDigits(y)));
+  const ex = reduce(sumOf(() => true));
+  return { lp, ex, su: reduce(sumOf((l) => 'aeiou'.includes(l))) || reduce(sumOf((l) => l === 'y')),
+    con: reduce(sumOf((l) => !'aeiou'.includes(l))), both: reduce(lp + ex), day: reduce(d) };   // con, both, day: only for a second or third order
+};
+const { lp, ex, su, ...more } = numbersOf(rawName, dob);
 // The engine gives 0 when there is nothing to add up. Never guess: a person looks at it.
 if (!ex) throw new Error(`HOLD ${orderId} — her birth name has no letters from a to z, so no passages can be picked. Ask her how it is written in English letters, fix the intake row, then start her order again.`);
 if (!su) throw new Error(`HOLD ${orderId} — her birth name has no a, e, i, o, u or y, so the last two passages can't be picked. Ask her for her full birth name with any middle name, fix the intake row, then start her order again.`);
+
+// ─── has she ordered before? (Joel 2026-12-26: never the same reading twice) ───
+// The app lists this email's earlier orders, oldest first. Each is worked through again, the same way every time, to
+// see what she already has. Her date picks the first reading, her name the second and the third. Another birth date
+// is another person, and starts again at a first reading.
+if (!Array.isArray(inp.earlier)) throw new Error(`HOLD ${orderId} — the app didn't say whether she has ordered before. Offer 14's newest app code isn't live, so she could get a reading she already has.`);
+const mail = inp.earlier.length + 1;   // this email's nth order: picks the AWeber tags
+if (mail > 3) throw new Error(`HOLD ${orderId} — this email's order number ${mail}. The tags and emails stop at three, so send this one by hand.`);
+const hers = inp.earlier.filter((o) => String(o.dateOfBirth || '').slice(0, 10) === dob);
+if (hers.some((o) => !o.deliveredAt)) throw new Error(`HOLD ${orderId} — she ordered this before her last reading had gone out, so it may be a mistake. Ask her. Refund it, or start this order again once the first is delivered.`);
+const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33];
+const had = { reading: new Set(), a: new Set(), s: new Set() };
+const pick = (set, wants) => { const n = [...wants, ...ALL].find((x) => ALL.includes(x) && !set.has(x)); set.add(n); return n; };
+let use;
+[...hers.map((o) => numbersOf(String(o.fullBirthName || ''), dob)), { lp, ex, su, ...more }].forEach((n, i) => {
+  use = { lp: pick(had.reading, [n.lp, n.ex, n.su, n.both, n.day]),
+    // Cards 9 and 10 come from the same name every time, so a later reading takes passages she hasn't had.
+    ex: pick(had.a, i ? [n.con, n.both, n.day] : [n.ex]), su: pick(had.s, i ? [n.both, n.day, n.con] : [n.su]) };
+});
+const nth = hers.length + 1;           // her nth reading: picks the opening
+const forAnother = mail > 1 && nth === 1;   // the name on file is the buyer's, not this person's
 
 // ─── how her name is printed ───
 const PARTICLES = new Set(['de','del','della','la','las','los','da','das','do','dos','di','du','van','von','der','den','ter','y','e','bin','binti','al','el','st','le']);
@@ -66,7 +92,7 @@ const fromGiven = (raw) => {
 // The last word is her surname, so it's only used when it's the only one ("J. Testerly" has no first name to use).
 const own = birthWords.filter((w) => !SUFFIX[bare(w)]);
 const fromBirth = (own.length > 1 ? own.slice(0, -1) : own).find(usable) || '';
-const firstName = [intake.firstName, order.displayFirstName, order.firstName].map(fromGiven).find(Boolean) || fromBirth;
+const firstName = (forAnother ? '' : [intake.firstName, order.displayFirstName, order.firstName].map(fromGiven).find(Boolean)) || fromBirth;
 
 const M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 return [{ json: {
@@ -75,5 +101,6 @@ return [{ json: {
   birth_name: birthName, dob_text: `${M[mm - 1]} ${dd}, ${yy}`,
   paid_at: order.paidAt || new Date().toISOString(),   // the 24h clock runs from here
   bump: order.bumpPurchased === true,
-  numbers: { lp, ex, su },    // ⛔ hidden logic: never printed
+  numbers: use,               // ⛔ hidden logic: never printed. lp picks the reading, ex and su the passages
+  nth, mail_nth: mail,
 } }];

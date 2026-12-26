@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Print made-up buyers' readings to runs/*.pdf with the local Chromium, at the settings the flow sends PDFShift.
  *    node scripts/make-14-pdfs.mjs [--cards <folder of card jpgs>] [--all]
- *  One PDF for each reading that is ready, plus one with The Answer, one long name and one with no first name; --all prints every test buyer.
+ *  One PDF for each reading that is ready, plus one with The Answer, one long name and one with no first name, and a second and third order; --all prints every test buyer.
  *  Old PDFs in runs/ are cleared first, so nothing stale is looked at.
  *  It is close to PDFShift but not the same, and calls nothing but the public card pictures. */
 import fs from 'fs';
@@ -20,7 +20,9 @@ const list = process.argv.includes('--all') ? all.map((b, i) => [`${String(i + 1
   ...ready.map((n) => [`reading-${n.padStart(2, '0')}`, { ...all.find((b) => b.tag === 'plain' && lpOf(b) === n), bump: false }]),
   ['with-the-answer', { ...all.find((b) => b.tag === 'plain' && lpOf(b) === demo), bump: true }],
   ['long-name', { ...all.find((b) => b.name.startsWith('Maria-Guadalupe')), dob: demoDob, bump: false }],
-  ['no-first-name', { name: 'J. Testerly', dob: demoDob, first: null, bump: false }]];
+  ['no-first-name', { name: 'J. Testerly', dob: demoDob, first: null, bump: false }],
+  ...[1, 2].map((n) => { const b = { name: 'Brenda Lynn Testerly', dob: demoDob, first: 'Brenda' }; return [n === 1 ? 'second-order' : 'third-order', { ...b, bump: false,
+    earlier: Array.from({ length: n }, () => ({ paidAt: '2026-12-01T12:00:00Z', deliveredAt: '2026-12-02T11:30:00Z', fullBirthName: b.name, dateOfBirth: b.dob })) }]; })];
 const browser = await chromium.launch(); let bad = 0;
 for (const [name, b] of list) {
   const { html, a } = p.run(b), page = await browser.newPage(), failed = [];

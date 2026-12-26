@@ -5,7 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { buildLive, buildDrive, scenarios, DOB_OF, C, CRED, TEST_WF_ID } from './build-14.mjs';
-import { DOCS, BUILD, NUMBERS, SOCKETS, LEAK, readings, rawReading, readingStatus, readyNumbers, DIGITS_OK, textsOf, passages, deliverySubject } from './lib-14.mjs';
+import { DOCS, BUILD, NUMBERS, SOCKETS, againOpenings, LEAK, readings, rawReading, readingStatus, readyNumbers, DIGITS_OK, textsOf, passages, deliverySubject } from './lib-14.mjs';
 import { pipeline, execute, load, LIVE, DRIVE } from './run-14.mjs';
 import { buyers } from './buyers-14.mjs';
 import { calculateLifePath, calculateExpression, calculateSoulUrge, letterSum, reduceNumber } from '../../../../../../server/lib/numerologyEngine.ts';
@@ -88,6 +88,26 @@ const list = buyers(P.details, READY), used = { lp: new Set(), a: new Set(), s: 
     try { const j = { order_id: 'x', first_name, birth_name: 'Carol Testerly', dob_text: 'March 10, 1955', bump: false, numbers: { lp: +lp, ex: +ex, su: +su } }; const h = n5({ first: () => n4({ first: () => ({ json: j }) })[0] })[0].json.html; if (/\{\{|⟦/.test(plain(h))) fail++; } catch { fail++; } }
   need(!fail, `all ${n} combinations of reading, passages and name/no name build`); }
 
+console.log('2b. she orders again');
+{ const list = buyers(P.details, NUMBERS), past = (b) => ({ paidAt: '2026-12-01T12:00:00Z', deliveredAt: '2026-12-02T11:30:00Z', fullBirthName: b.name, dateOfBirth: b.dob });
+  const again = againOpenings(), bad2 = []; let n = 0; const say = (b, w) => bad2.push(`${b.id} ${b.tag}: ${w}`);
+  for (const b of list) { n++; const one = P.run(b), two = P.run({ ...b, earlier: [past(b)] }), three = P.run({ ...b, earlier: [past(b), past(b)] }), wed = P.run({ ...b, earlier: [past(b), past({ ...b, name: 'Carol Mae Newname' })] });
+    const N = [one, two, three].map((x) => x.d.numbers), distinct = (k) => new Set(N.map((x) => x[k])).size === 3;
+    for (const k of ['lp', 'ex', 'su']) if (!distinct(k)) say(b, `${k} repeats ${N.map((x) => x[k])}`);
+    if (new Set([one, two, three].map((x) => x.a.said)).size !== 3) say(b, 'the same twelve words twice');
+    if (wed.d.numbers.lp === N[0].lp) say(b, 'a changed name brought the first reading back');
+    if (JSON.stringify(P.run({ ...b, earlier: [past(b)] }).d.numbers) !== JSON.stringify(N[1])) say(b, 'not the same every time');
+    [two, three].forEach((x, i) => { const t = plain(x.html), o = again[i + 2], u = again.usual, q = (s) => s.replace(/’/g, "'");
+      if (![...o.welcome, o.paper, o.first, o.look].every((l) => t.includes(q(l)))) say(b, `reading ${i + 2}: an opening line is missing`);
+      if ([u.paper, u.first, u.look].some((l) => t.includes(l))) say(b, `reading ${i + 2}: a first-time line is left`);
+      if (/\{\{|⟦|undefined/.test(t) || t.includes('—')) say(b, `reading ${i + 2}: a token or dash`); });
+    if (again[2].welcome.some((l) => plain(one.html).includes(l))) say(b, 'a first reading got the second opening');
+    for (const k of ['EXPRESSION A', 'SOUL URGE A', 'EXPRESSION B', 'SOUL URGE B']) { const f = k.startsWith('E') ? 'ex' : 'su'; const p1 = bank[N[0][f]][k].split('{{FIRST_NAME}}')[0].slice(0, 60); if (plain(two.html).includes(p1)) say(b, `${k} is the same as last time`); } }
+  bad2.slice(0, 8).forEach((x) => console.log('       ' + x));
+  need(!bad2.length, `${n} buyers ordering three times: three different readings and passages, the right opening each time, no first-time line left`);
+  const other = P.run({ name: 'Wanda Fay Mockford', dob: DOB_OF[9], first: 'Brenda', earlier: [past({ name: 'Brenda Lynn Testerly', dob: DOB_OF[5] })] });
+  need(other.d.first_name === 'Wanda' && other.d.nth === 1 && other.d.mail_nth === 2 && other.d.numbers.lp === 9, 'an order for somebody else: a first reading, by their own name, with the second tag'); }
+
 console.log('3. the live flow file');
 const txt = JSON.stringify(live);
 need(JSON.stringify(buildLive()) === txt && JSON.stringify(buildDrive(buildLive())) === JSON.stringify(drive), 'build/ is what the generator makes now');
@@ -128,6 +148,7 @@ for (const s of JSON.parse(due)) { const { label, expect } = s._script, WRITES =
   need(q('7').url === `${C.supabase}/storage/v1/object/analysis_pdf/14-twelve-words/${id}/${id}.pdf`, 'the PDF goes to analysis_pdf/14-twelve-words/<session>/');
   need(out.waited_until === '2026-12-27T11:30:00.000Z', 'waits to paid + 23h30m'); need(q('8d').body.expiresIn === 315360000, 'her link lasts 10 years');
   const f = q('9b').body; need(f.custom_fields[C.field] === link && f.custom_fields.reading_url.includes('untouched') && f.custom_fields['11_unsent_letter_reading_url'].includes('untouched') && JSON.stringify(f.tags) === '{"add":["be-14-delivered"]}', `the send: ${C.field} + be-14-delivered, other offers' links untouched`);
+  for (const [k, tag] of [['second-order', 'be-14-delivered-2'], ['third-order', 'be-14-delivered-3'], ['for-somebody-else', 'be-14-delivered-2']]) need(JSON.stringify(pdfCalls[k].sent.find((x) => x.node.startsWith('9b ')).body.tags) === `{"add":["${tag}"]}`, `${k}: sent with ${tag}`);
   need(q('10').url === 'https://theseerwithin.com/api/be/twelve-words/delivered' && q('10').body.sessionId === id && q('10').body.readingUrl === link, 'marks the order delivered'); }
 
 console.log('5. the test drive file');

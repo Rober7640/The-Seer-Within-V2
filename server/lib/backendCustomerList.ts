@@ -82,6 +82,12 @@ export interface BackendOfferListing {
    * is a product, not a delivery-speed upgrade.
    */
   bumpTagOnInitial?: boolean;
+  /**
+   * 14: a second or third order gets its own purchase and delivered tags (`<tag>-2`, `<tag>-3`)
+   * on the reading list, because a Campaign started by a tag she already has may not run again.
+   * ⚠ Each one needs its own AWeber Campaign. n8n adds the delivered ones (docs/14/n8n).
+   */
+  repeatOrderTags?: boolean;
 }
 
 /** One AWeber write a purchase produces: which list, which tags, and its role. */
@@ -255,8 +261,14 @@ export const BACKEND_OFFERS: Record<BackendOfferKey, BackendOfferListing> = {
     deliveredTag: 'be-14-delivered',
     initialListId: '6972552',
     bumpListId: '6972554',
+    repeatOrderTags: true,
   },
 };
+
+/** The purchase or delivered tag for her nth order of an offer: `be-14-delivered`, then `be-14-delivered-2`. */
+export function repeatOrderTag(tag: string, orderNth = 1): string {
+  return orderNth > 1 ? `${tag}-${orderNth}` : tag;
+}
 
 /** Tags to apply at the moment she pays. */
 export function purchaseTags(offer: BackendOfferKey, bumpPurchased = false): string[] {
@@ -282,13 +294,19 @@ export function purchaseListWrites(
   // today. A localized Twin Flame order routes the reading + bump writes to that
   // language's lists (ONLY the list id changes; tags/fields are untouched).
   locale?: LocaleCode,
+  // Her nth order of this offer. Only an offer with `repeatOrderTags` (14) looks at it.
+  orderNth = 1,
 ): BackendListWrite[] {
   const listing = BACKEND_OFFERS[offer];
   const englishReadingListId =
     listing.initialListId || process.env.AWEBER_BE_CUSTOMER_LIST_ID || '';
   const readingListId = localizedBackendListId(offer, 'customer', locale, englishReadingListId);
   const writes: BackendListWrite[] = [
-    { listId: readingListId, tags: [BE_CUSTOMER_TAG, listing.tag], role: 'initial' },
+    {
+      listId: readingListId,
+      tags: [BE_CUSTOMER_TAG, listing.repeatOrderTags ? repeatOrderTag(listing.tag, orderNth) : listing.tag],
+      role: 'initial',
+    },
   ];
   if (bumpPurchased && listing.bumpTag) {
     if (listing.bumpListId) {
