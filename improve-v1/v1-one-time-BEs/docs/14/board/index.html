@@ -46,7 +46,7 @@ const states={now:'Working',done:'Done',wait:'Waiting on you',next:'Not started'
 function build(r){
   const a=el('article');const tag=el('div','tag');const h=el('h3',0,r.title);const why=el('p',0,r.why);a.append(tag,h,why);
   let det=null;if(r.detail){det=el('details');det.append(el('summary',0,r.detailLabel||'Read it'),el('div','long',r.detail));a.append(det)}
-  if(r.file){const d=el('details'),x=el('div','long','Loading');d.append(el('summary',0,r.fileLabel||'Read it'),x);d.ontoggle=async()=>{if(!d.open||d.ok)return;try{const q=await fetch(r.file);if(!q.ok)throw 0;x.textContent=await q.text();d.ok=1}catch(e){x.textContent='Could not load. Close and open this again.'}};a.append(d)}
+  for(const [src,lab] of [...(r.file?[[r.file,r.fileLabel||'Read it']]:[]),...(r.files||[])]){const d=el('details'),x=el('div','long','Loading');d.append(el('summary',0,lab),x);d.ontoggle=async()=>{if(!d.open||d.ok)return;try{const q=await fetch(src);if(!q.ok)throw 0;x.textContent=await q.text();d.ok=1}catch(e){x.textContent='Could not load. Close and open this again.'}};a.append(d)}
   if(r.images?.length){const d=el('details');d.append(el('summary',0,'See the screens'));const w=el('div','shots');r.images.forEach(([src,cap])=>{const g=el('figure'),m=el('img');m.src=src;m.alt=cap;m.loading='lazy';g.append(m,el('figcaption','soft',cap));w.append(g)});d.append(w);a.append(d)}
   const f=el('fieldset');f.append(el('legend',0,'Your answer'));
   (r.options||[]).forEach((o,i)=>{const l=el('label','opt'),n=el('input');n.type='radio';n.name='q-'+r.id;n.id='q-'+r.id+'-'+i;n.value=o;n.onchange=()=>{(drafts[r.id]??={}).pick=o;sync(r.id)};l.append(n,el('span',0,o+(i===r.recommend?' (recommended)':'')));f.append(l)});
