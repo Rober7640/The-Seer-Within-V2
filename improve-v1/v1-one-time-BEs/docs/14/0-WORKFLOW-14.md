@@ -64,12 +64,15 @@ Strength replaces The Star from the first pitch: 02's second letter already used
 | D1, the URL | `/tarot/twelve-words` |
 | Bump | *The Answer*: one page, what to say the next time she hears it |
 
-## Still to do in code (after Joel answers the board)
+## The basis *(Joel, 2026-12-26: "There must be a basis to how we drive those words? May i suggest using numerology?")*
 
-- Booking page quote says "Your birth name and date set how I lay your twelve cards." Change it to the letter's wording: the date sets which twelve cards, the name goes at the top of the sheet.
-- Add the one booking question if Joel says yes.
-- Bump page 14-C4 says "Card twelve told you what to do". In the new reading that advice is in "What's Coming".
-- Sentence map: see the table in `product/14-P0-sentences.md`.
+Life Path picks the twelve words. Expression shows what they block. Soul Urge shows what she has wanted all along. Evidence and rules: `research/01-NUMEROLOGY.md`. Numerology is named openly in 14, unlike 11. Older wording below about name and date setting the card layout, and the popularity swap, is dead.
+
+## Still to do in code
+
+- Booking page quote: change to "Your date of birth gives me your number. Your birth name tells me the rest."
+- Bump page 14-C4 says "Card twelve told you what to do". That advice is now in "What's Coming".
+- The letter has five links, c=1 to 5.
 
 ## Open
 

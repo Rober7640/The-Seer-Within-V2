@@ -1,3 +1,5 @@
+> ⛔ Goes with the superseded `14-P2-sample-strong-one.md`. `14-P3-sample-6.md` uses no booking answer, so it needs no fallbacks.
+
 # 14-P2: Fallbacks for the strong one
 
 Draft, 2026-12-26. Not approved. Goes with `14-P2-sample-strong-one.md`. Use when the booking answer is blank, too short or can't be used.

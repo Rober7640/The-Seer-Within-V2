@@ -1,3 +1,5 @@
+> ⛔ **Superseded 2026-12-26.** The shape is now `14-P2-shape.md` and the basis is `../research/01-NUMEROLOGY.md`. Her birth date gives her number, which decides the sentence and its cards. Her birth name gives the "blocked" and "wanted" passages. Neither shuffles the cards.
+
 # 14-P1: Plan for the reading
 
 Draft, 2026-12-26. Not approved. Sample: `14-P1-sample-33.md`. Wording per sentence: `14-P0-sentences.md`.

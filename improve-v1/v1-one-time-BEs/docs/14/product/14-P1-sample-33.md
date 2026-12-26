@@ -1,3 +1,5 @@
+> ⛔ Superseded by `14-P3-sample-6.md`. Rejected as a shape. Its line about how the cards are laid no longer holds.
+
 14-P1 sample: The Twelve Words, the report for sentence 33 (the strong one). Draft v1, 2026-12-26, not approved. Shown filled in for a made-up buyer.
 Fill-ins shown: Diane · Diane Louise Harper · February 9, 1957.
 Cards: 1 the High Priestess · 2 the Hierophant · 3 the Chariot · 4 the Emperor · 5 the Moon · 6 the Hermit · 7 the Fool · 8 Death · 9 the Hanged Man · 10 the Empress · 11 Judgement · 12 the World

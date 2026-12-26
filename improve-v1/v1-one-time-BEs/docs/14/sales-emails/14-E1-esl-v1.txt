@@ -1,4 +1,4 @@
-{{ subscriber.first_name | capitalize }}, someone once said twelve words about you when you weren't in the room. You've been obeying them ever since.
+{{ subscriber.first_name | capitalize }}, someone once said twelve words about you when you weren't in the room. They've been standing in your way ever since.
 
 Last night I heard the end of what they said, with your name on it. I drew three cards you never asked me for. It's about to be said again inside five to seven days, by a new mouth.
 
@@ -8,47 +8,59 @@ Evelyn here.
 
 Years ago you were out of the room, and somebody said twelve words about you.
 
-Nobody came and told you. But whoever heard it believed it, and they started treating you as if it was true. You did what anybody does, dear. You fitted yourself in around it.
+Nobody came and told you. But whoever heard them believed them, and started treating you as if they were true. You did what anybody does, dear. You fitted yourself in around them.
 
-You're still doing it now.
+I think they've cost you more than you know. Let me show you what they look like from the outside.
 
-Women tell me something is holding them back and they don't know what it is. Everyone around them can see there's something. "With all you've got going for you," a friend says, "I don't know why you don't just..." and then she stops, because she doesn't know what it is either.
+The door was open
 
-In your case it's twelve words. You're obeying them, and you've never been told what they are.
+Something comes up that has you written all over it. A place on a trip, a job in a nicer office, a little apartment near the water. A friend calls to tell you, because she thought of you before anybody else.
 
-I'm writing today because they're about to be said again.
+You're pleased. You say, "Ooh, let me think about it." You write the number on the back of an envelope.
+
+And you don't call it.
+
+Nothing stopped you that anyone could point to. The door was wide open. You got as far as the step, and then you remembered the laundry. Three weeks later somebody else has it. "Good for her," you say, and you mean it. Your friend looks at you a second too long. "I really thought you'd go for that one," she says.
+
+It happens in the same place every time, just before the good part.
+
+Somebody's kind to you, kinder than you're used to, and leans in a little. You make a joke, and look for your coat. "He liked you, you know," your friend says in the car.
+
+They ask what you'd want for it, the work or the old dresser or the hours you put in. You know the figure. You said it out loud in the kitchen this morning. Then you hear your own voice give them a smaller one.
+
+There's a thing hanging in your closet with the tags still on. Everybody who's seen it asks when you're going to wear it.
+
+There's always a sensible reason. The people who love you run out of reasons before you do. "With all you've got going for you," one of them says, "I don't know why you don't just..." and she stops there, because she can't see what's in the way.
+
+Twelve words are in the way. You've been walking up to them for years and turning around, and nobody ever told you they were there.
 
 How it got to me
 
 I wasn't reading for anyone last night. I was at the sink with my sleeves pushed up, washing one cup. The radio was off. And I heard the end of a sentence.
 
-You know when you walk in on two people talking, and they stop, and you've caught the last bit? It was like that, except there was nobody in my kitchen but me.
+It was like walking in on two people talking, when they stop and you've caught the last bit. Only there was nobody in my kitchen but me.
 
 Your name was on it.
 
-Then it came around again, the way a tune does. The third time, I put the cup down and counted on my fingers. I couldn't make out most of the words, but I could count them. There were twelve.
+It came around again, the way a tune does. The third time, I put the cup down and counted on my fingers. I couldn't make out most of the words, but I could count them. There were twelve.
 
-I won't write down the scrap I caught. If I hand you three words you'll make up the other nine, and you'll make them worse than they were.
+I won't write down the scrap I caught. You'd make up the rest, and you'd make it worse than it was.
 
-Now, the person who said it may not be alive now. They could have been gone for years. I'm not telling you they came to me, because they didn't. Nobody came. I heard the words, and words go on working long after the person who said them, as long as somebody is still doing what they say.
+The person who said it may not be alive now. I'm not telling you they came to me, because nobody came. I heard the words. Words go on working for as long as somebody is still doing what they say.
 
-So I dried my hands and drew three cards for you. Two of them are good, and they're yours to keep. The third is the reason I didn't leave this until next week.
+Why those twelve went in
 
-"That's just how she is"
+People have said all sorts of things about you when you'd left the room. They have about me. Nearly all of it slides off and is gone by supper.
 
-You couldn't be expected to know about this. The people around you have been telling you, though, without meaning to.
+These didn't slide off, and I can tell you why. You were born with a number, dear. It comes from the day you arrived, and it's the thing you're strongest in. Other people see it in you long before you do. That's what they were looking at when they said it.
 
-Think of what gets said when your name comes up at a birthday or over a Sunday lunch. "That's just how she is." "Oh, that's her all over." Everybody laughs, and you laugh too.
+So the words went in right there. And that's why they're so good at stopping you, because they're standing in front of the very thing you were made for.
 
-It might be your sister who says it, or the friend who's known you longest. She isn't being unkind. There's one thing you do, every single time, she's watched you do it for years, and she thinks you were born that way.
-
-You weren't. It got said about you, and it stuck.
-
-I can't tell you from here what your one thing is. Whoever knows you best could tell you before they'd put their fork down.
+I don't know your number. I'd need your date of birth for that. But I knew Lorraine's.
 
 The woman who always left by nine
 
-The last time I caught a sentence like this, it belonged to a woman named Lorraine.
+When Lorraine gave me her date I added it up on the back of a receipt, and she was a 3. If you've ever met a 3 you'll remember her. She's the voice in the room. She tells it with both hands, and people pull their chairs in.
 
 When Lorraine was twenty-two she went to her cousin's wedding. She danced with everybody, and she had a laugh you could hear from the parking lot. Halfway through the evening she went out for some air. While she was outside, her aunt leaned across to the next chair and said:
 
@@ -56,161 +68,116 @@ When Lorraine was twenty-two she went to her cousin's wedding. She danced with e
 
 Count them. Twelve.
 
-Nobody did tell her. But it was Lorraine's sister sitting in that next chair. After that night her sister always saved her the seat at the far end of the table. She'd touch Lorraine's arm when she got going. She'd say "we won't stay late" on the way in.
+Nobody did tell her. But it was Lorraine's sister in that next chair, and after that night she'd touch Lorraine's arm whenever she got going. She'd say "we won't stay late" on the way in.
 
-So Lorraine got quieter, and she started going home early. By the time she came to me she was sixty-three, and she'd left every party by nine o'clock for forty-one years. The family had a joke about it: blink and you'll miss Lorraine. She told me she just got tired.
+So Lorraine got quieter. The next spring a man with a dance band heard her singing over the dishes at a church supper, and asked her to come and sing with them on Saturdays. She said she'd think about it. At thirty-five they offered her the front desk, and she asked if she could have the back office. Twice there was somebody lovely who went to find her a drink, and when he came back with it, she'd gone home.
+
+By the time she came to me she was sixty-three. She'd left every party by nine o'clock for forty-one years. The family had a joke about it: blink and you'll miss Lorraine. She told me she just got tired.
 
 I laid twelve cards for her and wrote the sentence out, one word at a time. Then I told her why it was said.
 
-It was said to protect her. In that family, a girl who laughed that loud got talked about, and somebody was frightened it would happen to Lorraine. That was the whole reason, and it had run out years ago. Everyone who might have done the talking was long gone. She'd been going home at nine for people who weren't there.
+It was said to protect her. In that family, a girl who laughed that loud got talked about, and somebody was frightened it would happen to Lorraine. Everyone who might have done the talking was long gone. She'd been going home at nine for people who weren't there.
 
 She read that part twice. Then I gave her twelve new words to put where the old ones had been:
 
 "She's staying till the end, so save her a chair near us."
 
-That same week her niece got married, and the groom said it. He was new to the family and he'd never heard it before. He had a glass in each hand, he was laughing, and he was fond of Lorraine. "You're a bit much, you are," he said.
+That same week her niece got married, and the groom said it. He was new to the family, he had a glass in each hand, and he was fond of Lorraine. "You're a bit much, you are," he said.
 
-And Lorraine knew those words, and she knew the reason for them was gone. She laughed right back at him and stayed in her chair.
+She knew those words, and she knew the reason for them was gone. She laughed right back at him and stayed in her chair.
 
-She was still there when they started stacking the tables. So was a man from the groom's side, who asked if she'd like to dance even though the music had been switched off. She called me that Sunday to tell me about it, and she was loud, dear. I had to hold the phone away from my ear.
+She was still there when they started stacking the tables. So was a man from the groom's side, who asked if she'd like to dance. The band had packed up. There wasn't any music. So Lorraine sang it, dear. She sang the whole of it, and they danced.
 
-Your sentence isn't Lorraine's. Yours has its own twelve words and its own reason, and it's had you doing something different all this time. But it was said the way hers was, when you'd left the room, and it's about to come around again.
-
-Lorraine had all twelve cards. So far you have three. Here they are.
+Your sentence isn't Lorraine's. It has its own reason, and it's been standing in front of something else. Here's what your three cards showed me.
 
 Your first card: the Sun
 
-[the Sun]
+A small child on a white horse, arms flung out wide. Nobody's leading the horse. There's a stone wall behind the child, with sunflowers along the top.
 
-A small child on a white horse, arms flung out wide. Nobody's leading the horse. There's a stone wall behind the child with sunflowers along the top, and a huge sun overhead with a face on it.
+That's you before it was said, with your number still out in the open where anyone could see it.
 
-That's you before it was said.
-
-You might have been nine or you might have been twenty-nine. The card doesn't give me your age. It shows me somebody who just got on the horse, because nobody had decided yet what she was like.
-
-The Sun isn't a card about something you've lost. The child is out in front of the wall, in full daylight, still riding. The words only changed how people treated you. They didn't change who was there to begin with.
-
-Here's what the Sun can't tell me. It shows me there was a before. It doesn't show me the words that ended it, and those are what you need.
-
-One word comes off each card, and I'd be guessing at the rest. I won't guess at a thing like this.
+Look where the wall is. It's behind her. She's out in front, in full daylight, still riding. The words changed how people treated you. They didn't change who was there to begin with.
 
 Your second card: Strength
 
-[Strength]
+A woman in a white dress, bending over a lion with both hands on its jaws. She isn't fighting it. Look at her face, she's perfectly calm.
 
-A woman in a white dress with flowers in her hair, bending over a lion. She's got both hands on its jaws. She isn't fighting it. Look at her face, she's perfectly calm.
+You're the lion, and I mean that as good news. Nobody needs two hands to quiet a kitten. It took a whole sentence to deal with you.
 
-You're the lion.
+But I can't tell what those hands are doing. She might be holding that mouth shut for the lion's own good, so nobody takes fright and hurts it. Or she might just want a quieter lion.
 
-I mean that as good news. Nobody needs two hands to quiet a kitten. Whoever spoke about you that day had seen something in you that was big enough to bother them, and it took a whole sentence to deal with it.
-
-Now look at those hands again, because I can't tell what they're doing. She might be holding that mouth shut for the lion's own good, so nobody takes fright and hurts it. Or she might just want a quieter lion.
-
-Your sentence was said for one of two reasons. Somebody was trying to protect you, or somebody wanted you kept small.
-
-From where you're sitting those look the same. Both get said in a low voice. Both come from someone who'd tell you they only wanted the best for you.
-
-Strength shows me the hands. It won't tell me what they're there for, and three cards can't settle it. Your twelve will. I'll give you the answer flat, one or the other, and the reason behind it.
+Your sentence was said for one of two reasons. Somebody was trying to protect you, or somebody wanted you kept small. If it was to protect you, you can put it down kindly. If it was to keep you small, you never owed it a day. Three cards can't settle it. Your twelve will, and I'll give you the answer flat.
 
 Your third card: Justice
 
-[Justice]
-
 This is the one I'd have put back if I could.
 
-A crowned figure in a red robe, sitting on stone between two pillars. A sword held straight up in one hand, a pair of scales in the other. Behind the chair there's a red curtain, pulled across.
+A crowned figure in a red robe, sitting between two stone pillars. A sword held straight up in one hand, a pair of scales in the other. Behind the chair there's a curtain, pulled across.
 
 Now look for the person being judged. There isn't one. There's no place on that card for anybody to stand and say "that's not true."
 
-That's what was done to you, {{ subscriber.first_name | capitalize }}. A thing was decided about you while you were out of the room, and you weren't asked.
+A sentence was passed on you, {{ subscriber.first_name | capitalize }}, and nobody told you there'd been a trial. You've been serving it ever since.
 
-The curtain is how it got to you. A thing said behind a curtain doesn't stay there. It gets heard, it gets believed, and the next day you're treated a little differently. Then somebody else picks that up without ever hearing the words. Nobody thought to mention it, so you never had the chance to say it wasn't so.
+Look at the scales. What you were born with is in one pan. Twelve words are in the other. And every time you've stood on that step with the door open, the twelve words have weighed more. They weighed more than the friend who thought of you first. They weighed more than what you wanted.
 
-But the sword is what made me sit down and write. It's still up, so this isn't finished.
+And the sword is still up, so it isn't finished.
 
-It's about to be said again, inside five to seven days. The words might be a little different, but the meaning will be the same. It'll come from somebody new, who has no idea it's ever been said before. They'll probably be fond of you. It'll come out with a smile, over a cup of tea or down the phone, and it'll sound like nothing much.
+It's about to be said again, inside five to seven days. The words might be a little different, but the meaning will be the same. It'll come from somebody new, who has no idea it's ever been said before. They'll probably be fond of you. It'll come out with a smile, and it'll sound like nothing much.
 
-The first time, you weren't there. This time you could easily be standing right in front of them.
-
-And if you don't know what you're hearing, you'll nod. You'll laugh and say, "Oh, that's me."
-
-That's the danger in this card. Up to now it's only been something other people said. Once you've agreed to it out loud, you've said it too.
-
-Justice won't tell me what the words are, or why they were ever said, or how you stop obeying them. Those are in the cards I haven't laid.
+The first time, you weren't there. This time you could be standing right in front of them. If you don't know what you're hearing, you'll laugh and say, "Oh, that's me." Then you'll have said it too.
 
 -> Give me permission to lay all twelve, and I'll write out what was said, why it was said, and the twelve words that replace it
 {{BOOKING_URL}}?c=1
 
-What I need from you
+If you leave it where it is
 
-I need two things: your birth name, the full one you were given, and your date of birth. Your date sets which twelve cards I lay, and your birth name goes at the top of the sheet, so check them both before you send them.
+There'll be another open door. There generally is. You'll get as far as the step.
 
--> You can give me both here
+Somebody else will take the apartment, or the seat, or the hand that was held out. You'll be nice about it. And the next time something comes up that has you written all over it, your friend will pick up the phone, and think for a moment, and call someone else first. She won't be cross with you. She'll just have stopped expecting it.
+
+That's the part I mind most, dear. The doors don't slam. People stop mentioning them.
+
+-> Let me find out what's been standing in your way
 {{BOOKING_URL}}?c=2
 
-After that you've nothing to do but wait for it.
+What I need from you
 
-One thing I won't be looking at is who said it. You were never obeying a person, dear. You've been obeying the words, so it's the words I'm after, and the reason for them. Please don't start calling around the family to ask. Nobody has to be faced and nobody has to be forgiven.
+I need two things.
 
-Back to Strength, because it matters which one it was
+Your date of birth gives me your number. That tells me where the words went in, and why they were aimed there.
 
-You could say it was all a long time ago. But it decides what you do next.
+Your birth name, the full one you were given, tells me the rest. The letters in it add up to what you were built to do, and that's what the words have been keeping you from. The vowels on their own add up to what you've wanted all along and stopped mentioning.
 
-Say it was to protect you. Then somebody was frightened for you. They wanted you to get through life without being hurt. You can be grateful for that and still be finished with it. You're a grown woman. What they were afraid of has most likely come and gone.
+So check them both before you send them. A wrong date gives me somebody else's number.
 
-Now say it was to keep you small. Then it was never about you at all. It was about somebody else wanting more room, and you've been giving up that room ever since, whether anyone's using it or not.
-
-In the first case you can put it down kindly. In the second you never owed it a day. If you mix those two up, you'll fight a thing you could have just put down, or go on being grateful for a thing that never did you any good.
-
--> Let me find out which it was
+-> You can give me both here
 {{BOOKING_URL}}?c=3
 
-Back to Justice, and the next time you hear it
+I won't be looking at who said it. You were never obeying a person, so it's the words I'm after, and the reason for them. Please don't start calling around the family to ask. Nobody has to be faced and nobody has to be forgiven.
 
-Think how this goes if you do nothing.
+Why it takes twelve cards
 
-Some time this week, somebody you like says a small thing about you. It might even be a compliment. Everyone at the table smiles, because they've all thought it too. You smile. The talk moves on to something else.
+I counted twelve words, and each card gives me one. I tried it with fewer once, when I was in a hurry. I got seven words of a woman's sentence and thought I could see where it was going. The last word turned the whole thing around.
 
-You wouldn't give it another thought. And you'd go on doing your one thing, for whoever said it this time as well as the last.
-
-That's how a sentence lasts thirty years. It only needs a new person to pick it up every so often, and you to nod.
-
-Now have the same week with your twelve words written down in the drawer. The same person says the same small thing. You'd know it. You'd know how old it is, and why it was ever said. You could pass the potatoes and not nod.
-
-You wouldn't have to say a word to them. They'd never know anything had happened.
-
--> Allow me to lay them before it comes around
-{{BOOKING_URL}}?c=4
-
-Why three cards can't do it
-
-I counted twelve words. Each card gives me one.
-
-I've tried it with fewer, years ago, when I was in a hurry. I got seven words of a woman's sentence and thought I could see where it was going. I was wrong. The last word turned the whole thing round. I've never done it short since.
-
-So it's twelve cards for twelve words, and they'll be new ones. I don't use your first three again.
-
-I go slowly, one word at a time, until I've got your sentence in the order it was said. After that come the twelve that go in its place. It all takes me about 24 hours, and then it comes to you by email to keep.
-
-I call it The Twelve Words. I only offer it when I've heard one. Last night I heard yours.
+So they'll be twelve new cards, and I won't use your first three again. It takes me about 24 hours, and then it comes to you by email to keep. I call it The Twelve Words.
 
 -> Tell me to go ahead, and I'll lay the first card
-{{BOOKING_URL}}?c=5
+{{BOOKING_URL}}?c=4
 
 This time tomorrow, or near it
 
-You'll sit down with it somewhere quiet. You'll read the sentence from the first word to the last. It'll probably look shorter than you'd expect, for something that's had so much say over you.
+You'll read the sentence from the first word to the last. It'll probably look shorter than you'd expect, for something that's kept you on the step so long.
 
-You'll read why it was said, and whether it was to protect you or to keep you small.
+You'll read why it was said, and what it's been standing in front of. Then you'll read the other twelve, out loud. The first lot were said out loud, so these ought to be too, and this time you'll be in the room.
 
-Then you'll read the other twelve words, the ones that belong there. Read those out loud. I ask everyone to. The first lot were said out loud, so these ought to be too, and this time you'll be in the room.
+And one day, not long from now, the phone will ring, and it'll be about something that has you written all over it. You'll find the envelope with the number on the back. And you'll call.
 
-And one day, not long from now, there'll be a moment when you'd usually do your one thing, and you won't. Somebody across the table will stop with their fork in the air and say, "Well, that's not like you."
+"Well," your friend will say, "that's not like you."
 
 You can tell her it is.
 
 -> Give me your say-so, {{ subscriber.first_name | capitalize }}, and I'll write down what was said about you, why, and what should have been said instead
-{{BOOKING_URL}}?c=6
+{{BOOKING_URL}}?c=5
 
 Yours, and saying it to your face,
 

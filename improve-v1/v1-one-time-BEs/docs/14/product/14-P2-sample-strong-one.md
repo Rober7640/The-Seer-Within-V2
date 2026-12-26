@@ -1,3 +1,5 @@
+<!-- ⛔ Superseded by 14-P3-sample-6.md. Joel: no basis for the words. The strong one now belongs to a Life Path 6, and this buyer's date gives a 33. -->
+
 <!-- 14-P2 sample: The Twelve Words, sentence 33 (the strong one). Draft v2, 2026-12-26, not approved. Made-up buyer. Replaces the shape of 14-P1-sample-33.md. Cards in order: High Priestess, Hierophant, Chariot, Emperor, Moon, Hermit, Fool, Death, Hanged Man, Empress, Judgement, World. Strip all comments at build. -->
 
 # The Twelve Words
@@ -8,7 +10,7 @@
 
 Sit down for this one, please. Take the good chair, and if there's something on the stove, turn it off first. I'll wait.
 
-I've been up with you since yesterday evening. Before I turned a card, I wrote your whole birth name across the top of a clean sheet of paper, *Diane Louise Harper*, with February 9, 1957 underneath, because your date sets which twelve cards I lay, and your name says whose they are. The first time that name was written down, you couldn't hold up your own head. Somebody was carrying you. You'd done nothing to earn it, and nobody was waiting to see what you'd be useful for.
+I've been up with you since yesterday evening. Before I turned a card, I wrote your whole birth name across the top of a clean sheet of paper, *Diane Louise Harper*, with February 9, 1957 underneath, because your date gives me your number, and your name gives me the rest. The first time that name was written down, you couldn't hold up your own head. Somebody was carrying you. You'd done nothing to earn it, and nobody was waiting to see what you'd be useful for.
 
 I kept that beside me all night. You'll see why.
 
