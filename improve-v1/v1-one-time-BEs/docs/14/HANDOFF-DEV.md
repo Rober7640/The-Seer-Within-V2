@@ -6,7 +6,7 @@ Written 2026-12-26 for whoever takes it live. Joel: "handoff doc. dev will handl
 
 | | |
 |---|---|
-| Branch | `14-twelve-words`. On GitHub. No pull request is open yet. Merged cleanly with `origin/development` when checked on 2026-12-26 |
+| Branch | `14-twelve-words`. On GitHub, with pull request #202 open into `development`. Merged cleanly with `origin/development` when checked on 2026-12-26 |
 | Database | No migration. It uses `be_orders`, `be_order_intake` and `be_upsell_orders`. ⛔ Never `db:push` |
 | Money switch | `readyForMoney: false` in `shared/backendOffers.ts` (`twelve-words`). It flips last |
 | Pages | `/tarot/twelve-words` → Stripe → `/offers/upsell/welcome1` and the second upsell → `/tarot/twelve-words/success` |
@@ -67,7 +67,7 @@ On list **6972552**, create the custom field `14_twelve_words_reading_url`, spel
 
 ### 2. Development site
 
-1. Merge the branch into `development`.
+1. Review and merge pull request #202 into `development`.
 2. The service needs `BACKEND_CHECKOUT_TEST_MODE=true`, a Stripe `sk_test_` key and `BE_FULFILMENT_TOKEN`.
 3. Buy with a test card, taking the bump. Check the tag, both upsells, the thank-you page and the free minutes.
 4. ⚠ The n8n flow asks **theseerwithin.com** for the order, so it can't deliver a development purchase as built. To test delivery there, change `C.app` in `n8n/scripts/build-14.mjs`, rebuild, use a separate test workflow, and change it back.
