@@ -1,6 +1,6 @@
 # 14 · The Twelve Words: the delivery flow
 
-Written 2026-12-26. **State: the test version ran on n8n on 2026-12-26; the live version is not on n8n.** All twelve readings are in and approved-shape (`product/14-P8-reading-NN.md`). Test workflow `Ypcmg6TZrl7wKdsj`, inactive: 18 of 18 made-up orders (executions 60312 to 60329) ended as planned, and all 8 PDFs that PDFShift made pass `check-14-pdfs.py` (copies in `runs/n8n-test/`, not in git; `make-14-pdfs.mjs` leaves that folder alone). **A buyer whose reading isn't in the build HOLDs. It never falls back to an older draft.** Don't go live until `sh scripts/all-14.sh` passes.
+Written 2026-12-26. **State: the test version ran on n8n on 2026-12-26; the live version is not on n8n.** All twelve readings are in and approved-shape (`product/14-P8-reading-NN.md`). Test workflow `Ypcmg6TZrl7wKdsj`, inactive: 18 of 18 made-up orders (executions 60335 to 60352) ended as planned, and all 8 PDFs that PDFShift made pass `check-14-pdfs.py` (before re-orders were added; the current build has run on this Mac only) (copies in `runs/n8n-test/`, not in git; `make-14-pdfs.mjs` leaves that folder alone). **A buyer whose reading isn't in the build HOLDs. It never falls back to an older draft.** Don't go live until `sh scripts/all-14.sh` passes.
 
 ## What it does
 
@@ -23,6 +23,10 @@ She never sees a number. The sums are the same as `server/lib/numerologyEngine.t
 **Her first name:** the letter's `?fn=`, then the first name in her birth name. With neither, the line with her name at the top is left out, the letter starts at its first sentence, and her name drops out of the others.
 
 **The flow stops and emails the team (HOLD)** when the birth name, date or email is missing, the date isn't real, the name has no a, e, i, o, u or y, or her reading isn't in the build.
+
+## When she orders again
+
+The app's answer carries `earlierOrders`: this email's earlier orders, oldest first. Node 3 works through them again to see which readings and passages she's had, then picks new ones: her date picks the first reading, her name the second and third. Node 4 swaps in the opening from `product/14-P8-again.md`. The sent tag becomes `be-14-delivered-2` or `-3`. HOLDs: `earlierOrders` missing (the app is too old), her last one not delivered yet, or a fourth order. Rules and reasons: `product/14-REORDERS.md`.
 
 ## The pages
 

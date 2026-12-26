@@ -12,7 +12,7 @@ Nobody came and told you. But whoever heard them believed them, and started trea
 
 I think they've cost you more than you know. Let me show you what they look like from the outside.
 
-The door was open
+THE DOOR WAS OPEN
 
 Something comes up that has you written all over it. A place on a trip, a job in a nicer office, a little apartment near the water. A friend calls to tell you, because she thought of you before anybody else.
 
@@ -34,7 +34,7 @@ There's always a sensible reason. The people who love you run out of reasons bef
 
 Twelve words are in the way. You've been walking up to them for years and turning around, and nobody ever told you they were there.
 
-How it got to me
+HOW IT GOT TO ME
 
 I wasn't reading for anyone last night. I was at the sink with my sleeves pushed up, washing one cup. The radio was off. And I heard the end of a sentence.
 
@@ -48,7 +48,7 @@ I won't write down the scrap I caught. You'd make up the rest, and you'd make it
 
 The person who said it may not be alive now. I'm not telling you they came to me, because nobody came. I heard the words. Words go on working for as long as somebody is still doing what they say.
 
-Why those twelve went in
+WHY THOSE TWELVE WENT IN
 
 People have said all sorts of things about you when you'd left the room. They have about me. Nearly all of it slides off and is gone by supper.
 
@@ -58,7 +58,7 @@ So the words went in right there. And that's why they're so good at stopping you
 
 I can't tell you what yours is yet. I'd need your date of birth for that. But I knew what Lorraine's was.
 
-The woman who always left by nine
+THE WOMAN WHO ALWAYS LEFT BY NINE
 
 When Lorraine gave me her date I knew before I'd put the pencil down. She was born to be the voice in the room. If you've ever met one of those you'll remember her. She tells it with both hands, and people pull their chairs in.
 
@@ -90,7 +90,7 @@ She was still there when they started stacking the tables. So was a man from the
 
 Your sentence isn't Lorraine's. It has its own reason, and it's been standing in front of something else. Here's what your three cards showed me.
 
-Your first card: the Sun
+YOUR FIRST CARD: THE SUN
 
 A small child on a white horse, arms flung out wide. Nobody's leading the horse. There's a stone wall behind the child, with sunflowers along the top.
 
@@ -98,7 +98,7 @@ That's you before it was said, with the best of you still out in the open where 
 
 Look where the wall is. It's behind her. She's out in front, in full daylight, still riding. The words changed how people treated you. They didn't change who was there to begin with.
 
-Your second card: Strength
+YOUR SECOND CARD: STRENGTH
 
 A woman in a white dress, bending over a lion with both hands on its jaws. She isn't fighting it. Look at her face, she's perfectly calm.
 
@@ -108,7 +108,7 @@ But I can't tell what those hands are doing. She might be holding that mouth shu
 
 Your sentence was said for one of two reasons. Somebody was trying to protect you, or somebody wanted you kept small. If it was to protect you, you can put it down kindly. If it was to keep you small, you never owed it a day. Three cards can't settle it. Your twelve will, and I'll give you the answer flat.
 
-Your third card: Justice
+YOUR THIRD CARD: JUSTICE
 
 This is the one I'd have put back if I could.
 
@@ -126,10 +126,10 @@ It's about to be said again, inside five to seven days. The words might be a lit
 
 The first time, you weren't there. This time you could be standing right in front of them. If you don't know what you're hearing, you'll laugh and say, "Oh, that's me." Then you'll have said it too.
 
--> Give me permission to lay all twelve, and I'll write out what was said, why it was said, and the twelve words that replace it
-{{BOOKING_URL}}?c=1
+Give me permission to lay all twelve, and I'll write out what was said, why it was said, and the twelve words that replace it:
+https://www.theseerwithin.com/tarot/twelve-words?c=1&fn={{ subscriber.first_name | capitalize }}&utm_source=aweber&utm_medium=email&utm_campaign=be14_e1&utm_content=c1
 
-If you leave it where it is
+IF YOU LEAVE IT WHERE IT IS
 
 There'll be another open door. There generally is. You'll get as far as the step.
 
@@ -137,10 +137,10 @@ Somebody else will take the apartment, or the seat, or the hand that was held ou
 
 That's the part I mind most, dear. The doors don't slam. People stop mentioning them.
 
--> Let me find out what's been standing in your way
-{{BOOKING_URL}}?c=2
+Let me find out what's been standing in your way:
+https://www.theseerwithin.com/tarot/twelve-words?c=2&fn={{ subscriber.first_name | capitalize }}&utm_source=aweber&utm_medium=email&utm_campaign=be14_e1&utm_content=c2
 
-What I need from you
+WHAT I NEED FROM YOU
 
 I need two things.
 
@@ -150,21 +150,21 @@ Your birth name, the full one you were given, tells me the rest. It tells me wha
 
 So check them both before you send them. A wrong date sends me to the wrong woman.
 
--> You can give me both here
-{{BOOKING_URL}}?c=3
+You can give me both here:
+https://www.theseerwithin.com/tarot/twelve-words?c=3&fn={{ subscriber.first_name | capitalize }}&utm_source=aweber&utm_medium=email&utm_campaign=be14_e1&utm_content=c3
 
 I won't be looking at who said it. You were never obeying a person, so it's the words I'm after, and the reason for them. Please don't start calling around the family to ask. Nobody has to be faced and nobody has to be forgiven.
 
-Why it takes twelve cards
+WHY IT TAKES TWELVE CARDS
 
 I counted twelve words, and each card gives me one. I tried it with fewer once, when I was in a hurry. I got seven words of a woman's sentence and thought I could see where it was going. The last word turned the whole thing around.
 
 So they'll be twelve new cards, and I won't use your first three again. It takes me about 24 hours, and then it comes to you by email to keep. I call it The Twelve Words.
 
--> Tell me to go ahead, and I'll lay the first card
-{{BOOKING_URL}}?c=4
+Tell me to go ahead, and I'll lay the first card:
+https://www.theseerwithin.com/tarot/twelve-words?c=4&fn={{ subscriber.first_name | capitalize }}&utm_source=aweber&utm_medium=email&utm_campaign=be14_e1&utm_content=c4
 
-This time tomorrow, or near it
+THIS TIME TOMORROW, OR NEAR IT
 
 You'll read the sentence from the first word to the last. It'll probably look shorter than you'd expect, for something that's kept you on the step so long.
 
@@ -176,8 +176,8 @@ And one day, not long from now, the phone will ring, and it'll be about somethin
 
 You can tell her it is.
 
--> Give me your say-so, {{ subscriber.first_name | capitalize }}, and I'll write down what was said about you, why, and what should have been said instead
-{{BOOKING_URL}}?c=5
+Give me your say-so, {{ subscriber.first_name | capitalize }}, and I'll write down what was said about you, why, and what should have been said instead:
+https://www.theseerwithin.com/tarot/twelve-words?c=5&fn={{ subscriber.first_name | capitalize }}&utm_source=aweber&utm_medium=email&utm_campaign=be14_e1&utm_content=c5
 
 Yours, and saying it to your face,
 

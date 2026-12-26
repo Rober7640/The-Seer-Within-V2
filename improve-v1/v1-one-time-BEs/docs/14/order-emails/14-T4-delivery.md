@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Subject** | `%FIRSTNAME% — your twelve words are written out` — ⛔ word for word what [`14-T1`](../booking-page/14-T1-thank-you-page.md) and [`14-T3`](14-T3-confirmation.md) told her to watch for |
-| **Trigger** | AWeber Campaign, tag applied: `be-14-delivered`. Wait: none. ⛔ Not built in AWeber |
+| **Trigger** | AWeber Campaign, tag applied: `be-14-delivered`. The same email again for `be-14-delivered-2` and `-3` (she ordered again). Wait: none. ⛔ Not built in AWeber |
 | **Carries** | the link to her PDF, written here as `{{AWEBER_READING_URL}}`. ⚠ Give 14 its own custom field (proposed `14_twelve_words_reading_url`): on the shared one, a buyer of two offers gets the other offer's link |
 | **Purpose** | The envelope. Hand it over, give the instruction that stops a refund, point at the answer. **Sells nothing. Summarises nothing** |
 

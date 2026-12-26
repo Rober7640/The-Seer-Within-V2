@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Subject** | `Your Twelve Words reading is confirmed` — transactional and searchable |
-| **Trigger** | AWeber Campaign, tag applied: `be-14-twelve-words`. Wait: none. ⛔ Not built in AWeber |
+| **Trigger** | AWeber Campaign, tag applied: `be-14-twelve-words`. The same email again for `be-14-twelve-words-2` and `-3` (she ordered again). Wait: none. ⛔ Not built in AWeber |
 | **Purpose** | The receipt and the wait. Names the delivery subject word for word, opens one loop (protect or keep small), gives her one small thing to listen for. **Sells nothing** |
 
 ---
