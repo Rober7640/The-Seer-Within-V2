@@ -18,7 +18,7 @@ The date told me where to look, and the name told me the rest.
 
 You came up right away. You were about four, on the floor behind a couch in somebody else's house, with somebody else's doll. She'd lost an arm, months ago by the look of it. You'd taken off your own sock and wound it around her shoulder, and tucked in the end, and you were sitting next to her with one bare foot, keeping her company.
 
-When they came to take you home you got up and carried her over to the child who owned her, and handed her back with both hands. "She has to lie down till Thursday," you said. Somebody laughed until they had to hold on to the door frame. "Oh, that one," they said. "That one's going to love everybody."
+When they came to take you home you got up and carried her over to the child who owned her, and handed her back with both hands. "She has to lie down till Thursday," you said. Somebody put a hand over their mouth, and their shoulders shook. "Oh, that one," they said. "That one's going to love everybody."
 
 You went home in one sock.
 

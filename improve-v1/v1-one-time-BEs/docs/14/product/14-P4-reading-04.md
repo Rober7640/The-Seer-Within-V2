@@ -152,7 +152,7 @@ Then she looked at the hole in the floor, to see who was coming up to take it of
 
 The tenth card was Temperance, with a stream of water going through the air from one cup to another, on a slant, and not a drop lost. Nobody's asking how that's done, either. **A.**
 
-She'd knelt down to show me something underneath. The eleventh was Judgement, with the angel blowing that long horn at everybody's backs, and up the stairs behind her came a voice, as warm as toast. "We'd be lost without you! You just get on with it!"
+She'd knelt down to show me something underneath. The eleventh was Judgement, with the angel blowing that long horn at everybody's backs, and up the stairs behind her came a voice, kind as could be. "We'd be lost without you! You just get on with it!"
 
 The pencil went back behind her ear. The rag was out, and she was wiping. I put my foot on the rag.
 

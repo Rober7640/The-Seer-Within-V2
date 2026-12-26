@@ -20,7 +20,7 @@ It took me to a backyard that wasn't yours. You were seven or so, and wet to the
 
 You turned the paper over. The fence was on the back.
 
-He laughed till he had to sit down on the step, and he called somebody out to look. "Come and see what she's done," he said. "No, come and *see.*"
+He sat down on the step with it, good shoes and all, and he called somebody out to look. "Come and see what she's done," he said. "No, come and *see.*"
 
 So there you are, {{FIRST_NAME}}. That's who they said it about. You could have been told you were bossy, and you'd have said "Yes?" and gone on digging. But this one went in at the drawing. It didn't say you couldn't do it. It said you didn't mean it.
 
