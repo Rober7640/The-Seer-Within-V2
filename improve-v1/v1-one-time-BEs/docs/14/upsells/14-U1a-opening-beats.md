@@ -115,6 +115,8 @@ Joel, 2026-12-26: the lava stone is gone from 14; the stone and the wrist are hi
 
 > *(V1 `UPSELL_DELIVERY[0]`: Once the ritual is complete, I'll ship your charged stone directly to you.)*
 >
+> It starts tonight, when I say them. So you're looked after before the bracelet even reaches you.
+>
 > When it comes, put it on. That's your whole part.
 
 **`OFFER`**

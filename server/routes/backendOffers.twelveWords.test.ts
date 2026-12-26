@@ -19,8 +19,9 @@
 //  9. ITS UPSELLS ARE ITS OWN PRODUCTS (quartz, citrine), and no other offer's change.
 
 import express from 'express';
+import type { Server } from 'node:http';
 import request from 'supertest';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const SESSION = 'cs_test_twelve_1';
 
@@ -89,6 +90,19 @@ const app = express();
 app.use(express.json());
 app.use('/api/backend', router);
 
+// supertest's own listen(0) binds every address, and macOS hands out ports that another program
+// already holds on 127.0.0.1. The request then reaches that program (stray 401s and 404s). Bound
+// to 127.0.0.1, the port is ours alone.
+let server: Server;
+beforeAll(async () => {
+  await new Promise<void>((resolve) => {
+    server = app.listen(0, '127.0.0.1', () => resolve());
+  });
+});
+afterAll(async () => {
+  await new Promise((resolve) => server.close(resolve));
+});
+
 beforeEach(() => {
   state.liftGate = true;
   state.created = null;
@@ -111,7 +125,7 @@ const checkoutBody = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const post = (overrides?: Record<string, unknown>) =>
-  request(app).post('/api/backend/checkout').send(checkoutBody(overrides));
+  request(server).post('/api/backend/checkout').send(checkoutBody(overrides));
 
 describe('1 · the gate', () => {
   it('14 is not ready for money, in the real catalog', () => {
@@ -296,14 +310,14 @@ describe('7 · the upsells never use the name on the card', () => {
   it('uses the ?fn= name from the intake', async () => {
     retrieve.mockResolvedValue(paidSession);
     intakeFirstName.mockResolvedValue('Sarah');
-    const res = await request(app).get(`/api/backend/upsell/user-data?session_id=${SESSION}`);
+    const res = await request(server).get(`/api/backend/upsell/user-data?session_id=${SESSION}`);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ offer: 'twelve-words', firstName: 'Sarah' });
   });
 
   it('no ?fn=: the placeholder the copy turns into "dear", never the card', async () => {
     retrieve.mockResolvedValue(paidSession);
-    const res = await request(app).get(`/api/backend/upsell/user-data?session_id=${SESSION}`);
+    const res = await request(server).get(`/api/backend/upsell/user-data?session_id=${SESSION}`);
     expect(res.body.firstName).toBe('Friend');
     expect(JSON.stringify(res.body)).not.toContain('Cardholder');
   });
@@ -313,7 +327,7 @@ describe('7 · the upsells never use the name on the card', () => {
       ...paidSession,
       metadata: { product: 'be_tea_reading', offer: 'tea-reading', firstName: 'Ann' },
     });
-    const res = await request(app).get(`/api/backend/upsell/user-data?session_id=${SESSION}`);
+    const res = await request(server).get(`/api/backend/upsell/user-data?session_id=${SESSION}`);
     expect(res.body.firstName).toBe('Ann');
     expect(intakeFirstName).not.toHaveBeenCalled();
   });
@@ -340,7 +354,7 @@ describe('8 · the receipt', () => {
 
   it('is 24 hours with the bump', async () => {
     state.order = paidRow({ bumpPurchased: true, bumpCents: 1277, bumpProductKey: 'the_answer', amountCents: 4777 });
-    const res = await request(app).get(`/api/backend/order/${SESSION}?offer=twelve-words`);
+    const res = await request(server).get(`/api/backend/order/${SESSION}?offer=twelve-words`);
     expect(res.status).toBe(200);
     expect(res.body.order).toMatchObject({
       offer: 'twelve-words',
@@ -354,13 +368,13 @@ describe('8 · the receipt', () => {
 
   it('is 24 hours without it', async () => {
     state.order = paidRow();
-    const res = await request(app).get(`/api/backend/order/${SESSION}?offer=twelve-words`);
+    const res = await request(server).get(`/api/backend/order/${SESSION}?offer=twelve-words`);
     expect(res.body.order.deliveryHours).toBe(24);
   });
 
   it("another offer's order cannot be read through ?offer=twelve-words", async () => {
     state.order = paidRow({ offer: 'twin-flame', offerNumber: '02' });
-    const res = await request(app).get(`/api/backend/order/${SESSION}?offer=twelve-words`);
+    const res = await request(server).get(`/api/backend/order/${SESSION}?offer=twelve-words`);
     expect(res.status).toBe(404);
   });
 });
@@ -377,9 +391,9 @@ describe('9 · both upsells are its own products, and nobody else changes', () =
     metadata: { product, offer, firstName: 'Ann' },
   });
   const mine = paid('be_twelve_words', 'twelve-words');
-  const userData = async () => (await request(app).get(`/api/backend/upsell/user-data?session_id=${SESSION}`)).body;
+  const userData = async () => (await request(server).get(`/api/backend/upsell/user-data?session_id=${SESSION}`)).body;
   const send = (path: string, body: Record<string, unknown>) =>
-    request(app).post(`/api/backend/upsell/${path}`).send({ checkoutSessionId: SESSION, email: 'she@example.com', ...body });
+    request(server).post(`/api/backend/upsell/${path}`).send({ checkoutSessionId: SESSION, email: 'she@example.com', ...body });
 
   it('the catalog names two products that exist, $47 with a $30 downsell, and none of 12’s', () => {
     const offer = BACKEND_OFFER_CATALOG['twelve-words'];

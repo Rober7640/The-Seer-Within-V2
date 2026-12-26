@@ -112,6 +112,7 @@ const TW_WRIST_BLOCK = [
 
 const TW_DELIVERY = [
   UPSELL_DELIVERY[0],
+  "It starts tonight, when I say them. So you're looked after before the bracelet even reaches you.",
   "When it comes, put it on. That's your whole part.",
 ];
 
