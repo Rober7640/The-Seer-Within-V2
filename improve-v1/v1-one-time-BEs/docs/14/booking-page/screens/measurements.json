@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "viewport": "390x844",
+    "realButtonBottom": 609,
+    "bumpBottom": 515,
+    "totalBottom": 546,
+    "hintBottom": 634,
+    "priceBottom": 414,
+    "titleLines": 1,
+    "afterBump": {
+      "buttonPageBottom": 609,
+      "scrolledBy": 0,
+      "onScreenBottom": 609
+    },
+    "cancelledPriceBottom": 441
+  },
+  {
+    "viewport": "390x664",
+    "realButtonBottom": 609,
+    "bumpBottom": 515,
+    "totalBottom": 546,
+    "hintBottom": 634,
+    "priceBottom": 414,
+    "titleLines": 1,
+    "afterBump": {
+      "buttonPageBottom": 609,
+      "scrolledBy": 0,
+      "onScreenBottom": 609
+    },
+    "cancelledPriceBottom": 441
+  },
+  {
+    "viewport": "375x667",
+    "realButtonBottom": 628,
+    "bumpBottom": 534,
+    "totalBottom": 565,
+    "hintBottom": 653,
+    "priceBottom": 433,
+    "titleLines": 1,
+    "afterBump": {
+      "buttonPageBottom": 628,
+      "scrolledBy": 0,
+      "onScreenBottom": 628
+    },
+    "cancelledPriceBottom": 479
+  },
+  {
+    "viewport": "360x740",
+    "realButtonBottom": 665,
+    "bumpBottom": 572,
+    "totalBottom": 603,
+    "hintBottom": 691,
+    "priceBottom": 451,
+    "titleLines": 1,
+    "afterBump": {
+      "buttonPageBottom": 665,
+      "scrolledBy": 0,
+      "onScreenBottom": 665
+    },
+    "cancelledPriceBottom": 496
+  }
+]
