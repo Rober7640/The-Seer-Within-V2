@@ -1,3 +1,4 @@
+<!-- Superseded by 14-P4-reading-06.md: the numerology is now hidden. -->
 <!--
 14-P3 sample: The Twelve Words, Life Path 6 (the strong one). Draft 1, 2026-12-26, not approved. Made-up buyer. No booking answer used.
 Numbers, computed with server/lib/numerologyEngine.ts:
