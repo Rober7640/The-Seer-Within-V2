@@ -847,10 +847,10 @@ describe('14 · the tag strings and lists', () => {
     ]);
   });
 
-  it('tags a 14 upsell buyer be-14-upsell1-protection / be-14-upsell2-bracelet', () => {
-    expect(upsellPurchaseTags('twelve-words', 'be_protection_ritual'))
-      .toEqual(['be-customer', 'be-14-twelve-words', 'be-14-upsell1-protection']);
-    expect(upsellPurchaseTags('twelve-words', 'be_bracelet'))
-      .toEqual(['be-customer', 'be-14-twelve-words', 'be-14-upsell2-bracelet']);
+  it('tags a 14 upsell buyer be-14-upsell1-quartz / be-14-upsell2-citrine', () => {
+    expect(upsellPurchaseTags('twelve-words', 'be_quartz_words_ritual'))
+      .toEqual(['be-customer', 'be-14-twelve-words', 'be-14-upsell1-quartz']);
+    expect(upsellPurchaseTags('twelve-words', 'be_citrine_asking'))
+      .toEqual(['be-customer', 'be-14-twelve-words', 'be-14-upsell2-citrine']);
   });
 });

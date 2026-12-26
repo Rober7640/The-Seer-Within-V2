@@ -94,6 +94,8 @@ const BACKEND_STEP: Record<string, string> = {
   be_bracelet: 'upsell2',
   be_08_marcus_audio: 'upsell1',
   be_citrine_wish_ritual: 'upsell1',
+  be_quartz_words_ritual: 'upsell1',
+  be_citrine_asking: 'upsell2',
 };
 
 // offer key → PostHog funnel name (matches Joel's `twinflame_...` tag family).

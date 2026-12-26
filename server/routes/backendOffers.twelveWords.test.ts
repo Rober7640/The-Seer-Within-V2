@@ -16,6 +16,7 @@
 //  6. THE INTAKE ROW carries what fulfilment needs, parsed and cleaned.
 //  7. THE UPSELLS NEVER USE THE NAME ON THE CARD. ?fn= from the intake, or "Friend" → "dear".
 //  8. THE RECEIPT IS ALWAYS 24 HOURS. The Answer isn't a speed bump.
+//  9. ITS UPSELLS ARE ITS OWN PRODUCTS (quartz, citrine), and no other offer's change.
 
 import express from 'express';
 import request from 'supertest';
@@ -27,6 +28,7 @@ const state = {
   liftGate: true,
   created: null as Record<string, any> | null,
   order: null as Record<string, unknown> | null,
+  pis: [] as Record<string, unknown>[],
 };
 
 vi.mock('../lib/db', () => ({ db: {} }));
@@ -35,12 +37,6 @@ vi.mock('../lib/logger', () => ({
 }));
 vi.mock('../lib/experiments', () => ({
   resolveBeBookingTreatment: vi.fn(async () => ({ treatment: 'page' })),
-}));
-vi.mock('../lib/backendCustomerList', () => ({
-  BACKEND_UPSELLS: {
-    be_protection_ritual: { priceCents: 4700 },
-    be_bracelet: { priceCents: 4700, downsellCents: 3000 },
-  },
 }));
 vi.mock('../lib/be08Editions', () => ({
   getBe08Edition: vi.fn(async () => null),
@@ -62,8 +58,13 @@ const create = vi.fn(async (params: Record<string, any>) => {
   return { id: SESSION, url: `https://checkout.stripe.test/${SESSION}` };
 });
 const retrieve = vi.fn();
+const piList = vi.fn(async () => ({ data: state.pis }));
+const piCreate = vi.fn(async (params: Record<string, any>) => ({ id: 'pi_upsell_1', ...params }));
 vi.mock('../lib/stripeAccount', () => ({
-  getStripe: () => ({ checkout: { sessions: { create, retrieve } } }),
+  getStripe: () => ({
+    checkout: { sessions: { create, retrieve } },
+    paymentIntents: { list: piList, create: piCreate },
+  }),
   getActiveStripeSecretKey: () => 'sk_test_placeholder_twelve',
 }));
 
@@ -82,6 +83,7 @@ vi.mock('@shared/backendOffers', async (importOriginal) => {
 });
 
 const { BACKEND_OFFER_CATALOG } = await import('@shared/backendOffers');
+const { BACKEND_UPSELLS } = await import('../lib/backendCustomerList');
 const { default: router } = await import('./backendOffers');
 const app = express();
 app.use(express.json());
@@ -91,7 +93,8 @@ beforeEach(() => {
   state.liftGate = true;
   state.created = null;
   state.order = null;
-  for (const fn of [saveOrderIntake, intakeFirstName, create, retrieve]) fn.mockClear();
+  state.pis = [];
+  for (const fn of [saveOrderIntake, intakeFirstName, create, retrieve, piList, piCreate]) fn.mockClear();
   retrieve.mockReset();
   intakeFirstName.mockResolvedValue(null);
 });
@@ -359,5 +362,95 @@ describe('8 · the receipt', () => {
     state.order = paidRow({ offer: 'twin-flame', offerNumber: '02' });
     const res = await request(app).get(`/api/backend/order/${SESSION}?offer=twelve-words`);
     expect(res.status).toBe(404);
+  });
+});
+
+describe('9 · both upsells are its own products, and nobody else changes', () => {
+  const QUARTZ = 'be_quartz_words_ritual';
+  const CITRINE = 'be_citrine_asking';
+  const paid = (product: string, offer: string) => ({
+    id: SESSION,
+    payment_status: 'paid',
+    customer: 'cus_1',
+    customer_details: { email: 'she@example.com' },
+    payment_intent: { status: 'succeeded', payment_method: 'pm_1' },
+    metadata: { product, offer, firstName: 'Ann' },
+  });
+  const mine = paid('be_twelve_words', 'twelve-words');
+  const userData = async () => (await request(app).get(`/api/backend/upsell/user-data?session_id=${SESSION}`)).body;
+  const send = (path: string, body: Record<string, unknown>) =>
+    request(app).post(`/api/backend/upsell/${path}`).send({ checkoutSessionId: SESSION, email: 'she@example.com', ...body });
+
+  it('the catalog names two products that exist, $47 with a $30 downsell, and none of 12’s', () => {
+    const offer = BACKEND_OFFER_CATALOG['twelve-words'];
+    expect([offer.upsell1Product, offer.upsell2Product]).toEqual([QUARTZ, CITRINE]);
+    for (const key of [QUARTZ, CITRINE]) {
+      expect(BACKEND_UPSELLS[key]).toMatchObject({ productKey: key, priceCents: 4700, downsellCents: 3000 });
+      expect(`${BACKEND_UPSELLS[key].name} ${BACKEND_UPSELLS[key].tagSuffix}`).not.toMatch(/wish|manifestation|protection/i);
+    }
+    expect(BACKEND_UPSELLS[QUARTZ].name).toMatch(/Clear Crackle Quartz Bracelet/);
+    expect(BACKEND_UPSELLS[CITRINE].name).toMatch(/Citrine Bracelet/);
+    expect(new Set(Object.values(BACKEND_UPSELLS).map((u) => u.name)).size).toBe(Object.keys(BACKEND_UPSELLS).length);
+  });
+
+  it('user-data names both, with their prices', async () => {
+    retrieve.mockResolvedValue(mine);
+    expect(await userData()).toMatchObject({
+      upsell1Product: QUARTZ,
+      upsell1PriceCents: 4700,
+      upsell1DownsellCents: 3000,
+      upsell2Product: CITRINE,
+      upsell2PriceCents: 4700,
+      upsell2DownsellCents: 3000,
+      upsellPurchased: false,
+    });
+  });
+
+  it('Path A is the quartz payment, never the Protection Ritual or 12’s', async () => {
+    retrieve.mockResolvedValue(mine);
+    for (const [product, bought] of [['be_protection_ritual', false], ['be_citrine_wish_ritual', false], [QUARTZ, true]] as const) {
+      state.pis = [{ status: 'succeeded', metadata: { product } }];
+      expect((await userData()).upsellPurchased, product).toBe(bought);
+    }
+  });
+
+  it.each([
+    [QUARTZ, 'full', 4700, 'Clear Crackle Quartz Bracelet'],
+    [QUARTZ, 'downsell', 3000, 'Clear Crackle Quartz Bracelet'],
+    [CITRINE, 'full', 4700, 'Citrine Bracelet'],
+    [CITRINE, 'downsell', 3000, 'Citrine Bracelet'],
+  ])('1-click %s %s: %i, and the Stripe description names the bracelet to ship', async (product, tier, amount, name) => {
+    retrieve.mockResolvedValue(mine);
+    expect((await send('charge', { product, tier })).body.success).toBe(true);
+    const pi = piCreate.mock.calls[0][0];
+    expect(pi).toMatchObject({ amount, metadata: { product, offer: 'twelve-words' } });
+    expect(pi.description).toContain(name);
+    expect(pi.metadata.type).toBe(tier === 'downsell' ? 'downsell' : undefined);
+  });
+
+  it('hosted fallback: the quartz goes on to U2, the citrine goes on to 14’s receipt', async () => {
+    retrieve.mockResolvedValue(mine);
+    await send('fallback-checkout', { product: QUARTZ });
+    expect(state.created!.success_url).toContain('/offers/upsell/welcome2?session_id=');
+    expect(state.created!.line_items[0].price_data.product_data.name).toContain('Quartz');
+    expect(state.created!.shipping_address_collection).toBeTruthy();
+
+    await send('fallback-checkout', { product: CITRINE, tier: 'downsell' });
+    expect(state.created!.success_url).toContain('/tarot/twelve-words/success?s=');
+    expect(state.created!.cancel_url).toContain('/offers/upsell/welcome2?');
+    expect(state.created!.line_items[0].price_data).toMatchObject({ unit_amount: 3000 });
+    expect(state.created!.line_items[0].price_data.product_data.name).toContain('Citrine');
+    expect(state.created!.metadata.product).toBe(CITRINE);
+  });
+
+  it('every other offer: no upsell2Product in the catalog or in user-data, and today’s U2 prices', async () => {
+    for (const offer of Object.values(BACKEND_OFFER_CATALOG)) {
+      if (offer.key === 'twelve-words') continue;
+      expect(offer.upsell2Product, offer.key).toBeUndefined();
+      retrieve.mockResolvedValue(paid(offer.stripeProduct, offer.key));
+      const body = await userData();
+      expect(body, offer.key).not.toHaveProperty('upsell2Product');
+      expect(body, offer.key).toMatchObject({ upsell2PriceCents: 4700, upsell2DownsellCents: 3000 });
+    }
   });
 });

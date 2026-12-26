@@ -367,6 +367,33 @@ export const BACKEND_UPSELLS: Record<string, BackendUpsellListing> = {
     priceCents: 4700,
     downsellCents: 3000,
   },
+  // ⭐ 14 — The Twelve Words' own two bracelets (Joel, 2026-12-26), named by the catalog's
+  // `upsell1Product` / `upsell2Product`. $47, downsell $30 each. Physical, shipped manually from
+  // the address on the Stripe payment. The product key, name and Stripe description tell the
+  // shipper which bracelet to send.
+  // ⛔ U2 is the same citrine bracelet 12 ships, but never `be_citrine_wish_ritual`: that name and
+  // tag would send a 14 buyer 12's Wish Ritual wording.
+  // ⚠ Both listIds are PLACEHOLDERS (the Protection Ritual and Bracelet lists), as 12's is: no
+  // AWeber lists were made. The be-14 tags tell them apart. Settle the lists and their
+  // confirmation emails before 14 takes money.
+  be_quartz_words_ritual: {
+    productKey: 'be_quartz_words_ritual',
+    name: 'New Words Ritual + Clear Crackle Quartz Bracelet',
+    listId: '6972555',
+    tag: 'be-14-upsell1-quartz',
+    tagSuffix: 'upsell1-quartz',
+    priceCents: 4700,
+    downsellCents: 3000,
+  },
+  be_citrine_asking: {
+    productKey: 'be_citrine_asking',
+    name: 'Citrine Bracelet, Set by Evelyn',
+    listId: '6972556',
+    tag: 'be-14-upsell2-citrine',
+    tagSuffix: 'upsell2-citrine',
+    priceCents: 4700,
+    downsellCents: 3000,
+  },
   // ⭐ 08 — the audio recording of Marcus's personal reading. A DIGITAL product
   // (no shipping), unlike the two physical be_ upsells above. Its own `be_`
   // product key so it is invisible to every V1 webhook branch, and — as with the

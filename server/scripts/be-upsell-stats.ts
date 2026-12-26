@@ -17,8 +17,8 @@ async function main() {
     ) i
     FULL JOIN (
       SELECT offer,
-             COUNT(*) FILTER (WHERE product = 'be_protection_ritual')::int AS u1,
-             COUNT(*) FILTER (WHERE product = 'be_bracelet')::int          AS u2,
+             COUNT(*) FILTER (WHERE product IN ('be_protection_ritual', 'be_quartz_words_ritual'))::int AS u1,
+             COUNT(*) FILTER (WHERE product IN ('be_bracelet', 'be_citrine_asking'))::int AS u2,
              SUM(amount_cents)::int                                        AS upsell_cents
       FROM be_upsell_orders GROUP BY offer
     ) u ON u.offer = i.offer

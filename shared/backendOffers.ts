@@ -406,6 +406,12 @@ export interface BackendOffer {
    */
   upsell1Product?: string;
   /**
+   * The `be_` product Upsell 2 sells for this offer (a key of the server's BACKEND_UPSELLS), the
+   * same way. Undefined ⇒ the Manifestation Bracelet (`be_bracelet`), as every offer before 14.
+   * ⚠ The offer's U2 copy must show and describe the same bracelet.
+   */
+  upsell2Product?: string;
+  /**
    * Does everything AFTER the money exist for this offer?
    *
    * 🔴 A per-offer gate, deliberately separate from the client's
@@ -891,8 +897,11 @@ export const BACKEND_OFFER_CATALOG: Record<BackendOfferKey, BackendOffer> = {
       chat: '/tarot/twelve-words',
     },
     successPath: '/tarot/twelve-words/success',
-    // The shared backend upsell engine with its own two products (Protection Ritual, Bracelet).
+    // The shared backend upsell engine, selling 14's OWN two products (Joel, 2026-12-26):
+    // U1 the New Words Ritual + clear crackle quartz bracelet, U2 the citrine bracelet.
     upsellEntryPath: '/offers/upsell/welcome1',
+    upsell1Product: 'be_quartz_words_ritual',
+    upsell2Product: 'be_citrine_asking',
     // A digital reading: email only, no mailing address.
     collectsShipping: false,
     // Her birth details and first name live on be_order_intake only, as 11's.

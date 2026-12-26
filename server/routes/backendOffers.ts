@@ -277,6 +277,13 @@ router.get('/upsell/user-data', async (req: Request, res: Response) => {
         ? bookedOffer.upsell1Product
         : 'be_protection_ritual';
     const u1Listing = BACKEND_UPSELLS[u1Key];
+    // U2's product, the same way: the catalog's `upsell2Product` (14's citrine), else the
+    // Manifestation Bracelet, as every offer before 14.
+    const u2Key =
+      bookedOffer?.upsell2Product && BACKEND_UPSELLS[bookedOffer.upsell2Product]
+        ? bookedOffer.upsell2Product
+        : 'be_bracelet';
+    const u2Listing = BACKEND_UPSELLS[u2Key];
     let upsellPurchased = false;
     let shipping:
       | { name: string; line1: string; line2?: string; city: string; state: string; postal: string; country: string }
@@ -363,8 +370,10 @@ router.get('/upsell/user-data', async (req: Request, res: Response) => {
       ...(u1Key !== 'be_protection_ritual'
         ? { upsell1Product: u1Key, upsell1DownsellCents: u1Listing.downsellCents ?? null }
         : {}),
-      upsell2PriceCents: BACKEND_UPSELLS.be_bracelet.priceCents,
-      upsell2DownsellCents: BACKEND_UPSELLS.be_bracelet.downsellCents,
+      // Only for an offer with its own U2 product (14). Absent ⇒ the U2 chat charges be_bracelet.
+      ...(u2Key !== 'be_bracelet' ? { upsell2Product: u2Key } : {}),
+      upsell2PriceCents: u2Listing.priceCents,
+      upsell2DownsellCents: u2Listing.downsellCents,
       // Upsell 2 (Path A): she bought U1 and has an address → reuse it, don't re-ask.
       upsellPurchased,
       hasShipping: Boolean(shipping),
@@ -590,7 +599,10 @@ router.post('/upsell/fallback-checkout', async (req: Request, res: Response) => 
     // its sibling. After U1 she flows on to U2 (welcome2); after U2 she reaches the
     // receipt. The next page reads the BOOKING session_id, exactly as the 1-click path.
     const upsellBase = catalog.upsellEntryPath.replace(/\/welcome1$/, '');
-    const isUpsell2 = productKey === 'be_bracelet';
+    // 14's U2 is its own product (`upsell2Product`), so it too must go on to the receipt.
+    const isUpsell2 =
+      productKey === 'be_bracelet' ||
+      (catalog.upsell2Product !== undefined && productKey === catalog.upsell2Product);
     // 08 Marcus's chain is bridge → welcome1 → success — there is NO welcome2, and its
     // upsellEntryPath is the bridge, so welcome1 can't be derived from upsellBase. Derive
     // the reading root from the receipt path instead; buy AND decline both land on the
