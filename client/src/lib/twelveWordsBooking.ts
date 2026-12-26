@@ -12,7 +12,8 @@
 // be_order_intake, NEVER to Stripe. Her first name is the letter's ?fn=, with no field, and it
 // stays off Stripe too (`piiOutOfStripe`).
 //
-// ⛔ No numerology. The one stated reason for asking is REASON_LINE, which must stay true.
+// Numerology is named openly on 14 (Joel, 2026-12-26), unlike 11: her date picks the twelve words
+// and her birth name shows what they have blocked. REASON_LINE is 14's own and must stay true.
 //
 // ⚠ VOICE. Plain second person. The bump and the button are in HER voice. ⛔ Never the word "buy".
 
@@ -21,7 +22,6 @@ import { BACKEND_OFFER_CATALOG, TWELVE_WORDS_BUMP_CENTS, priceLabel } from '@sha
 import {
   EMPTY_INTAKE,
   FIELDS,
-  REASON_LINE,
   checkIntake,
   fieldForServerCode,
   intakeFilled,
@@ -33,7 +33,7 @@ import {
 export { TWELVE_WORDS_BUMP_CENTS, priceLabel } from '@shared/backendOffers';
 // The same two fields, asked in the same words under the same rules as 11 — one copy, not two.
 export { FIELD_ERRORS } from './unsentLetterBooking';
-export { EMPTY_INTAKE, FIELDS, REASON_LINE, checkIntake, fieldForServerCode, intakeFilled, totalLabel };
+export { EMPTY_INTAKE, FIELDS, checkIntake, fieldForServerCode, intakeFilled, totalLabel };
 export type { IntakeProblems };
 export type TwelveWordsIntake = UnsentLetterIntake;
 
@@ -42,6 +42,12 @@ export const TWELVE_WORDS_OFFER = 'twelve-words' as const;
 const pricing = BACKEND_OFFER_CATALOG[TWELVE_WORDS_OFFER].pricing;
 /** From the catalog, never typed. */
 export const TWELVE_WORDS_PRICE_CENTS = pricing.model === 'fixed' ? pricing.priceCents : 0;
+
+/** Evelyn's reason for asking, at the top of the white sheet. 14's own, not 11's. */
+export const REASON_LINE = {
+  quote: 'Your date gives me your number. Your birth name tells me the rest.',
+  signature: 'Evelyn',
+} as const;
 
 export const TAB_TITLE = 'The Twelve Words — your reading | The Seer Within';
 
@@ -86,6 +92,7 @@ export const WHAT_YOU_GET = {
   items: [
     'Your twelve cards. Each one gives up one word, until the whole sentence is written out.',
     'Why it was said: to protect you, or to keep you small. You get one flat answer.',
+    'What it has kept you from, worked out from your birth name.',
     'The twelve words that replace it.',
     'A link to your reading, by email, in about 24 hours.',
   ],

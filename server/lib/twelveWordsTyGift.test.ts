@@ -110,7 +110,7 @@ describe('1 · the brief knows the booking, not the words', () => {
   it('says what she booked, from what, and how it began', () => {
     const s = buildTwelveWordsBriefSection(working);
     expect(s).toMatch(/The Twelve Words/);
-    expect(s).toMatch(/date of birth[\s\S]*birth name[\s\S]*Both also set how you lay their twelve cards/);
+    expect(s).toMatch(/date of birth[\s\S]*birth name/);
     expect(s).toMatch(/the Sun, Strength and Justice/);
     expect(s).toMatch(/Sarah/);
     expect(s).toMatch(/^<recent_reading>[\s\S]*<\/recent_reading>$/);

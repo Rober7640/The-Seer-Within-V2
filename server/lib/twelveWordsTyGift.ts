@@ -208,7 +208,7 @@ export async function loadTwelveWordsTyBrief(
 function wordsFacts(brief: TwelveWordsTyBrief): string[] {
   return [
     ...(brief.firstName ? [`- First name: ${brief.firstName}`] : []),
-    '- What they booked: The Twelve Words, a written reading from you. Someone once said twelve words about them when they were not in the room. The reading writes out those words, why they were said, and twelve words that replace them. It does not name who said them. From their date of birth you work out the number that shows what they are strongest in, which is where the words went in, and from their birth name what the words have been keeping them from. Both also set how you lay their twelve cards.',
+    '- What they booked: The Twelve Words, a written reading from you. Someone once said twelve words about them when they were not in the room. The reading writes out those words, why they were said, and twelve words that replace them. It does not name who said them. From their date of birth you work out the number that shows what they are strongest in, which is where the words went in, and from their birth name what the words have been keeping them from. The birth name also shows what they have wanted all along.',
     '- How this began: you wrote to them. You told them about those twelve words and showed them three cards: the Sun, Strength and Justice. The Strength card left one thing open, whether the words were said to protect them or to keep them small.',
     ...(brief.delivered
       ? [

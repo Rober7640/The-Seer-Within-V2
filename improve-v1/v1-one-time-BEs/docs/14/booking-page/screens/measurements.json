@@ -31,32 +31,32 @@
   },
   {
     "viewport": "375x667",
-    "realButtonBottom": 628,
-    "bumpBottom": 534,
-    "totalBottom": 565,
-    "hintBottom": 653,
-    "priceBottom": 433,
+    "realButtonBottom": 646,
+    "bumpBottom": 552,
+    "totalBottom": 583,
+    "hintBottom": 671,
+    "priceBottom": 451,
     "titleLines": 1,
     "afterBump": {
-      "buttonPageBottom": 628,
+      "buttonPageBottom": 646,
       "scrolledBy": 0,
-      "onScreenBottom": 628
+      "onScreenBottom": 646
     },
-    "cancelledPriceBottom": 479
+    "cancelledPriceBottom": 496
   },
   {
     "viewport": "360x740",
-    "realButtonBottom": 648,
-    "bumpBottom": 554,
-    "totalBottom": 585,
-    "hintBottom": 673,
-    "priceBottom": 433,
+    "realButtonBottom": 665,
+    "bumpBottom": 572,
+    "totalBottom": 603,
+    "hintBottom": 691,
+    "priceBottom": 451,
     "titleLines": 1,
     "afterBump": {
-      "buttonPageBottom": 648,
+      "buttonPageBottom": 665,
       "scrolledBy": 0,
-      "onScreenBottom": 648
+      "onScreenBottom": 665
     },
-    "cancelledPriceBottom": 479
+    "cancelledPriceBottom": 496
   }
 ]

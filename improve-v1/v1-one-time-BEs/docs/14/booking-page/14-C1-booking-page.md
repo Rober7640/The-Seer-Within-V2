@@ -22,7 +22,7 @@
 
 **Sub-line:** Evelyn writes out the twelve words, why they were said, and the twelve that replace them.
 
-**Reason line, top of the white sheet, signed:** *"Your birth name and date set how I lay your twelve cards."* — Evelyn ⚠ Superseded: see "The basis" in 0-WORKFLOW-14.
+**Reason line, top of the white sheet, signed:** *"Your date gives me your number. Your birth name tells me the rest."* — Evelyn
 
 **Field 1 label:** Your first and last name on your birth certificate
 
@@ -77,6 +77,7 @@ The bump comes back unticked. It's never restored.
 
 - Your twelve cards. Each one gives up one word, until the whole sentence is written out.
 - Why it was said: to protect you, or to keep you small. You get one flat answer.
+- What it has kept you from, worked out from your birth name.
 - The twelve words that replace it.
 - A link to your reading, by email, in about 24 hours.
 

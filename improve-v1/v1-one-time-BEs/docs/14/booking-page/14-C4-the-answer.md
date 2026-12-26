@@ -13,7 +13,7 @@
 
 ### The Answer
 
-You've read your twelve cards, so you'll know the old sentence when you hear it. Card twelve told you what to do. This page is what you say while you're doing it.
+You've read your twelve cards, so you'll know the old sentence when you hear it. Your reading told you what to do. This page is what you say while you're doing it.
 
 Nobody's going to hear you say it. It goes in your head.
 
@@ -21,7 +21,7 @@ They won't use the same words. It'll be something close, said with a smile, and 
 
 1. Breathe out, and keep your head still.
 2. In your head, not out loud, say: **"That one isn't mine."**
-3. Say it once more, slower. Then do what card twelve told you.
+3. Say it once more, slower. Then do what your reading told you.
 
 That's the whole of it. Four words, twice, and nobody at the table will know.
 
@@ -40,7 +40,7 @@ You'll know it's taken on an ordinary day. Somebody will say their little someth
 ## Notes
 
 - **Different from the replacement.** The end of the reading gives her twelve words about herself, to be read out loud. This is four words about the old sentence, said silently. It never quotes, hints at or sums up the replacement.
-- **Different from card 12.** Card 12 is what she does ("don't nod", and one small thing). This is what she says to herself while she does it, so the two fit together. ⚠ For whoever writes the reading: no card may give her a silent phrase to answer with, or this page has nothing left to sell.
+- **Different from the reading.** "What's Coming" is what she does ("don't nod", and one small thing). This is what she says to herself while she does it, so the two fit together. ⚠ For whoever writes the reading: no card may give her a silent phrase to answer with, or this page has nothing left to sell.
 - **She never says the old sentence out loud here.** The letter says agreeing to it out loud is the danger, so she practises on the radio.
 - **No confronting, no asking who.** It tells her outright not to raise it.
 - **The "cruel" paragraph** keeps a woman living with someone unkind from being told to sit still and take it.
