@@ -16,6 +16,7 @@ import {
   buildCrisisCostPrompt,
   buildCrisisUrgencyPrompt,
   buildShadowSummaryPrompt,
+  buildSupportTalkPrompt,
   buildValueExplainPrompt,
   buildCrisisPrompt,
   buildObjectionPrompt,
@@ -173,6 +174,11 @@ export async function generateCrisisUrgency(userData: UserData, worthResponse: s
 export async function generateShadowSummary(userData: UserData): Promise<ClaudeResponse> {
   const prompt = buildShadowSummaryPrompt(userData)
   return callClaude(prompt)
+}
+
+/** She was pointed to outside help, so this chat no longer sells (shared/supportReferral.ts). */
+export async function generateSupportTalk(userData: UserData, conversation: string[], said: string): Promise<ClaudeResponse> {
+  return callClaude(buildSupportTalkPrompt(userData, conversation, said), () => [tl(requestLocale(), "Your thoughts, your feelings... I'm listening.")])
 }
 
 export async function generateValueExplain(userData: UserData): Promise<ClaudeResponse> {

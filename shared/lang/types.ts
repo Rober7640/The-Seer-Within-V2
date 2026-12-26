@@ -57,7 +57,7 @@ export interface SafetyPack {
   /**
    * Optional, global flag. Someone ELSE's age or school, or her own past ("mi hija está
    * en high school", "cuando cumplí 15 me casé"), masked before both minor scans with no
-   * note, because the English list's bare `high school` (server/lib/universalSafety.ts)
+   * note, because the bare `high school` every non-English session keeps (server/lib/universalSafety.ts)
    * cannot be narrowed from a pack. A pack without it: unchanged.
    */
   notMinor?: RegExp[];

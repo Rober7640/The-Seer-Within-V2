@@ -680,7 +680,7 @@ function testMinorDetection() {
     'I am 30 years old',
     'My age is 45',
     'My son is 13 years old',
-    'My daughter is in high school',  // talks about their child — but we accept this false positive for safety
+    'My daughter is in high school',  // talks about their child (no longer a false positive, 2026-12-26)
     'I was 15 when it happened',       // past tense but pattern matches — acceptable trade-off
     "I'm 200 years old spiritually",   // 200 > 18 in the numeric check
     'Tell me about my love life',

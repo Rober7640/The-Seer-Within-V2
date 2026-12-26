@@ -77,6 +77,7 @@ import {
   generateCrisisCost,
   generateCrisisUrgency,
   generateShadowSummary,
+  generateSupportTalk,
   generateValueExplain,
   generateCrisis,
   handleObjection,
@@ -949,6 +950,9 @@ export async function registerRoutes(
           break;
         case "shadowSummary":
           result = await generateShadowSummary(userData);
+          break;
+        case "supportTalk":
+          result = await generateSupportTalk(userData, cleanEarlier(earlier), input);
           break;
         // /fb chat-flow B (v1_fb_chat_flow_2026). Only a B session ever sends these.
         case "fbB1":

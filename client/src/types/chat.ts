@@ -31,6 +31,7 @@ export type ConversationState =
   | 'PERMISSION_ASK'     // Honest permission request
   | 'VALUE_EXPLAIN'      // What they get
   | 'PITCH'              // CTA
+  | 'SUPPORT_TALK'       // Evelyn pointed her to outside help: she talks, nothing is sold
   | 'OBJECTION_HANDLING'
   | 'DOWNSELL'
   | 'GRACEFUL_EXIT'

@@ -67,6 +67,19 @@ function isGibberish(text: string): boolean {
   return false
 }
 
+// A question about what the READING costs. "How much" alone is not enough: until
+// 2026-12-26 any "how much" counted, so "how much he loved me" was answered with "the
+// investment means nothing if we don't address the root cause" (52 live chats in 5 weeks).
+const OFFER = "(?:it|this|that|(?:the|a|your|this|one) (?:\\w+ )?(?:reading|session|ritual|clearing|service|offering|price|fee))"
+const PRICE_QUESTION: RegExp[] = [
+  /^\W*(?:(?:so|and|but|well|then)\W+)*how much\W*$/,
+  new RegExp(`how much (?:is|are|for|was) ${OFFER}(?= (?:going to|gonna|cost|be|for|then|please|now|today)\\b|\\W*$)`),
+  /how much (?:money )?(?:does|do|will|would|must|should|you) [^.?!]{0,30}\b(?:cost|charge|pay|owe)\b/,
+  new RegExp(`how much ${OFFER} (?:costs?|is)\\b`),
+  /what(?:'?s| is) the (?:price|cost)|pricing|what do(?:es)? (?:it|this) cost/,
+  new RegExp(`\\b${OFFER}(?:'?s| is| sounds| seems| looks) (?:\\w+ )?expensive\\b(?! (?:to|here|living)\\b)`),
+]
+
 export function detectIntent(message: string): Intent {
   const lower = message.toLowerCase().trim()
   // Non-English session: each class also tries the session language's pattern
@@ -137,7 +150,7 @@ export function detectIntent(message: string): Intent {
   }
 
   // Price question - specific handling
-  if (en.match(/how much|what('?s| is) the (price|cost)|pricing|what do(es)? (it|this) cost|expensive/) || p((i) => i.priceQuestion)) {
+  if (PRICE_QUESTION.some((re) => re.test(en)) || p((i) => i.priceQuestion)) {
     return 'price_question'
   }
 
