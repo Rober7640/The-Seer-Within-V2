@@ -89,6 +89,10 @@ export interface Upsell1Copy {
   // What the small print under the buy buttons says she gets: "{price} includes <this> + free
   // shipping". Unset ⇒ V1's "charged stone".
   priceNoteItem?: string;
+  // The shipping form's product label ("Where should I send your <label>?") and the picture's
+  // alt text on /offers/upsell/welcome1 (14 first). Unset ⇒ V1's "protection stone" and the
+  // lava stone's alt text.
+  shippingLabel?: string;
   // ── Optional own questions 2 and 3, and typed-answer matching (the /fb Upsell 1 copy
   // test's arm B, v1_fb_u1_copy_2026, first). ⛔ Unset ⇒ V1's shared UPSELL_QUESTION_2/3,
   // UPSELL_*_REPLIES, UPSELL_AFTER_Q2/3 and detectQ1/2/3Intent, exactly as before. V1_UPSELL1

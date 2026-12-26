@@ -12,7 +12,11 @@ import type { Upsell1Chain, Upsell2Chain } from './types';
 import { V1_UPSELL1, V1_UPSELL2 } from './v1';
 import { TWELVE_WORDS_UPSELL1 as U1, TWELVE_WORDS_UPSELL2 as U2 } from './twelveWords';
 import { BACKEND_UPSELL_PITCH } from '../backendOffers';
-import { UPSELL_BUCKET_MESSAGES } from '../upsellMessages';
+import { detectQ1Intent } from '../upsellMessages';
+import { upsell2Intent } from './questions';
+import { U2_BRACELET_INFO } from '@shared/u2Bracelets';
+import { BACKEND_OFFER_CATALOG } from '@shared/backendOffers';
+import { BACKEND_UPSELLS } from '../../../../server/lib/backendCustomerList';
 
 const file = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const flat = (s: string) =>
@@ -55,6 +59,11 @@ function walkU1() {
           ...U1.OFFER,
           U1.acceptLabel,
           U1.ctaReassurance!,
+          U1.priceNoteItem!,
+          U1.shippingLabel!,
+          ...U1.DOWNSELL!,
+          U1.downsellAcceptLabel!,
+          U1.downsellDeclineLabel!,
           ...U1.SUCCESS,
           ...U1.SHIPPING_CONFIRMED,
           ...U1.SOFT_DECLINE,
@@ -85,15 +94,28 @@ function walkU2(opener: 'PATH_A_OPEN' | 'PATH_B_OPEN') {
       case 'PRICE':
         strings.push(...(U2[stage] as string[]));
         break;
+      case 'QUESTION_1':
+        strings.push(U2.QUESTION_1!, ...U2.QUESTION_1_REPLIES!.map((r) => r.text));
+        stage = 'AFTER_Q1';
+        continue;
+      case 'AFTER_Q1':
+        strings.push(...values(U2.AFTER_Q1!));
+        break;
       case 'RITUAL_INSTRUCTION':
-        strings.push(...U2.RITUAL_INSTRUCTION, U2.RITUAL_PATH_A_EXTRA);
+        strings.push(...U2.RITUAL_INSTRUCTION);
+        if (opener === 'PATH_A_OPEN') strings.push(U2.RITUAL_PATH_A_EXTRA);
         break;
       case 'URGENCY':
         strings.push(
           ...U2.URGENCY,
           ...U2.SUCCESS,
-          ...U2.SUCCESS_HAS_SHIPPING,
+          ...(opener === 'PATH_A_OPEN' ? U2.SUCCESS_HAS_SHIPPING : []),
           ...U2.SUCCESS_NEEDS_SHIPPING,
+          U2.acceptLabel!,
+          U2.ctaHeadline!,
+          U2.ctaPriceNote!,
+          U2.downsellPriceNote!,
+          U2.shippingLabel!,
           ...U2.SHIPPING_CONFIRMED,
           ...U2.DOWNSELL,
           U2.downsellDeclineLabel,
@@ -120,7 +142,8 @@ const V1_LINES = new Set<string>(
     Object.values(copy).flatMap((v) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' ? [v] : [])),
   ),
 );
-V1_LINES.add(UPSELL_BUCKET_MESSAGES.love[1]);
+// The one V1 line that isn't word for word: "Same 30-day guarantee" has nothing before it on 14.
+V1_LINES.add(V1_UPSELL2.PRICE[1].replace(/^Same /, "There's a "));
 
 describe('registered', () => {
   it('both conversations hang off the offer', () => {
@@ -128,23 +151,31 @@ describe('registered', () => {
   });
 });
 
-describe('the route skips everything a copy object cannot reach', () => {
-  it('U1 goes through Q1 only', () => {
+describe('the route', () => {
+  it('U1 asks one question', () => {
     expect(u1.visited).toEqual([
       'CONFIRMATION', 'GAP', 'RISK', 'QUESTION_1', 'AFTER_Q1', 'SOLUTION', 'LAVA_INTRO', 'RITUAL',
       'FEEL', 'BUCKET', 'DELIVERY', 'OFFER',
     ]);
   });
 
-  it('U2 asks nothing, and skips the AI stages and the social proof, on either path', () => {
-    const route = ['GAP', 'INTRODUCE', 'STONES', 'RITUAL_INSTRUCTION', 'WHAT_RECEIVE', 'PRICE', 'URGENCY'];
+  it('U2 asks one question, and skips the AI stages and the social proof, on either path', () => {
+    const route = ['GAP', 'QUESTION_1', 'AFTER_Q1', 'INTRODUCE', 'STONES', 'RITUAL_INSTRUCTION', 'WHAT_RECEIVE', 'PRICE', 'URGENCY'];
     expect(a.visited).toEqual(['PATH_A_OPEN', ...route]);
     expect(b.visited).toEqual(['PATH_B_OPEN', ...route]);
   });
 
   it('the pauses are where the specs put them', () => {
     expect(U1.pauses).toEqual({ RITUAL: "I'm listening", BUCKET: 'Tell me' });
-    expect(U2.pauses).toEqual({ GAP: 'Go on', STONES: "I'm listening", WHAT_RECEIVE: 'Tell me' });
+    expect(U2.pauses).toEqual({ STONES: "I'm listening" });
+  });
+
+  it('every button lands on its own branch: the hook reads the words, not the value', () => {
+    for (const r of U1.QUESTION_1_REPLIES) expect(detectQ1Intent(r.text), r.text).toBe(r.value);
+    for (const r of U2.QUESTION_1_REPLIES!) expect(upsell2Intent(U2, 1)(r.text), r.text).toBe(r.value);
+    for (const after of [U1.AFTER_Q1, U2.AFTER_Q1!]) {
+      expect(Object.keys(after).sort()).toEqual(['default', 'maybe', 'unsure', 'yes']);
+    }
   });
 });
 
@@ -157,23 +188,67 @@ describe('word for word', () => {
 
   it('V1 lines kept by reference are V1’s, unedited', () => {
     expect(U1.RITUAL[0]).toBe(V1_UPSELL1.RITUAL[0]);
-    expect(U1.RITUAL[7]).toBe(V1_UPSELL1.RITUAL[7]);
-    expect(U1.DELIVERY.slice(0, 4)).toEqual(V1_UPSELL1.DELIVERY.slice(0, 4));
-    expect(U2.PRICE[0]).toBe(V1_UPSELL2.PRICE[0]);
-    expect(U2.DOWNSELL[5]).toBe(V1_UPSELL2.DOWNSELL[5]);
-    expect(U1.bucketMessages(undefined, null)[1]).toBe(UPSELL_BUCKET_MESSAGES.love[1]);
-  });
-
-  it('one reply set, and the labels the specs name', () => {
-    expect(U1.QUESTION_1_REPLIES.map((r) => r.value)).toEqual(['yes', 'maybe', 'unsure']);
-    expect(U1.acceptLabel).toBe("Yes, keep the old words out");
-    expect(U2.downsellDeclineLabel).toBe('No thanks, just my reading');
-    expect(U1.placeholderNames).toEqual(['Friend']);
-    expect(U2.placeholderNames).toEqual(['Friend']);
+    expect(U1.RITUAL[2]).toBe(V1_UPSELL1.RITUAL[2]);
+    expect(U1.RITUAL[5]).toBe(V1_UPSELL1.RITUAL[7]);
+    expect(U1.DELIVERY[0]).toBe(V1_UPSELL1.DELIVERY[0]);
+    expect(U2.RITUAL_INSTRUCTION[0]).toBe(V1_UPSELL2.RITUAL_INSTRUCTION[0]);
+    expect(U2.PRICE[1]).toBe(V1_UPSELL2.PRICE[1].replace('Same', "There's a"));
+    expect(U2.PRICE[1]).toContain('30-day guarantee');
   });
 
   it('the bucket block ignores the bucket', () => {
     expect(U1.bucketMessages('money', 'Tom')).toEqual(U1.bucketMessages(undefined, null));
+  });
+
+  it('"Friend" is a placeholder on both', () => {
+    expect(U1.placeholderNames).toEqual(['Friend']);
+    expect(U2.placeholderNames).toEqual(['Friend']);
+  });
+});
+
+describe('the bracelet she sees is the one she is charged for', () => {
+  const offer = BACKEND_OFFER_CATALOG['twelve-words'];
+
+  it('U1: the quartz photo, words and product', () => {
+    expect(U1.stoneImage).toBe('/products/crackle-quartz-1.jpg');
+    expect(U1.stoneImage).toBe(U2_BRACELET_INFO.crackle.image);
+    expect(U1.priceNoteItem).toBe('your clear quartz bracelet');
+    expect(BACKEND_UPSELLS[offer.upsell1Product!].name).toMatch(/quartz/i);
+  });
+
+  it('U2: the citrine photo, words and product', () => {
+    expect(U2.braceletImage).toMatch(/citrine-wish-bracelet/);
+    expect(U2.shippingLabel).toBe('Citrine Bracelet');
+    expect(BACKEND_UPSELLS[offer.upsell2Product!].name).toMatch(/citrine/i);
+    // `bracelet` is the /fb stone test's own switch, for V1's endpoint only.
+    expect(U2.bracelet).toBeUndefined();
+  });
+
+  it('U2’s typed prices are the server’s, and U1 types none', () => {
+    const { priceCents, downsellCents } = BACKEND_UPSELLS[offer.upsell2Product!];
+    const full = `$${priceCents / 100}`;
+    const down = `$${downsellCents! / 100}`;
+    expect(U2.PRICE[0]).toContain(full);
+    expect(U2.ctaPriceNote).toContain(full);
+    expect(U2.DOWNSELL.join(' ')).toContain(down);
+    expect(U2.downsellPriceNote).toContain(down);
+    expect(u1.strings.filter((s) => /\$\d/.test(s))).toEqual([]);
+  });
+
+  it('nothing from the lava stone or the eight stones is left', () => {
+    expect(every.filter((s) => /\blava\b|volcan|protect|manifest|eight|aventurine|amethyst|tiger|hematite|pyrite|malachite|\bwish/i.test(s))).toEqual([]);
+  });
+
+  it('Path B never mentions the quartz, or her no', () => {
+    expect(b.strings.filter((s) => /quartz|declin|\bboth\b|second bracelet/i.test(s))).toEqual([]);
+    expect(a.strings.some((s) => /quartz/i.test(s))).toBe(true);
+  });
+
+  it('left for the quartz, right for the citrine', () => {
+    expect(u1.strings.some((s) => /left wrist/.test(s))).toBe(true);
+    expect(u1.strings.filter((s) => /right wrist/.test(s))).toEqual([]);
+    expect(b.strings.some((s) => /right wrist/.test(s))).toBe(true);
+    expect(b.strings.filter((s) => /left wrist/.test(s))).toEqual([]);
   });
 });
 
@@ -187,23 +262,41 @@ describe('every string a 14 buyer can be shown', () => {
     expect(every.filter((s) => banned.test(s))).toEqual([]);
   });
 
+  it('no em dash, no capitals for shouting', () => {
+    expect(every.filter((s) => /[—–]/.test(s))).toEqual([]);
+    expect(every.filter((s) => /\b[A-Z]{2,}\b/.test(s))).toEqual([]);
+  });
+
+  // Joel, 2026-12-26: the packers can't, and the capsule isn't mentioned.
+  it('nothing personal in or on the bracelet, and nothing we can’t say ships with it', () => {
+    expect(every.filter((s) => /\bslip\b|\bpaper\b|engrav|inscri|capsule|scroll|\btube\b/i.test(s))).toEqual([]);
+    expect(every.filter((s) => /pouch|\bcard explaining|\bguide\b|\d+ beads|(?:eight|ten|twelve|twenty)\w* beads/i.test(s))).toEqual([]);
+  });
+
+  it('numbers stay hidden, and nothing promises money or health', () => {
+    expect(every.filter((s) => /\bnumbers?\b|\badds? up\b|life path|vowel/i.test(s))).toEqual([]);
+    expect(every.filter((s) => /\bmoney\b|\brich|wealth|abundance|\bluck|\bheal|\bcure/i.test(s))).toEqual([]);
+  });
+
   // Joel, 2026-12-26: the words and the why, never the person.
   it('nothing about who said it, and nothing that says which way the fork went', () => {
     expect(every.filter((s) => /who said|whoever said|whose words|who it was/i.test(s))).toEqual([]);
     expect(every.filter((s) => /to protect you\b|keep you small|kept you small/i.test(s))).toEqual([]);
   });
 
-  it('no detail she gave us: no birth name, no date of birth', () => {
-    expect(every.filter((s) => /birth|born on/i.test(s))).toEqual([]);
+  it('her birth name is mentioned on U2 only, and never her date', () => {
+    expect(u1.strings.filter((s) => /birth|born on/i.test(s))).toEqual([]);
+    expect(every.filter((s) => /birthday|date of birth|born on/i.test(s))).toEqual([]);
   });
 
-  it('no token nothing fills in', () => {
-    expect(every.filter((s) => /\{(?!firstName\}|upsellPrice\})[^}]*\}/.test(s))).toEqual([]);
+  it('no token nothing fills in, and U2 (which has no price token) uses none', () => {
+    expect(every.filter((s) => /\{(?!firstName\}|upsellPrice\}|downsellPrice\})[^}]*\}/.test(s))).toEqual([]);
+    expect([...a.strings, ...b.strings].filter((s) => /\{(?:upsell|downsell)Price\}/.test(s))).toEqual([]);
   });
 
-  it('"tonight" is never about the reading, the words or the twelve', () => {
+  it('nothing says the reading arrives tonight', () => {
     const sentences = every.flatMap((s) => s.split(/(?<=[.!?…])\s+/));
-    expect(sentences.filter((s) => /\btonight\b/i.test(s) && /reading|words|twelve/i.test(s))).toEqual([]);
+    expect(sentences.filter((s) => /\btonight\b/i.test(s) && /reading|arriv|inbox/i.test(s))).toEqual([]);
   });
 
   it('the reading is always "about 24 hours", never within, tomorrow or by morning', () => {
@@ -213,31 +306,31 @@ describe('every string a 14 buyer can be shown', () => {
   });
 
   it('no line says the reading is incomplete or needs the object; both say it stands alone', () => {
-    const wrong = /reading needs|won't work|not enough|incomplete|half the work|only half|complete work/i;
+    const wrong = /reading needs|won't work|not enough|incomplete|half the work|only half|complete work|necessary/i;
     expect(every.filter((s) => wrong.test(s))).toEqual([]);
     expect(U1.GAP[0]).toContain('It needs nothing added to it.');
-    expect(U2.GAP[0]).toContain("doesn't need this or anything else");
+    expect(U1.SOFT_DECLINE[1]).toContain('whole without the bracelet');
+    expect(U2.URGENCY[1]).toContain('whole without this');
   });
 
-  it('both sell the same one thing', () => {
-    expect(U1.SOLUTION[1]).toContain('It keeps the old words out while the new ones settle.');
-    expect(U2.RITUAL_INSTRUCTION[4]).toContain("so the old ones don't get back in that way");
-  });
-
-  it('prices: U2’s downsell types $30, and that is what V1 charges', () => {
-    expect(U2.DOWNSELL[4]).toContain('$30');
-    expect(V1_UPSELL2.DOWNSELL[4]).toContain('$30');
+  it('each hook is said out loud', () => {
+    expect(U1.SOLUTION[1]).toContain('I say your twelve new words over a clear quartz bracelet');
+    expect(U1.SOLUTION[1]).toContain("so you're wearing them");
+    expect(U2.INTRODUCE[1]).toContain('Citrine is the stone for asking.');
+    expect(U2.STONES[1]).toContain('the thing the old words kept you from');
   });
 });
 
-describe('the shared CTAs keep V1’s words for everyone else', () => {
-  it('the downsell line shows once: in the bubble, not repeated above the button', () => {
-    expect(U2.downsellReassurance).toBe('');
-    expect(U2.DOWNSELL.join(' ')).toContain('Same eight stones. Just prepared differently.');
-  });
-
-  it('neither override leaks: V1 sets no reassurance line', () => {
-    expect(V1_UPSELL1.ctaReassurance).toBeUndefined();
-    expect(V1_UPSELL2.downsellReassurance).toBeUndefined();
+describe('none of 14’s card text leaks', () => {
+  it('no other offer, and not V1, sets the fields the shared pages now pass on', () => {
+    const others = Object.entries(BACKEND_UPSELL_PITCH).filter(([key]) => key !== 'twelve-words');
+    expect(others.length).toBeGreaterThan(6);
+    for (const [key, pitch] of [...others, ['v1', { upsell1: V1_UPSELL1, upsell2: V1_UPSELL2 }] as const]) {
+      const { upsell1, upsell2 } = pitch!;
+      expect(upsell1.shippingLabel, key).toBeUndefined();
+      for (const f of ['acceptLabel', 'ctaHeadline', 'ctaPriceNote', 'downsellPriceNote', 'shippingLabel', 'braceletImage'] as const) {
+        expect(upsell2[f], `${key}.${f}`).toBeUndefined();
+      }
+    }
   });
 });

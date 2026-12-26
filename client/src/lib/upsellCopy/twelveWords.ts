@@ -1,123 +1,117 @@
 // Offer 14 — The Twelve Words (twelve cards by Evelyn Cross): the U1 and U2 conversations.
 //
-// Spec: improve-v1/v1-one-time-BEs/docs/14/upsells/14-U1a-opening-beats.md (Protection Ritual)
-//       improve-v1/v1-one-time-BEs/docs/14/upsells/14-U2a-opening-beats.md (Manifestation Bracelet)
+// Spec: improve-v1/v1-one-time-BEs/docs/14/upsells/14-U1a-opening-beats.md (clear crackle quartz)
+//       improve-v1/v1-one-time-BEs/docs/14/upsells/14-U2a-opening-beats.md (citrine)
 // Change the spec first, then this file. twelveWords.test.ts reads both specs, and walks every
 // reachable string.
 //
-// Both upsells sell one line: "Keep the old words out while the new ones settle." U1 is for what
-// other people say about her, U2 for what she says about herself. Each is a ritual Evelyn performs
-// FOR her, and the object carries it. As on 11, bucketMessages is one block for every buyer, and
-// U2 never enters the AI stages.
+// U1: "I say your twelve new words over the quartz, so you're wearing them." Left wrist.
+// U2: "Citrine is the stone for asking, for the thing the old words kept you from." Right wrist.
+// Each is a ritual Evelyn does for her tonight, and the bracelet carries it. Both are 14's OWN
+// products (the catalog's upsell1Product / upsell2Product), so the picture below must stay the
+// picture of the bracelet that product ships.
 //
-// ⛔ Never: who said it · which way the fork went (protect, or keep small) · any hint of the old
-// words or the new ones · that the reading is incomplete or won't work without the object · any
-// detail she gave us, beyond her first name.
+// ⛔ Never: who said it · any hint of the old words or the new ones · that the reading is
+// incomplete or won't work without a bracelet · a slip, writing or anything personal in or on the
+// bracelet, or its capsule (Joel, 2026-12-26: the packers can't) · numbers or numerology.
+// ⛔ U2's Path B never mentions the quartz.
 //
-// ⚠ Timing. "Tonight" is only ever about the stone. The reading is always "about 24 hours".
+// ⚠ Timing. She lays the cards and does both bracelets tonight. The reading REACHES the buyer in
+// "about 24 hours", and nothing says sooner.
 //
 // Verbatim V1 lines are referenced by index, never retyped.
 
+import { U2_BRACELET_INFO } from "@shared/u2Bracelets";
+import citrineBraceletImage from "../../assets/images/citrine-wish-bracelet.jpg";
 import type { Upsell1Copy, Upsell2Chain, Upsell2Copy } from "./types";
 import { V1_UPSELL1, V1_UPSELL2, V1_CHAIN_1, V1_CHAIN_2 } from "./v1";
 import {
   UPSELL_LAVA_INTRO,
   UPSELL_RITUAL,
-  UPSELL_BUCKET_MESSAGES,
   UPSELL_DELIVERY,
-  UPSELL_OFFER,
   UPSELL_SUCCESS,
-  UPSELL_SHIPPING_CONFIRMED,
+  detectQ1Intent,
 } from "@/lib/upsellMessages";
 import {
-  UPSELL2_INTRODUCE,
   UPSELL2_RITUAL_INSTRUCTION,
   UPSELL2_PRICE,
   UPSELL2_DOWNSELL,
   UPSELL2_SUCCESS,
-  UPSELL2_SUCCESS_HAS_SHIPPING,
   UPSELL2_SUCCESS_NEEDS_SHIPPING,
-  UPSELL2_SHIPPING_CONFIRMED,
 } from "@/lib/upsell2Messages";
 
 // ============================================================================
-// U1 — the Protection Ritual, for what other people say (14-U1a).
+// U1: the New Words Ritual + clear crackle quartz bracelet (14-U1a).
 // ============================================================================
 
 const TW_CONFIRMATION = [
-  "It's done, {firstName}. I'll lay your twelve and write the words out myself, and your reading will be with you in about 24 hours.",
+  "It's done, {firstName}. I'll lay your twelve cards tonight. Your reading will be with you in about 24 hours.",
   "You've nothing to do for that. Don't call around the family, and don't sit up trying to guess it.",
   "Before I let you go, there's one thing I'd like to do for you myself, dear.",
 ];
 
 const TW_GAP = [
-  "Your reading does its own job. You'll have what was said, why it was said, and the twelve words that replace it. It needs nothing added to it.",
-  "But think how long you've had the old words, {firstName}. You've had them for years. The new ones will be a day old.",
-  "When you put a young plant out, you put a bit of netting around it for the first few weeks. There's nothing wrong with the plant.",
+  "Your reading is whole as it is. You'll have what was said, why it was said, and the twelve words that replace it. It needs nothing added to it.",
+  "But think how long you've had the old words, {firstName}. They've had years.",
+  "They go everywhere you go. Your new ones will be a day old.",
 ];
 
 const TW_RISK = [
-  "I told you it's about to be said again. Somebody new will say it, somebody fond of you, with a smile.",
-  "You'll know it when you hear it, because you'll have it written down.",
-  "But people who've known you for years have their little sayings about you, and they won't stop because you've had a reading.",
-  "On a good day you'll hear one and think nothing of it.",
-  "Then you'll hear one when you're worn out, {firstName}, and you'll start to go along with it out of habit.",
-  "That's what I'd like to keep off you for the first few weeks.",
+  "You know that open door I wrote to you about. The old words have been on the step with you every time.",
+  "The new ones haven't been there once.",
+  "So the next time a door opens, {firstName}, I'd like you to have the new ones on you.",
 ];
 
 const TW_QUESTION_1 =
-  "Tell me honestly, {firstName}. Has somebody ever said a small thing about you, with a smile, and it was still going around your head days later?";
+  "Have you ever wanted to say yes to something, and heard yourself say \"let me think about it\"?";
 
+// ⚠ The hook reads her branch from the WORDS (detectQ1Intent), not the value. The test proves
+// each reply lands on its own branch.
 const TW_QUESTION_1_REPLIES = [
-  { text: "Yes, that's happened to me", value: "yes" },
-  { text: "I think so, yes", value: "maybe" },
+  { text: "Yes, often", value: "yes" },
+  { text: "Sometimes", value: "maybe" },
   { text: "I'm not sure", value: "unsure" },
 ];
 
 const TW_AFTER_Q1: Record<string, string[]> = {
   yes: [
-    "Then you know how it goes.",
-    "It didn't sound like much when it was said. It was afterwards you found you were still carrying it about.",
-    "I'd rather the next one didn't get that far.",
+    "I thought so. That's the old words, getting in first.",
+    "Next time, I'd like the new ones to be right there with you.",
   ],
   maybe: [
-    "Most women only notice afterwards.",
-    "You're doing the dishes, or driving home, and there it is again.",
-    "I'd rather the next one didn't get that far.",
+    "That's how it goes. It isn't every time. It's mostly when it's something you want.",
+    "That's when I'd like the new ones right there with you.",
   ],
   unsure: [
-    "That's all right. They're easy to miss, because they're usually said kindly.",
-    "You'll hear them sooner once you've got your twelve words in front of you.",
-    "I'd still like something standing guard while you get used to it.",
+    "That's all right, dear. It's over so fast that hardly anybody catches it.",
+    "You don't have to catch it. Let me do my part.",
   ],
   default: [
-    "You know the kind of thing I mean. It's small, and it's said with a smile.",
-    "Let me keep those off you for a while.",
+    "It's a small thing when it happens, and it's over in a second.",
+    "Let me do my part, dear.",
   ],
 };
 
 const TW_SOLUTION = [
-  "So there's one more piece of work I do alongside a reading like yours. A Protection Ritual.",
-  "I do it for you, {firstName}. It keeps the old words out while the new ones settle. It starts the night I do the work, so your stone doesn't have to reach you first.",
-  "And I put it into something you can wear, so it's on you when you're out among people.",
+  "So here's what I'd like to do for you tonight. I call it the New Words Ritual.",
+  "I say your twelve new words over a clear quartz bracelet, out loud. Then I send it to you, so you're wearing them.",
+  "I do all the work. You only put it on.",
 ];
 
-const TW_LAVA_INTRO = [
-  UPSELL_LAVA_INTRO[0],
+// LAVA_INTRO keeps its engine name but holds the quartz. The cracks: fbU2Crackle.ts's STONES.
+const TW_QUARTZ_INTRO = [
+  "For this I use clear quartz.",
   UPSELL_LAVA_INTRO[1],
-  UPSELL_LAVA_INTRO[2],
-  "When a volcano erupts, the old ground goes and new ground is left behind. New ground wants a little while before you walk on it.",
-  "The stone is porous, full of tiny holes. What's said at you goes into the stone before it gets to you.",
+  "Clear quartz is the stone that holds what's said to it. That's all I need it to do.",
+  "You'll see fine cracks inside every bead. They're how this quartz is made, and they catch the light.",
 ];
 
 const TW_RITUAL = [
   UPSELL_RITUAL[0],
-  "Tonight, between 2 and 4am, when the house is quiet, I'll begin.",
+  "Tonight, when the house is quiet, I'll lay your twelve cards and write out your new words.",
   UPSELL_RITUAL[2],
-  "I'll call you forward by your three cards. The Sun, Strength and Justice are more than enough to find you by.",
-  UPSELL_RITUAL[4],
-  "I'll circle your stone with sage smoke seven times. Each time around I tell it out loud what it's for: to keep out what was said behind your back.",
-  UPSELL_RITUAL[6],
+  "I'll pass the quartz through sage smoke, so there's nothing on it from before you.",
+  "Then I'll call you forward by your name, and I'll say your twelve new words over it. Out loud, and slowly, from the first to the last.",
   UPSELL_RITUAL[7],
 ];
 
@@ -127,52 +121,51 @@ const TW_FEEL = [
   "Others feel nothing at all, and the work's done just the same.",
 ];
 
-// One block for everyone. Keeps V1's left-wrist line because DELIVERY and U2 lean on it.
-const TW_STONE_BLOCK = [
-  "Once your stone is charged, it keeps watch over what's said to you.",
-  UPSELL_BUCKET_MESSAGES.love[1],
-  "The left side takes things in. Every \"that's just how she is\", every little joke at the table, comes in on that side first.",
-  "The stone takes the weight of it before it gets to you. You'll still hear every word, {firstName}. It won't settle, that's all.",
-  "It doesn't do your reading's job. Your reading gives you the new words. The stone stands on your left while they settle.",
+// One block for everyone. V1's own left-wrist line has a dash and capitals, so it's rewritten.
+const TW_WRIST_BLOCK = [
+  "Wear it on your left wrist, {firstName}. Always the left.",
+  "The left is the side that takes things in. The old words came in on that side.",
+  "So that's where I'd like your new ones.",
 ];
 
 const TW_DELIVERY = [
   UPSELL_DELIVERY[0],
-  UPSELL_DELIVERY[1],
-  UPSELL_DELIVERY[2],
-  UPSELL_DELIVERY[3],
-  "The protection holds strong for at least 30 days, longer for most people. That's time enough for twelve new words to feel like yours.",
+  "When it comes, put it on. That's your whole part.",
 ];
 
 const TW_OFFER = [
-  UPSELL_OFFER[0],
-  UPSELL_OFFER[1],
-  "If you were at my table I'd tell you to have both. The reading gives you the new words. The stone keeps the old ones out while they settle.",
-  "Shall I do your stone tonight?",
+  "The New Words Ritual is {upsellPrice}, {firstName}.",
+  "That includes your clear quartz bracelet, shipped straight to your door.",
+  "You'll have your twelve new words in your reading either way. This is so you're wearing them as well.",
+  "Shall I say them over your quartz tonight?",
 ];
 
+// Same ritual, same bracelet, lower price: nothing is taken away, as 12's U1 downsell.
+const TW_U1_DOWNSELL = [
+  UPSELL2_DOWNSELL[0],
+  "I don't want the price to be what stops you.",
+  "It's the same ritual tonight and the same quartz bracelet, sent to you the same way. Nothing's left out.",
+  "I'll do it for {downsellPrice} instead.",
+];
+
+// Nothing in it names a price, so the downsell's accept plays the same lines.
 const TW_U1_SUCCESS = [
   UPSELL_SUCCESS[0],
-  "Your reading and your stone are both booked now.",
-  "I'll do your stone tonight. Your reading still comes in about 24 hours.",
-  UPSELL_SUCCESS[3],
+  "I'll say your new words over your quartz tonight.",
+  "Your clear quartz bracelet will ship within 48 hours.",
   UPSELL_SUCCESS[4],
 ];
 
 const TW_U1_SHIPPING_CONFIRMED = [
-  UPSELL_SHIPPING_CONFIRMED[0],
-  UPSELL_SHIPPING_CONFIRMED[1],
-  UPSELL_SHIPPING_CONFIRMED[2],
-  "If you feel warmth tonight, or your dreams run vivid, that's me.",
+  "Perfect. Your quartz goes in the mail once the ritual's done, {firstName}.",
+  "When it comes, put it on your left wrist. That's all you do.",
   "Watch your inbox. Your reading arrives in about 24 hours.",
-  "Thank you for letting me do this, {firstName}.",
-  "Read it when it comes, dear. Don't wait for the stone.",
+  "Read it when it comes, dear. Don't wait for the bracelet.",
 ];
 
 const TW_U1_SOFT_DECLINE = [
   "I understand, {firstName}. That's your call.",
-  "Your reading's whole without the stone. You'll have everything I promised you.",
-  "If somebody says a little something about you this week, don't agree with it. That's all you need to remember.",
+  "Your reading's whole without the bracelet. You'll have everything I promised you.",
   "For now, watch your inbox. Your reading arrives in about 24 hours.",
   "Take care of yourself, dear. And no calling around the family.",
 ];
@@ -186,7 +179,7 @@ export const TWELVE_WORDS_UPSELL1: Upsell1Copy = {
   QUESTION_1_REPLIES: TW_QUESTION_1_REPLIES,
   AFTER_Q1: TW_AFTER_Q1,
   SOLUTION: TW_SOLUTION,
-  LAVA_INTRO: TW_LAVA_INTRO,
+  LAVA_INTRO: TW_QUARTZ_INTRO,
   RITUAL: TW_RITUAL,
   FEEL: TW_FEEL,
   DELIVERY: TW_DELIVERY,
@@ -194,127 +187,132 @@ export const TWELVE_WORDS_UPSELL1: Upsell1Copy = {
   SUCCESS: TW_U1_SUCCESS,
   SHIPPING_CONFIRMED: TW_U1_SHIPPING_CONFIRMED,
   SOFT_DECLINE: TW_U1_SOFT_DECLINE,
-  // Universal — ignores bucket + personName, always the same block.
-  bucketMessages: () => TW_STONE_BLOCK,
-  // Routes around V1's questions 2 and 3, as 11 does: their answers talk about her "energy".
+  // Universal: ignores bucket + personName, always the same block.
+  bucketMessages: () => TW_WRIST_BLOCK,
+  // One question is enough here, so V1's questions 2 and 3 are routed around.
   chain: { ...V1_CHAIN_1, LAVA_INTRO: "RITUAL", FEEL: "BUCKET" },
   pauses: { RITUAL: "I'm listening", BUCKET: "Tell me" },
-  acceptLabel: "Yes, keep the old words out",
+  acceptLabel: "Yes, say them over my quartz",
   ctaReassurance: "Take your time.",
+  priceNoteItem: "your clear quartz bracelet",
+  DOWNSELL: TW_U1_DOWNSELL,
+  downsellAcceptLabel: "Yes, do it for {downsellPrice}",
+  downsellDeclineLabel: "No thanks, just my reading",
+  downsellReassurance: "", // empty: the bubble above already says it's the same
+  // The same photo /fb's crackle arm shows, from the one place that names it.
+  stoneImage: U2_BRACELET_INFO.crackle.image,
+  shippingLabel: "Clear Quartz Bracelet",
   placeholderNames: ["Friend"],
 };
 
 // ============================================================================
-// U2 — the Manifestation Bracelet, for what she says about herself (14-U2a).
+// U2: the citrine bracelet (14-U2a).
 // ============================================================================
 
 const TW_PATH_A_OPEN = [
-  "{firstName}... both are booked. Your reading and your stone.",
-  "Your stone goes on my altar tonight. Your reading will be with you in about 24 hours.",
-  "One more thing while I've got you. The stone minds what other people say about you.",
-  "This is about what you say, {firstName}.",
-  "\"Oh, don't mind me.\" \"That's just me.\" You've said things like that for so long you don't hear them any more.",
-  "That's the other way the old words get in. You let them in yourself, to be polite.",
+  "{firstName}... both are booked. Your reading and your quartz.",
+  "Now I'm about to offer you a second bracelet, so let me tell you straight away what's different.",
+  "Your quartz is for the words you've been given. This one is for something you want.",
 ];
 
+// ⛔ No quartz here, and nothing about declining: a buyer whose card needed Stripe's own page paid
+// for the quartz and still lands on Path B.
 const TW_PATH_B_OPEN = [
-  "{firstName}... the stone's your call, and I'll leave it there. Your reading will be with you in about 24 hours either way.",
-  "But before I lay your twelve, there's one card I want to say a bit more about.",
-  "The Sun. Look at the child on that horse, arms flung out wide. Nobody's told that child what she's like yet, so she isn't saying sorry for any of it.",
-  "Now listen to yourself for a day, {firstName}. \"Oh, don't mind me.\" \"That's just me.\" You've said things like that for so long you don't hear them any more.",
-  "That's one way the old words get in. You let them in yourself, to be polite.",
+  "{firstName}... your reading will be with you in about 24 hours, and it's whole just as it is.",
+  "Before I go and lay your cards, there's one thing in my letter I'd like to say a bit more about.",
+  "It's about something you want.",
 ];
 
 const TW_U2_GAP = [
-  "Your reading gives you twelve new words. That part's settled, and it doesn't need this or anything else.",
-  "But new words settle by being used, {firstName}. The more you say them, the less room there is for the old ones.",
-  "So I'd like them on you, where you'll see them.",
+  "There's something you used to ask for, and one day you stopped bringing it up.",
+  "Somebody close to you could still say what it was. \"You always used to talk about that,\" they'd tell you.",
+  "You didn't stop wanting it, {firstName}. The old words got in the way of the asking.",
 ];
+
+const TW_U2_QUESTION_1 = "Is there something you've wanted for a long time and don't mention any more?";
+
+const TW_U2_QUESTION_1_REPLIES = [
+  { text: "Yes, there is", value: "yes" },
+  { text: "Maybe there is", value: "maybe" },
+  { text: "I'm not sure", value: "unsure" },
+];
+
+const TW_U2_AFTER_Q1: Record<string, string[]> = {
+  yes: ["Then you know the thing I mean. You don't have to tell me what it is."],
+  maybe: ["Whatever came to mind just now, that's likely the one. You don't have to tell me."],
+  unsure: ["That's all right, dear. You don't need to know it tonight. It's in your reading."],
+  default: ["You don't have to tell me what it is, dear. It's in your reading."],
+};
 
 const TW_INTRODUCE = [
-  UPSELL2_INTRODUCE[0],
-  "It isn't to guard you, and it isn't to pull anybody to you. It's for what goes out from you.",
-  "Eight stones on one bracelet, and each one has its own job.",
-  "I call it a Manifestation Bracelet, and I only offer it to women who've got new words coming.",
-  "You have, {firstName}. I'm writing yours.",
+  "I'd like you to start asking again, and I have a bracelet for exactly that.",
+  "It's citrine. Citrine is the stone for asking.",
+  "Traders have carried it for centuries, and asking is what a trader does all day.",
 ];
 
-const TW_STONES = [
-  "Eight stones, {firstName}. Each one helps the new words along in its own way.",
-  "Green Aventurine — the luck stone. This one opens doors. New connections. Unexpected opportunities. The good things you talked yourself out of before anybody else could.",
-  "Citrine — the merchant's stone. Traders have carried it for centuries. It's for the feeling that you deserve what's coming to you.",
-  "Amethyst — your intuition amplifier. It helps you catch the old words while they're still on the tip of your tongue.",
-  "Tiger's Eye — the stone of bold action. It goes to work on the moments when you'd normally hang back, and it gets you to say yes.",
-  "And four more working together. Clear Quartz, Hematite, Pyrite and Malachite. They hold the rest steady while something new takes.",
-  "Eight stones, all charged while your twelve are on my table.",
+const TW_CITRINE_WORK = [
+  "Your birth name tells me what to set it to. You've already given me that, so there's nothing else I need.",
+  "Tonight I'll hold the citrine, say your birth name, and set it to the thing the old words kept you from.",
 ];
 
 const TW_RITUAL_INSTRUCTION = [
   UPSELL2_RITUAL_INSTRUCTION[0],
-  "Your right side is the side that reaches out. Every hand you shake, every door you knock on, every time you say what you'd like.",
-  "When your twelve new words are written, I read them over the stones, out loud, once for each stone.",
-  "So when you catch sight of it on your wrist, you'll know what it's carrying.",
-  "It won't change what other people say, {firstName}. I'm not going to pretend it does. It keeps your own words going out, so the old ones don't get back in that way.",
+  "That's the hand you reach out with. It's the one that goes up when somebody says, \"Who'd like to?\"",
+  "The citrine won't do the asking for you. It goes with your hand when you do.",
 ];
 
 const TW_RITUAL_PATH_A_EXTRA =
-  "And with your lava stone on your left for what comes IN, and the bracelet on your right for what goes OUT, the old words haven't got a way back.";
+  "So that's your quartz on the left, for what you take in. And your citrine on the right, for what you ask for.";
 
 const TW_WHAT_RECEIVE = [
-  "I do the charging while your twelve are on my table. By the time the bracelet reaches you, it's done.",
-  "You'll also get a short guide. It's a 3-minute ritual for the mornings, and it's simple.",
-  "What you'll likely notice first is small. You'll start to say \"don't mind me\", and you'll stop halfway.",
+  "I do the work tonight, and it ships to you within 48 hours. You only put it on.",
 ];
 
+// ⚠ $47 here and in the buy card, and $30 in the downsell, are typed: the U2 engine has no price
+// token. twelveWords.test.ts holds them to the server's prices.
 const TW_PRICE = [
-  UPSELL2_PRICE[0],
-  "There's a 30-day guarantee. If you don't feel the difference in yourself, every penny back.",
+  "Your citrine bracelet, set to you tonight, is $47, {firstName}. Shipped straight to you.",
+  // V1's guarantee. "Same" needs an earlier mention, and 14 has none.
+  UPSELL2_PRICE[1].replace(/^Same /, "There's a "),
 ];
 
 const TW_URGENCY = [
-  "I can only charge the stones while your twelve are on my table, {firstName}. Once your reading's sent, that's done.",
-  "You get your twelve new words either way, bracelet or no bracelet.",
-  "But if you'd like them on your right wrist as well... this is the moment.",
+  "Tonight's the night to do it, because I'll have your birth name in front of me.",
+  "Your reading comes either way, and it's whole without this.",
+  "Shall I set your citrine tonight, dear?",
 ];
 
-// ⚠ [4] types $30, which must match the engine's bracelet downsell.
-const TW_DOWNSELL = [
+const TW_U2_DOWNSELL = [
   UPSELL2_DOWNSELL[0],
-  UPSELL2_DOWNSELL[1],
-  "I have a bracelet that's already been cleansed and prepared. It just hasn't been charged to anyone yet. It won't carry your words the way a fresh one would...",
-  "But I can still read them over it once before it goes in the mail. The stones do their work on their own.",
-  "I can send it to you for $30 instead. Same eight stones. Just prepared differently.",
-  UPSELL2_DOWNSELL[5],
+  "I'd still like you to have it, so let me make it easier.",
+  "It's the same citrine bracelet, set to you tonight and sent the same way. Nothing's left out.",
+  "I'll do it for $30 instead.",
 ];
 
-const TW_SUCCESS_MIDDLE = [
-  "I'll do your Manifestation Bracelet while your twelve are on my table.",
-  "Eight stones, with your new words read over them.",
-];
+const TW_SET_TONIGHT = "I'll set your citrine tonight.";
 
 const TW_U2_SHIPPING_CONFIRMED = [
-  UPSELL2_SHIPPING_CONFIRMED[0],
-  UPSELL2_SHIPPING_CONFIRMED[1],
-  UPSELL2_SHIPPING_CONFIRMED[2],
+  "Perfect. Your citrine goes in the mail once it's set, {firstName}.",
+  "When it comes, put it on your right wrist. That's all you do.",
   "Watch your inbox. Your reading arrives in about 24 hours.",
-  "Thank you for letting me do this, {firstName}.",
   "Read it the day it comes, dear. Don't wait for the bracelet.",
 ];
 
 const TW_U2_SOFT_DECLINE = [
-  "I understand, {firstName}. Your reading does its job with or without it.",
-  "When your new words come, read them out loud. I ask everyone to.",
+  "I understand, {firstName}. That's your call.",
+  "Your reading has everything I promised you, and it's whole without this.",
   "Watch your inbox. Your reading arrives in about 24 hours.",
-  "Take care, dear. I'll get back to your cards.",
+  "Take care, dear. I'll go and get your cards.",
 ];
 
-// Skips the AI stages (they need a bucket 14 doesn't have), the three shared questions, and the
-// social proof, as 12 does.
+// Skips the AI stages (they need a bucket 14 doesn't have), V1's questions 2 and 3, and the social
+// proof (those stories are about the Manifestation Bracelet).
 const TW_CHAIN_2: Upsell2Chain = {
   ...V1_CHAIN_2,
   PATH_A_OPEN: "GAP",
   PATH_B_OPEN: "GAP",
-  GAP: "INTRODUCE",
+  GAP: "QUESTION_1",
+  AFTER_Q1: "INTRODUCE",
   STONES: "RITUAL_INSTRUCTION",
   WHAT_RECEIVE: "PRICE",
 };
@@ -324,31 +322,44 @@ export const TWELVE_WORDS_UPSELL2: Upsell2Copy = {
   PATH_A_OPEN: TW_PATH_A_OPEN,
   PATH_B_OPEN: TW_PATH_B_OPEN,
   GAP: TW_U2_GAP,
+  QUESTION_1: TW_U2_QUESTION_1,
+  QUESTION_1_REPLIES: TW_U2_QUESTION_1_REPLIES,
+  AFTER_Q1: TW_U2_AFTER_Q1,
+  // U1's matcher: its branches are yes / maybe / unsure, and U2's own has no "unsure".
+  detectIntent: { q1: detectQ1Intent },
   INTRODUCE: TW_INTRODUCE,
-  STONES: TW_STONES,
+  STONES: TW_CITRINE_WORK,
   RITUAL_INSTRUCTION: TW_RITUAL_INSTRUCTION,
   RITUAL_PATH_A_EXTRA: TW_RITUAL_PATH_A_EXTRA,
   WHAT_RECEIVE: TW_WHAT_RECEIVE,
   PRICE: TW_PRICE,
   URGENCY: TW_URGENCY,
-  DOWNSELL: TW_DOWNSELL,
-  SUCCESS: [UPSELL2_SUCCESS[0], ...TW_SUCCESS_MIDDLE, UPSELL2_SUCCESS[3]],
+  DOWNSELL: TW_U2_DOWNSELL,
+  SUCCESS: [UPSELL2_SUCCESS[0], TW_SET_TONIGHT, UPSELL2_SUCCESS[3]],
+  // Only Path A has an address (14 is digital), so it's the quartz's.
   SUCCESS_HAS_SHIPPING: [
-    UPSELL2_SUCCESS_HAS_SHIPPING[0],
-    ...TW_SUCCESS_MIDDLE,
-    UPSELL2_SUCCESS_HAS_SHIPPING[3],
+    UPSELL2_SUCCESS[0],
+    TW_SET_TONIGHT,
+    "It will ship within 48 hours, to the same address as your quartz.",
   ],
   SUCCESS_NEEDS_SHIPPING: [
-    UPSELL2_SUCCESS_NEEDS_SHIPPING[0],
-    ...TW_SUCCESS_MIDDLE,
-    UPSELL2_SUCCESS_NEEDS_SHIPPING[3],
+    UPSELL2_SUCCESS[0],
+    TW_SET_TONIGHT,
+    UPSELL2_SUCCESS[3],
     UPSELL2_SUCCESS_NEEDS_SHIPPING[4],
   ],
   SHIPPING_CONFIRMED: TW_U2_SHIPPING_CONFIRMED,
   SOFT_DECLINE: TW_U2_SOFT_DECLINE,
   chain: TW_CHAIN_2,
-  pauses: { GAP: "Go on", STONES: "I'm listening", WHAT_RECEIVE: "Tell me" },
-  downsellDeclineLabel: "No thanks, just my reading",
-  downsellReassurance: "", // empty: the bubble above already says it, so no line shows
+  pauses: { STONES: "I'm listening" },
+  acceptLabel: "Yes, set my citrine tonight",
+  ctaHeadline: "Citrine, the stone for asking.",
+  ctaPriceNote: "$47 includes your citrine bracelet + free shipping",
+  downsellPriceNote: "$30 includes your citrine bracelet + free shipping",
+  downsellDeclineLabel: "No thanks, not this one",
+  downsellReassurance: "", // empty: the bubble above already says it's the same
+  // The operator's own citrine photo, which 12 shows for the same bracelet.
+  braceletImage: citrineBraceletImage,
+  shippingLabel: "Citrine Bracelet",
   placeholderNames: ["Friend"],
 };

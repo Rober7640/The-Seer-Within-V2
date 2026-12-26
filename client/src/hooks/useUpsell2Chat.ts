@@ -35,6 +35,7 @@ import {
   type Upsell2Copy,
 } from "@/lib/backendOffers";
 import { reusableUpsellShipping } from "@/lib/upsellShipping";
+import { upsell2BackendProduct, upsell2PhProduct } from "@/lib/upsell2Product";
 import { backendOfferFunnel, currentFunnel, getPostHogFunnel, isTwinFlameOffer } from "@/lib/funnel";
 import type { BackendOfferKey } from "@shared/backendOffers";
 import { track as trackPH } from "@/lib/posthog";
@@ -81,6 +82,8 @@ interface UserData {
   upsellPurchased: boolean;
   hasShipping: boolean;
   shipping: ShippingAddress | null;
+  // 14's own U2 product. Absent for every other offer and for V1.
+  upsell2Product?: string;
 }
 
 interface UseUpsell2ChatProps {
@@ -149,6 +152,10 @@ export function useUpsell2Chat({
   const braceletProps = braceletBody;
   // The photo after INTRODUCE: the stone's own, else the page's (today's eight-stone photo).
   const introImage = copy.braceletImage ?? braceletImage;
+  // The backend product this page charges, and its PostHog name. `be_bracelet` /
+  // `manifestation_bracelet` unless the offer has its own U2 product (14).
+  const beProduct = upsell2BackendProduct(userData);
+  const phProduct = upsell2PhProduct(userData);
 
   // "Friend" is the placeholder /api/upsell/user-data stamps when checkout
   // carried no name — every offer-02 order. "dear" is the better fallback.
@@ -506,7 +513,7 @@ export function useUpsell2Chat({
       // Belief lane for the tab (/fb?lane=<id>); empty for every other funnel.
       ...laneEventProps(),
       step: "upsell2",
-      product: "manifestation_bracelet",
+      product: phProduct,
       ...braceletProps,
       // U2 has two prices ($47 full / $30 downsell) that were previously
       // indistinguishable on this event. The downsell accept fired nothing at all.
@@ -530,7 +537,7 @@ export function useUpsell2Chat({
               ? {
                   checkoutSessionId: sessionId,
                   email: userData.email,
-                  product: "be_bracelet",
+                  product: beProduct,
                   tier: "full",
                 }
               : {
@@ -596,13 +603,13 @@ export function useUpsell2Chat({
           // Belief lane for the tab (/fb?lane=<id>); empty for every other funnel.
           ...laneEventProps(),
           step: "upsell2",
-          product: "be_bracelet",
+          product: beProduct,
         });
         await sendBotMessage(t("Let me set up a secure payment page for you..."));
         const fallbackResponse = await fetch("/api/backend/upsell/fallback-checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ checkoutSessionId: sessionId, email: userData.email, product: "be_bracelet" }),
+          body: JSON.stringify({ checkoutSessionId: sessionId, email: userData.email, product: beProduct }),
         });
         const { url } = await fallbackResponse.json().catch(() => ({}) as { url?: string });
         if (url) {
@@ -671,6 +678,8 @@ export function useUpsell2Chat({
     backendOverride,
     offer,
     braceletBody,
+    beProduct,
+    phProduct,
   ]);
 
   const handleDecline = useCallback(async () => {
@@ -687,7 +696,7 @@ export function useUpsell2Chat({
         // Belief lane for the tab (/fb?lane=<id>); empty for every other funnel.
         ...laneEventProps(),
         step: "upsell2",
-        product: "manifestation_bracelet",
+        product: phProduct,
         ...braceletProps,
         price_tier: "full",
         sign: tarot?.deck,
@@ -695,7 +704,7 @@ export function useUpsell2Chat({
       });
       await processStage("DECLINED");
     }
-  }, [addUserMessage, processStage, objectionCount, braceletProps]);
+  }, [addUserMessage, processStage, objectionCount, braceletProps, phProduct]);
 
   const handleDownsellAccept = useCallback(async () => {
     if (!sessionId || !userData) return;
@@ -713,7 +722,7 @@ export function useUpsell2Chat({
       // Belief lane for the tab (/fb?lane=<id>); empty for every other funnel.
       ...laneEventProps(),
       step: "upsell2",
-      product: "manifestation_bracelet",
+      product: phProduct,
       ...braceletProps,
       price_tier: "downsell",
       sign: tarot?.deck,
@@ -734,7 +743,7 @@ export function useUpsell2Chat({
               ? {
                   checkoutSessionId: sessionId,
                   email: userData.email,
-                  product: "be_bracelet",
+                  product: beProduct,
                   tier: "downsell",
                 }
               : {
@@ -797,14 +806,14 @@ export function useUpsell2Chat({
           // Belief lane for the tab (/fb?lane=<id>); empty for every other funnel.
           ...laneEventProps(),
           step: "upsell2",
-          product: "be_bracelet",
+          product: beProduct,
           price_tier: "downsell",
         });
         await sendBotMessage(t("Let me set up a secure payment page for you..."));
         const fallbackResponse = await fetch("/api/backend/upsell/fallback-checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ checkoutSessionId: sessionId, email: userData.email, product: "be_bracelet", tier: "downsell" }),
+          body: JSON.stringify({ checkoutSessionId: sessionId, email: userData.email, product: beProduct, tier: "downsell" }),
         });
         const { url } = await fallbackResponse.json().catch(() => ({}) as { url?: string });
         if (url) {
@@ -870,6 +879,8 @@ export function useUpsell2Chat({
     backendOverride,
     offer,
     braceletBody,
+    beProduct,
+    phProduct,
   ]);
 
   const handleDownsellDecline = useCallback(async () => {
@@ -883,14 +894,14 @@ export function useUpsell2Chat({
       // Belief lane for the tab (/fb?lane=<id>); empty for every other funnel.
       ...laneEventProps(),
       step: "upsell2",
-      product: "manifestation_bracelet",
+      product: phProduct,
       ...braceletProps,
       price_tier: "downsell",
       sign: tarot?.deck,
       ...(tarot ?? {}),
     });
     await processStage("DECLINED");
-  }, [addUserMessage, processStage, braceletProps]);
+  }, [addUserMessage, processStage, braceletProps, phProduct]);
 
   const handleShippingSubmit = useCallback(
     async (address: ShippingAddress) => {

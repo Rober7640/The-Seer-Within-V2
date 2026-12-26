@@ -25,18 +25,18 @@ const LUCKY_USER = { upsell1Product: 'be_citrine_wish_ritual', upsell1DownsellCe
 const OTHER_USER = {};
 
 describe('off unless all three are there', () => {
-  it("V1's own copy has no DOWNSELL, and no copy but 12's sets one", () => {
+  it("V1's own copy has no DOWNSELL, and no copy but 12's and 14's sets one", () => {
     expect(V1_UPSELL1.DOWNSELL).toBeUndefined();
     for (const [offer, pitch] of Object.entries(BACKEND_UPSELL_PITCH)) {
-      if (offer === 'lucky-numbers') continue;
+      if (offer === 'lucky-numbers' || offer === 'twelve-words') continue;
       expect(pitch?.upsell1.DOWNSELL, offer).toBeUndefined();
       expect(pitch?.upsell1.stoneImage, offer).toBeUndefined();
     }
   });
 
-  it('every offer but 12 stays off, even if the server sent the keys', () => {
+  it('every offer but 12 and 14 stays off, even if the server sent the keys', () => {
     for (const [offer, pitch] of Object.entries(BACKEND_UPSELL_PITCH)) {
-      if (offer === 'lucky-numbers') continue;
+      if (offer === 'lucky-numbers' || offer === 'twelve-words') continue;
       expect(upsell1DownsellOn(pitch!.upsell1, LUCKY_USER), offer).toBe(false);
       expect(upsell1DownsellOn(pitch!.upsell1, OTHER_USER), offer).toBe(false);
     }
@@ -124,11 +124,13 @@ describe('the shared buttons keep their old words by default', () => {
     expect(down).toMatch(/priceNote = (?:t\()?['"]\$30\ includes\ bracelet\ \+\ free\ shipping['"]/);  // t() wrapper allowed: same words
   });
 
-  it("OffersUpsell2 (U2) passes neither new prop, so U2's button is unchanged everywhere", () => {
+  // The small print comes from the copy since 14, and undefined still means the shared text.
+  // twelveWords.test.ts proves no other offer sets downsellPriceNote.
+  it("OffersUpsell2 (U2) passes no accept label, and only the copy's own small print", () => {
     const u2 = file('../pages/offers/OffersUpsell2.tsx');
     const tag = u2.slice(u2.indexOf('<Upsell2DownsellCTA'), u2.indexOf('/>', u2.indexOf('<Upsell2DownsellCTA')));
     expect(tag).not.toContain('acceptLabel');
-    expect(tag).not.toContain('priceNote');
+    expect(tag).toContain('priceNote={downsellPriceNote}');
   });
 
   it('the backend U1 page opens its footer for the downsell button (the walk found it hidden)', () => {

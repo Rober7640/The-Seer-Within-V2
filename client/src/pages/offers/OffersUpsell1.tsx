@@ -316,7 +316,7 @@ export default function OffersUpsell1() {
                 <div className="max-w-[70%] rounded-2xl overflow-hidden shadow-lg border border-purple-200/30">
                   <img
                     src={msg.content}
-                    alt="Volcanic lava stone bracelet"
+                    alt={copy?.shippingLabel ?? "Volcanic lava stone bracelet"}
                     className="w-full h-auto"
                   />
                 </div>
@@ -436,6 +436,7 @@ export default function OffersUpsell1() {
           <div className="max-w-lg mx-auto p-4">
             <ShippingForm
               defaultName={userData?.firstName || ""}
+              productLabel={copy?.shippingLabel}
               countries={STRIPE_CHECKOUT_SHIPPING_COUNTRIES}
               onSubmit={handleShippingSubmit}
             />
