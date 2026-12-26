@@ -19,7 +19,7 @@
 | 3 | **They're Out** | 350-450 | "They're out, all twelve." The whole old sentence. The why in two lines. The act, cut to its core |
 | 4 | **What Should Have Been Said** | 900-1,200 | **The product.** The longest section by far. Ends on the new twelve |
 | 5 | *(end of 4)* | 40-60 | She stands up and reads the new twelve out loud |
-| 6 | **Before I Put the Cards Away** | 450-560 | "Is it too late for me?" · the limit · 7 days, 30 days, 3 months · 4 signs · three things to do · the picture, changed |
+| 6 | **Before I Put the Cards Away** | 450-560 | "Is it too late for me?" · the limit · 7 days, 30 days, 3 months · 3 signs · two things to do · the picture, changed |
 | | **Total** | 3,700-4,200 | All four passages in |
 
 Light headings over the cards: *How the words got in* (1-3) · *Why it was said* (4-6) · *What they've stood in front of* (7-9) · *How they lose their hold* (10-12).
@@ -133,10 +133,20 @@ The match lines in `14-P4-passages.md` go in front of the passage, in its paragr
 4. **Few clever last lines.** Four cards at most.
 5. **Keep the resistance and the pause** in the act, however short it gets.
 6. **Read the passages for clashes** with your idea of her. Soften your line, never the passage. (05: she's frightened on first days too, and goes in anyway.)
-7. **No quiz at the end.** Signs are described, not scored. Three jobs, no more.
+7. **No quiz at the end.** Signs are described, not scored. Three signs, two jobs, no more.
 8. **Few comparisons.** She counted them.
 9. **Don't take it back.** "I can only do this in a picture" let the air out. The honest limit is about what's ahead, or about the step only she can take.
 10. **Say how it joins up with the sales letter:** she gets as far as the step and turns around.
+
+## From blind read 2 (this shape A vs the question shape B, order swapped)
+
+A won: clear 9/6 · moved me 9/7 · worth $35 8/7 · trust 8/7 · tell a friend 8/6. "She pulled out this rotten thing somebody said about me, word by word, and then she went back in that room and told them off for me."
+
+- **Too many endings.** Keep the close short. After the speech, nothing may rival it.
+- **The speech may not repeat a card.** Same fact, new sight of it.
+- **Set up anything the close uses** (05's "the stitch" needed its line at card 8).
+- **Give the picture one thing she paid for** (05: the most expensive stone in the river).
+- After the speech she says the new twelve: "this time you're in the room", because the sales letter promised it.
 
 ## Traps
 

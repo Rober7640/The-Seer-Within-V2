@@ -122,7 +122,7 @@ You look a thing up, and get as far as picking what you'd wear. Then you say, "I
 
 And when one of the old things has to go, you don't let anybody see. You carry the box out to the trash after dark, and stand there a minute with the lid in your hand. You used to get up early for what's in that box.
 
-The Hanged Man is halfway up his tree, or halfway down it. At two in the morning, so was I. I'd gotten out a brown scarf I gave up on in the spring, and decided I couldn't take out another word until I'd finished it. I knitted nine rows before I saw what I was doing.
+The Hanged Man is halfway up his tree, or halfway down it. At two in the morning, so was I. I'd gotten out a brown scarf I gave up on in the spring, and decided I couldn't take out another word until I'd finished it. I knitted nine rows before I saw what I was doing. All I'd ever wanted was to learn the stitch, and I'd learned it by the second week.
 
 First days frighten most of us half to death. I think they frighten you too, and you've learned to go in anyway.
 
@@ -192,7 +192,9 @@ Go-Back-and-Finish was still standing out there in her boots, and nobody had tol
 
 "You can't stand on that!" she shouted. "That one's not done!"
 
-I stood on it, and on the next one, and the one after. I got across to her, and we stood there hanging on to each other, two women on one stone. I asked her to count them for me, out loud. She went all the way back with the stick, and her voice got smaller as she went. "I'm one short," she said. "I'm always one short. I've been over it and over it."
+I stood on it, and on the next one. Then there was one with nothing on it at all, and I stood there the longest. That was where you'd found out what you didn't want. It was the most expensive stone in the river, and you'd paid for it yourself.
+
+I got across to her, and we stood there hanging on to each other, two women on one stone. I asked her to count them for me, out loud. She went all the way back with the stick, and her voice got smaller as she went. "I'm one short," she said. "I'm always one short. I've been over it and over it."
 
 I counted too, and she was right. Then I looked down.
 
@@ -262,7 +264,7 @@ One of these days her name's going to come up again, and she'll be out, because 
 
 It's been said now, in the same room, and you've read all of it.
 
-This part's yours. Stand up, and say those last twelve words out loud. Then go to a window and say them again, looking as far off as you can see.
+This part's yours, and this time you're in the room. Stand up, and say those last twelve words out loud. Then go to a window and say them again, looking as far off as you can see.
 
 ## Before I Put the Cards Away
 
@@ -293,15 +295,12 @@ This is what it looks like with the words gone:
 - Somebody asks, "Whatever happened to that course?" and you tell them the best part of it.
 - You're a week into something new, and "I expect it won't last" hasn't come out of your mouth.
 - You get that old brochure out, and this time you call them.
-- You lend a friend a book with your bookmark still in the middle.
 
-And three things to do, for thirty days:
+And two things to do, for thirty days:
 
 **Say the new twelve.** First thing in the morning, before your slippers, put both bare feet flat on the floor and say it out loud: "She's found out what she wanted, so now she's off somewhere new."
 
 **Label one half-done thing.** Pick something you've been keeping in the house to feel bad about. Tie a tag on it, and write down what you got from it. Mine says "the stitch."
-
-**Once a week, stop in the middle on purpose.** When you've had the good of a thing, put it down. A movie will do, or a slice of cheesecake. If you've given somebody your word, that's different. See that one through, or hand it to someone who's said yes to taking it.
 
 I went back for one more look at the river. You were well up the path by then, going at a good clip, and all I could see was the top of your head.
 
