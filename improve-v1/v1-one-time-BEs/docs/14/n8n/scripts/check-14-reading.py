@@ -1,4 +1,4 @@
-"""Check the approved-shape readings (14-P7-reading-NN.md). Usage: python3 check-14-reading.py [NN ...]"""
+"""Check the approved-shape readings (14-P8-reading-NN.md). Usage: python3 check-14-reading.py [NN ...]"""
 import re,sys,os,glob
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../product/')
 shape=open(D+'14-P2-shape.md').read()
@@ -17,7 +17,7 @@ for p in P:
     if k.isdigit():
         for t in('Expression A','Expression B','Soul Urge A','Soul Urge B'):
             m=re.search(rf'\*\*{t}\*\*\n\n(.*?)(?=\n\n\*\*|\Z)',p,re.S); bank.setdefault(t.upper(),[]).append(' '.join(m[1].split()))
-files=[D+f'14-P7-reading-{a}.md' for a in sys.argv[1:]] or sorted(glob.glob(D+'14-P7-reading-*.md')); ok=True
+files=[D+f'14-P8-reading-{a}.md' for a in sys.argv[1:]] or sorted(glob.glob(D+'14-P8-reading-*.md')); ok=True
 for f in files:
     n=str(int(f[-5:-3])); raw=open(f).read(); bad=[]
     for t in bank:

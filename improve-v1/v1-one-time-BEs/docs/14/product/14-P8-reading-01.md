@@ -138,7 +138,7 @@ Put you in charge of anything, a ballpark, a bus company, the church rummage sal
 
 That's what twelve words have been standing in front of.
 
-Some of the people who'd have come in on it with you have moved away since, or gone and done something else. I can't call them back. But I never saw so much room in a box on a menu.
+Some of the people who'd have come in on it with you have moved away since, or gone and done something else. I can't call them back. But that box on the menu still says it's for two.
 
 **From.** That was nine. It had been all about you up till then, and now there was somebody else in it.
 

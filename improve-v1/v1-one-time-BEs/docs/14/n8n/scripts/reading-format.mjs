@@ -1,4 +1,4 @@
-/** ⭐ THE ONE PLACE THAT KNOWS HOW A READING FILE IS LAID OUT (14-P7-reading-NN.md, guide 14-P7-shape.md). ⭐
+/** ⭐ THE ONE PLACE THAT KNOWS HOW A READING FILE IS LAID OUT (14-P8-reading-NN.md, guide 14-P7-shape.md). ⭐
  *  If the readings get a new structure, change THIS file. Everything after it (nodes/assemble.js, nodes/html.js, the
  *  checks) only sees what parseReading() returns:
  *

@@ -322,7 +322,7 @@ And two things to do, for thirty days:
 
 **Put one picture right.** Find a photograph with you at the edge of it, or behind somebody. Stand it where you'll see it every day, and when you look at it, start with you.
 
-There's something I didn't tell you about that envelope. The man on the front was somebody I used to know, and we went to that wedding together. I'd kept it in a drawer for thirty years, because it was such a nice evening.
+There's something I didn't tell you about that envelope. The man on the front was somebody I used to know, and we went to that wedding together. He'd called them up to say we'd come, so the little card never got sent. I'd kept it in a drawer for thirty years, because it was such a nice evening.
 
 I was *and Guest*.
 

@@ -28,9 +28,9 @@ export const LEAK = /\b(number|numbers|numerolog\w*|sums?|digits?|vowels?|conson
 /** The only digits a reading may print: "Card 7," and "Within 30 days". */
 export const DIGITS_OK = /\bCard \d{1,2}(?=,)|\bWithin (?:7 days|30 days|3 months)(?=\.)/g;
 
-export const readingFile = (n) => `14-P7-reading-${n.padStart(2, '0')}.md`;
+export const readingFile = (n) => `14-P8-reading-${n.padStart(2, '0')}.md`;
 export const rawReading = (n) => read(`product/${readingFile(n)}`);
-/** Ready = its P7 file is there and check-14-reading.py says OK. ⛔ Never falls back to an older draft: a buyer whose reading isn't ready HOLDs. */
+/** Ready = its P8 file is there and check-14-reading.py says OK. ⛔ Never falls back to an older draft: a buyer whose reading isn't ready HOLDs. */
 const status = {};
 export function readingStatus() {
   for (const n of NUMBERS) if (!status[n]) {

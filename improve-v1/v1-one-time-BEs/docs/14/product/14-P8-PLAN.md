@@ -2,8 +2,7 @@
 
 **Joel approved the direction ("yes")** on `14-P8-reading-05.md`: Evelyn writes the name on a real object on her table, the opening says plainly what it means, and the object pays off in "The words that replace it" and the last scene. No imagined "I found you in a..." scene anywhere. P7's twelve cards, sections, passages, "What was said" and "Why it was said" stay word for word unless they mention the old scene.
 
-**Done:** 05 (approved). 01, 02, 03, 04 first drafts: written, NOT yet checked or reread.
-**To write:** 06, 07, 08, 09, 11, 22, 33. Same method: `p8-build/lib.py` (helpers) and `p8-build/a.py` (how 01-04 were made from P7).
+**Done 2026-12-26:** all twelve written, checked and in the build. The table is what each one uses. Waiting for Joel's approval of the full set.
 
 | # | Object, and what the opening says it means | The act | The last scene |
 |---|---|---|---|
