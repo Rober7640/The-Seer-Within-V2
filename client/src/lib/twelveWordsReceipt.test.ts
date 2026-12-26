@@ -8,7 +8,15 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   EMAIL_SUBJECTS,
+  GIFT_HANDOFF_URL,
   RECEIPT_BUMP_PS,
+  TWELVE_WORDS_TY_CAMPAIGN,
+  WORDS_GIFT,
+  loadWordsGiftHref,
+  wordsGiftBring,
+  wordsGiftHeadline,
+  wordsGiftHref,
+  wordsGiftLine,
   loadWordsReceipt,
   lookupWordsReceipt,
   orderLookupUrl,
@@ -67,13 +75,68 @@ describe('the words', () => {
   });
 });
 
-describe('no gift, and no name', () => {
-  const page = file('../pages/offers/twelve-words/ThankYouPage.tsx');
+describe('the gift (14-T1-gift)', () => {
+  const DOC = flat(file(`${DOCS}/booking-page/14-T1-gift.md`));
 
-  it('the receipt offers no chat minutes: nobody has decided that for 14', () => {
-    expect(page).not.toMatch(/voucher|free minutes|\/evelyn\?|gift-handoff/i);
+  it('the doc carries every line of the card', () => {
+    for (const line of [WORDS_GIFT.writing, WORDS_GIFT.delivered]) expect(DOC).toContain(line);
+    expect(DOC).toContain(`${WORDS_GIFT.stubLabel} · ${WORDS_GIFT.stubAmount}`);
+    expect(DOC).toContain(`${WORDS_GIFT.eyebrow} · ${WORDS_GIFT.title} · ${WORDS_GIFT.withName}`);
+    expect(DOC).toContain(`${WORDS_GIFT.button} →`);
+    for (const line of [...WORDS_GIFT.bring, WORDS_GIFT.bringWriting, WORDS_GIFT.bringDelivered, WORDS_GIFT.note]) {
+      expect(DOC).toContain(line);
+    }
+    expect(DOC).toContain(wordsGiftHeadline('Sarah'));
+    expect(DOC).toContain(wordsGiftHeadline(null));
   });
 
+  it('the voucher, button and third lines are 12’s', async () => {
+    const { NUMBERS_GIFT } = await import('./luckyNumbersReceipt');
+    const pick = (g: typeof WORDS_GIFT | typeof NUMBERS_GIFT) => [
+      g.stubLabel, g.stubAmount, g.eyebrow, g.title, g.withName, g.headline, g.button, g.note,
+      g.bringWriting, g.bringDelivered, g.bring[1],
+    ];
+    expect(pick(WORDS_GIFT)).toEqual(pick(NUMBERS_GIFT));
+  });
+
+  it('the lines follow whether the reading has gone out', () => {
+    expect(wordsGiftLine({ delivered: false })).toBe(WORDS_GIFT.writing);
+    expect(wordsGiftLine({ delivered: true })).toBe(WORDS_GIFT.delivered);
+    expect(wordsGiftBring({ delivered: false })).toEqual([...WORDS_GIFT.bring, WORDS_GIFT.bringWriting]);
+    expect(wordsGiftBring({ delivered: true })).toEqual([...WORDS_GIFT.bring, WORDS_GIFT.bringDelivered]);
+  });
+
+  it('nothing on the card asks who said it, or promises the words from the chat', () => {
+    for (const line of Object.values(WORDS_GIFT).flat()) expect(line).not.toMatch(/who said|who it was|\$\d/i);
+  });
+
+  it('login link or prefilled signup, under 14’s tag', () => {
+    expect(wordsGiftHref({ mode: 'login', token: 'a b' })).toBe(
+      '/evelyn?token=a%20b&campaign=be14-ty-evelyn&utm_source=be14_ty&utm_medium=thankyou&utm_campaign=evelyn_15',
+    );
+    const signup = wordsGiftHref({ mode: 'signup', email: 'sarah@example.com', firstName: 'Sarah' });
+    expect(signup).toContain('/evelyn?campaign=be14-ty-evelyn&');
+    expect(signup).toContain('email=sarah%40example.com&name=Sarah');
+  });
+
+  it.each([null, {}, { mode: 'login' }, { mode: 'signup' }, { error: 'Order not found' }])('%j: no link', (reply) => {
+    expect(wordsGiftHref(reply)).toBeNull();
+  });
+
+  it('asks 14’s own handoff, and a failure is no voucher', async () => {
+    expect(GIFT_HANDOFF_URL).toBe('/api/backend/twelve-words/gift-handoff');
+    expect(await loadWordsGiftHref('cs_1', async () => ({ ok: false, json: async () => ({}) }))).toBeNull();
+    expect(await loadWordsGiftHref('cs_1', async () => { throw new Error('offline'); })).toBeNull();
+  });
+
+  it('receipt, lander and server hold the same tag', () => {
+    expect(TWELVE_WORDS_TY_CAMPAIGN).toBe('be14-ty-evelyn');
+    expect(file('../pages/EvelynLanderPage.tsx')).toContain(`"${TWELVE_WORDS_TY_CAMPAIGN}"`);
+    expect(file('../../../server/lib/twelveWordsTyGift.ts')).toContain(`TWELVE_WORDS_TY_CAMPAIGN = '${TWELVE_WORDS_TY_CAMPAIGN}'`);
+  });
+});
+
+describe('no name', () => {
   it('neither the receipt nor the two emails promise who said it', () => {
     const emails = [T3, T4].map((t) => t.slice(t.indexOf('Dear %FIRSTNAME%'), t.indexOf('## Build notes')));
     for (const text of [PAGE.slice(PAGE.indexOf('function FallbackReceipt')), ...emails]) {

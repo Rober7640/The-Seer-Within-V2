@@ -4,7 +4,7 @@
 |---|---|
 | **Offer** | 14 The Twelve Words — READING · about 24 hours · no reply needed |
 | **URL** | `/tarot/twelve-words/success?s=<session>`, reached after Upsell 2 |
-| **Archetype** | **Receipt.** Confirm, name the email subject, stop. Sells nothing |
+| **Archetype** | **Receipt.** Confirm, name the email subject, stop. Sells nothing. One gift under it: [`14-T1-gift`](14-T1-gift.md) |
 | **Voice** | Evelyn's |
 | **Name** | her first name from `?fn=`, or from the birth name she typed, or *dear* |
 | **Delivery title** | `%FIRSTNAME% — your twelve words are written out` — ⛔ word for word what [`14-T3`](../order-emails/14-T3-confirmation.md) and [`14-T4`](../order-emails/14-T4-delivery.md) say |
@@ -73,5 +73,5 @@ If it hasn't come, write to **hi@theseerwithin.com** and someone will find your 
 
 - **No times of day.** Delivery can land at any hour.
 - **With no first name** the title reads *"dear — your twelve words are written out"*.
-- **No gift.** 11 and 12 offer 15 free minutes with Evelyn here. That was Joel's decision for each, and it needs a server grant and a chat brief, so it isn't built for 14.
+- **The gift.** Joel, 2026-12-26: 15 free minutes with Evelyn under the receipt, as on 12. Copy, grant and chat brief: [`14-T1-gift`](14-T1-gift.md). Verified orders only, ⛔ never on the fallback.
 - ⚠ **Wrong birth details.** Nothing here invites a fix, as 11. She replies to the confirmation email.

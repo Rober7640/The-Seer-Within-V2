@@ -32,6 +32,9 @@
 //                        11 arrival resolves exactly as before) and before evelyn-thankyou, for
 //                        11's reason: 12 also sells to prior V1 buyers. Nobody has this row
 //                        before 12 goes live, so no existing reader changes tier.
+//   1e. twelve-words-thankyou — offer 14's receipt gift (Joel 2026-12-26), granted separately by
+//                        claimTwelveWordsTyGift(), so 0 here. After 12, so 11 and 12 arrivals
+//                        resolve exactly as before, and before evelyn-thankyou.
 //   2. soulmate-lander — 5 min. Checked before the Evelyn tiers so a reader linked to
 //                        both (they hit both landers with the same email pre-verify)
 //                        resolves to exactly one tier, deterministically.
@@ -55,6 +58,7 @@ import { isFromLunaThankyouOffer } from './lunaThankyouGift';
 import { isFromEvelynThankyouOffer } from './evelynThankyouGift';
 import { isFromUnsentLetterThankyouOffer } from './unsentLetterTyGift';
 import { isFromLuckyNumbersThankyouOffer } from './luckyNumbersTyGift';
+import { isFromTwelveWordsThankyouOffer } from './twelveWordsTyGift';
 import { userHasLiveThreadReply } from './liveThreadEngagement';
 import logger from './logger';
 
@@ -62,6 +66,7 @@ export type WelcomeGrantTier =
   | 'luna-thankyou'
   | 'unsent-letter-thankyou'
   | 'lucky-numbers-thankyou'
+  | 'twelve-words-thankyou'
   | 'evelyn-thankyou'
   | 'soulmate-lander'
   | 'live-thread'
@@ -128,6 +133,7 @@ export async function resolveWelcomeGrantTier(
   if (await isFromLunaThankyouOffer(userId)) return 'luna-thankyou';
   if (await isFromUnsentLetterThankyouOffer(userId)) return 'unsent-letter-thankyou';
   if (await isFromLuckyNumbersThankyouOffer(userId)) return 'lucky-numbers-thankyou';
+  if (await isFromTwelveWordsThankyouOffer(userId)) return 'twelve-words-thankyou';
   if (await isFromEvelynThankyouOffer(userId)) return 'evelyn-thankyou';
 
   // Both remaining lander tiers require Evelyn as the default persona, so this one

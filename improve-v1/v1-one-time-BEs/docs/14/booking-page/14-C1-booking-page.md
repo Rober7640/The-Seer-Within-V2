@@ -22,7 +22,7 @@
 
 **Sub-line:** Evelyn writes out the twelve words, why they were said, and the twelve that replace them.
 
-**Reason line, top of the white sheet, signed:** *"Your birth name and date set how I lay your twelve cards."* — Evelyn
+**Reason line, top of the white sheet, signed:** *"Your birth name and date set how I lay your twelve cards."* — Evelyn ⚠ Superseded: see "The basis" in 0-WORKFLOW-14.
 
 **Field 1 label:** Your first and last name on your birth certificate
 
@@ -93,4 +93,4 @@ The reading doesn't name anyone. You don't have to ask your family, and you don'
 - **The reason line** is the sentence Joel set for 11. It's true here only if both her birth name and her date really change how the cards are laid.
 - **Tighter than 11.** 11's button falls below the first screen on the two short phones. This page puts the date example beside its label, and keeps the bump short, so price and button both fit.
 - **"About 24 hours"** everywhere, because the letter says about.
-- **No free chat gift on the receipt.** 11 and 12 have one by Joel's decision for each. Nobody has decided it for 14.
+- **Free chat gift on the receipt** (Joel, 2026-12-26): 15 minutes with Evelyn, [`14-T1-gift`](14-T1-gift.md). The booking page doesn't mention it.

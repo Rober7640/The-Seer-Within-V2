@@ -3,8 +3,8 @@
 // Copy spec: improve-v1/v1-one-time-BEs/docs/14/booking-page/14-T1-thank-you-page.md
 // Tests: twelveWordsReceipt.test.ts
 //
-// 11's receipt (lib/unsentLetterReceipt.ts) with 14's offer key and words, and ⛔ no chat gift:
-// 11's and 12's were Joel's decision for each offer, and nobody has made it for 14.
+// 11's receipt (lib/unsentLetterReceipt.ts) with 14's offer key and words, and 12's chat gift:
+// 15 free minutes with Evelyn (Joel, 2026-12-26).
 //
 // ⛔ THE RULE: never print receipt lines or the bump's P.S. for an order that wasn't verified as
 // THIS offer's, and paid. So the page has exactly two final shapes:
@@ -153,6 +153,89 @@ export async function loadWordsReceipt(
     if (isCancelled() || now() + intervalMs > deadline) return unverified(attempt.reason);
     await sleep(intervalMs);
     if (isCancelled()) return unverified(attempt.reason);
+  }
+}
+
+// ── The gift: 15 free minutes with Evelyn (14-T1-gift, Joel 2026-12-26) ───────────────────
+// ⚠ Must match server/lib/twelveWordsTyGift.ts and EvelynLanderPage.tsx (a test holds all three).
+export const TWELVE_WORDS_TY_CAMPAIGN = 'be14-ty-evelyn';
+const GIFT_UTM = `campaign=${TWELVE_WORDS_TY_CAMPAIGN}&utm_source=be14_ty&utm_medium=thankyou&utm_campaign=evelyn_15`;
+
+export const WORDS_GIFT = {
+  writing: 'While I write your words out, come and talk to me. The first 15 minutes are on me.',
+  delivered: "Once you've read your twelve words, come and talk to me. The first 15 minutes are on me.",
+  stubLabel: 'Free',
+  stubAmount: '15 min',
+  eyebrow: 'Gift voucher',
+  title: '15 minutes of free chat',
+  withName: 'with Evelyn Cross',
+  // 12's card: her headline, three things to bring, the voucher and the claim button.
+  // ⛔ Nothing here may invite her to ask Evelyn for the words or who said them: the chat never does.
+  headline: 'Come and talk to me',
+  bring: [
+    "Tell me what you've been putting off",
+    "Bring the question that's been on your mind",
+  ],
+  bringWriting: "Ask me where to start, once your reading's in",
+  bringDelivered: 'Ask me where to start with your reading',
+  button: 'Claim my 15 free minutes',
+  note: 'A private chat, just you and me. Your 15 minutes are already set aside.',
+} as const;
+
+/** "Come and talk to me, Sarah." Without a usable first name, just the invitation. */
+export function wordsGiftHeadline(firstName: string | null): string {
+  return firstName ? `${WORDS_GIFT.headline}, ${firstName}.` : `${WORDS_GIFT.headline}.`;
+}
+
+/** The three things to bring. The last one follows whether her reading has gone out. */
+export function wordsGiftBring(order: Pick<VerifiedWordsOrder, 'delivered'>): string[] {
+  return [...WORDS_GIFT.bring, order.delivered ? WORDS_GIFT.bringDelivered : WORDS_GIFT.bringWriting];
+}
+
+/** The line over the voucher. It must not say she's still writing out words that have gone out. */
+export function wordsGiftLine(order: Pick<VerifiedWordsOrder, 'delivered'>): string {
+  return order.delivered ? WORDS_GIFT.delivered : WORDS_GIFT.writing;
+}
+
+export const GIFT_HANDOFF_URL = '/api/backend/twelve-words/gift-handoff';
+
+/**
+ * Where the voucher's button goes, from the server's answer: a login link for a buyer with a V2
+ * account, a prefilled signup otherwise. Null for anything else, and the page then shows no
+ * voucher: without her email the gift can't find her order, so it would be a promise that fails.
+ */
+export function wordsGiftHref(handoff: unknown): string | null {
+  const h = handoff as { mode?: unknown; token?: unknown; email?: unknown; firstName?: unknown } | null;
+  if (h?.mode === 'login' && typeof h.token === 'string' && h.token) {
+    return `/evelyn?token=${encodeURIComponent(h.token)}&${GIFT_UTM}`;
+  }
+  if (h?.mode === 'signup' && typeof h.email === 'string' && h.email) {
+    const q = new URLSearchParams({ email: h.email });
+    if (typeof h.firstName === 'string' && h.firstName) q.set('name', h.firstName);
+    return `/evelyn?${GIFT_UTM}&${q.toString()}`;
+  }
+  return null;
+}
+
+export type GiftFetch = (
+  url: string,
+  init: RequestInit,
+) => Promise<{ ok: boolean; json: () => Promise<unknown> }>;
+
+/** The voucher's link for this order, or null. Never throws: a failure is just no voucher. */
+export async function loadWordsGiftHref(
+  sessionId: string,
+  fetchImpl: GiftFetch = (url, init) => fetch(url, init),
+): Promise<string | null> {
+  try {
+    const response = await fetchImpl(GIFT_HANDOFF_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId }),
+    });
+    return response.ok ? wordsGiftHref(await response.json()) : null;
+  } catch {
+    return null;
   }
 }
 

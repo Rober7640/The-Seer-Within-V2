@@ -40,6 +40,7 @@ import { BACKEND_UPSELLS } from '../lib/backendCustomerList';
 import { paidUpsellAmountCents } from '../lib/beUpsellOrders';
 import { resolveUnsentLetterTyHandoff } from '../lib/unsentLetterTyGift';
 import { resolveLuckyNumbersTyHandoff } from '../lib/luckyNumbersTyGift';
+import { resolveTwelveWordsTyHandoff } from '../lib/twelveWordsTyGift';
 import { isStone } from '@shared/evelynVsl';
 import logger from '../lib/logger';
 // Locale plumbing — the same helpers V1's /fb checkout uses. For an English order
@@ -1319,6 +1320,23 @@ router.post('/lucky-numbers/gift-handoff', async (req: Request, res: Response) =
     return res.json(handoff);
   } catch (err: any) {
     logger.error('Lucky Numbers gift handoff error', { error: err?.message });
+    return res.status(500).json({ error: 'Failed to build the handoff' });
+  }
+});
+
+// Offer 14's receipt → Evelyn's 15 free minutes (Joel 2026-12-26). 12's handoff, for a paid
+// twelve-words order only.
+router.post('/twelve-words/gift-handoff', async (req: Request, res: Response) => {
+  try {
+    const sessionId = req.body?.sessionId;
+    if (!sessionId || typeof sessionId !== 'string') {
+      return res.status(400).json({ error: 'Missing sessionId' });
+    }
+    const handoff = await resolveTwelveWordsTyHandoff(await getBeOrderBySession(sessionId));
+    if (!handoff) return res.status(404).json({ error: 'Order not found' });
+    return res.json(handoff);
+  } catch (err: any) {
+    logger.error('Twelve Words gift handoff error', { error: err?.message });
     return res.status(500).json({ error: 'Failed to build the handoff' });
   }
 });

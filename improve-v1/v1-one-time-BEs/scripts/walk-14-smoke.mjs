@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 //   error, the press that logs and stops, and ?cancelled=1.
 // Upsells, at 390×844, every API stubbed in the browser:
 //   U1 → decline → U2 Path B → downsell → decline → 14's receipt; U2 Path A; a buyer with no ?fn=.
-// Receipt: each state, stubbed.
+// Receipt: each state, stubbed, with the 15-minute Evelyn gift (Joel 2026-12-26).
 //
 // Scans every rendered page for: numerology, journey, energy, clearing, our conversation, blank
 // merge tokens, "undefined", "null", NaN. Records page errors.
@@ -102,6 +102,14 @@ const ORDERS = {
   cs_receipt_other: [404, { error: 'Order not found' }],
 };
 
+// POST /api/backend/twelve-words/gift-handoff, as walk-12 stubs 12's. Anything else is a 404.
+const GIFTS = {
+  cs_test_walk14_u1: [200, { mode: 'login', token: 'walk-token' }],
+  cs_receipt_plain: [200, { mode: 'login', token: 'walk-token' }],
+  cs_receipt_bump: [200, { mode: 'signup', email: 'sarah@example.com', firstName: 'Sarah' }],
+  cs_receipt_delivered: [200, { mode: 'login', token: 'walk-token' }],
+};
+
 // Every Evelyn bubble, as it appears, keyed by the page it appeared on. A MutationObserver rather
 // than a read at the end: the last bubbles of each page are followed at once by a navigation.
 async function recordBubbles(context, bubbleLog) {
@@ -140,6 +148,12 @@ async function newContext(browser, viewport, apiLog, consoleLog, bubbleLog) {
       apiLog.push({ path: url.pathname, sid });
       if (!SESSIONS[sid]) return route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"Order not found"}' });
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(SESSIONS[sid]) });
+    }
+    if (url.pathname === '/api/backend/twelve-words/gift-handoff') {
+      const sid = JSON.parse(req.postData() || '{}').sessionId;
+      const [status, body] = GIFTS[sid] ?? [404, { error: 'Order not found' }];
+      apiLog.push({ method: req.method(), path: url.pathname, sid });
+      return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
     }
     if (url.pathname.startsWith('/api/backend/order/')) {
       const sid = decodeURIComponent(url.pathname.split('/').pop());
@@ -493,24 +507,51 @@ async function walkReceipt(browser) {
   check('Receipt: no price', !/\$\d/.test(body));
   check('Receipt: asks for this offer', apiLog.some((e) => e.query === '?offer=twelve-words'));
   scan('Receipt', body);
-  check('Receipt: no gift voucher', !/voucher|free minutes/i.test(body) && (await page.locator('a[href*="/evelyn"]').count()) === 0);
+  // The gift (14-T1-gift): shows for a verified order, under the receipt.
+  await page.getByTestId('card-words-gift').waitFor({ timeout: 10000 });
+  let gift = await page.getByTestId('card-words-gift').innerText();
+  check('Receipt gift: asks 14’s own handoff with this session',
+    apiLog.some((e) => e.method === 'POST' && e.path === '/api/backend/twelve-words/gift-handoff' && e.sid === 'cs_receipt_plain'));
+  check('Receipt gift: the writing line', flat(await page.getByTestId('text-gift-line').innerText()) === 'While I write your words out, come and talk to me. The first 15 minutes are on me.');
+  check('Receipt gift: the voucher, with no price', flat(gift).includes('15 minutes of free chat') && flat(gift).includes('with Evelyn Cross') && !/\$\d/.test(gift));
+  check('Receipt gift: the button', flat(await page.getByTestId('link-words-gift').innerText()) === 'Claim my 15 free minutes →');
+  check('Receipt gift: her headline, with her name', flat(await page.getByTestId('text-gift-headline').innerText()) === 'Come and talk to me, Sarah.');
+  check('Receipt gift: three things to bring', (await page.getByTestId('list-gift-bring').locator('li').count()) === 3);
+  const loginHref = await page.getByTestId('link-words-gift').getAttribute('href');
+  check('Receipt gift: a login link under 14’s tag and UTM',
+    loginHref === '/evelyn?token=walk-token&campaign=be14-ty-evelyn&utm_source=be14_ty&utm_medium=thankyou&utm_campaign=evelyn_15', loginHref);
+  check('Receipt gift: sits under the receipt', await page.evaluate(() => {
+    const r = document.querySelector('[data-testid="card-thankyou-twelve-words"]');
+    const g = document.querySelector('[data-testid="card-words-gift"]');
+    return !!r && !!g && r.getBoundingClientRect().bottom <= g.getBoundingClientRect().top;
+  }));
+  scan('Receipt gift', gift);
   check('Receipt: no sideways scroll', await noSideScroll(page));
   await page.screenshot({ path: path.join(OUT, 'receipt-1-plain.png'), fullPage: true });
 
   body = await open('cs_receipt_bump');
   check('Receipt: the bump P.S.', flat(await page.getByTestId('text-bump-ps').innerText()).startsWith('P.S. You added The Answer.'));
+  await page.getByTestId('card-words-gift').waitFor({ timeout: 10000 });
+  const signupHref = await page.getByTestId('link-words-gift').getAttribute('href');
+  check('Receipt gift: a new buyer gets a prefilled signup', signupHref.startsWith('/evelyn?campaign=be14-ty-evelyn&') && signupHref.includes('email=sarah%40example.com') && signupHref.includes('name=Sarah'), signupHref);
   await page.screenshot({ path: path.join(OUT, 'receipt-2-bump.png'), fullPage: true });
 
   body = await open('cs_receipt_delivered');
   check('Receipt: delivered variant', body.includes("They're written out, and your reading's been sent.") && !body.includes('on my table'));
+  await page.getByTestId('card-words-gift').waitFor({ timeout: 10000 });
+  check('Receipt gift: the sent line', flat(await page.getByTestId('text-gift-line').innerText()) === "Once you've read your twelve words, come and talk to me. The first 15 minutes are on me.");
   await page.screenshot({ path: path.join(OUT, 'receipt-3-delivered.png'), fullPage: true });
 
   body = await open('cs_receipt_noname');
   check('Receipt: no name is "dear"', body.includes('Thank you, dear.') && body.includes('dear — your twelve words are written out'));
+  await page.waitForTimeout(300);
+  check('Receipt gift: a failed handoff shows no voucher', (await page.getByTestId('card-words-gift').count()) === 0);
 
   body = await open('cs_receipt_other');
   check('Receipt: another offer’s session gets the fallback', (await page.getByTestId('card-receipt-fallback').count()) === 1 && !body.includes('24 hours'));
   scan('Receipt fallback', body);
+  await page.waitForTimeout(300);
+  check('Receipt gift: never on the fallback', (await page.getByTestId('card-words-gift').count()) === 0 && !/15 minutes|free chat|Claim my|Come and talk/i.test(body));
   await page.screenshot({ path: path.join(OUT, 'receipt-4-fallback.png'), fullPage: true });
 
   await open('');
