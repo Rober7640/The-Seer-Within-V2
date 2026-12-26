@@ -6,7 +6,7 @@ Written 2026-12-26 for whoever takes it live. Joel: "handoff doc. dev will handl
 
 | | |
 |---|---|
-| Branch | `14-twelve-words`. ⚠ **Local only, on Joel's Mac in `/Users/joel/tsw-14`. It isn't on GitHub yet, so ask Joel to have it pushed.** Merged cleanly with `origin/development` when checked on 2026-12-26 |
+| Branch | `14-twelve-words`. On GitHub. No pull request is open yet. Merged cleanly with `origin/development` when checked on 2026-12-26 |
 | Database | No migration. It uses `be_orders`, `be_order_intake` and `be_upsell_orders`. ⛔ Never `db:push` |
 | Money switch | `readyForMoney: false` in `shared/backendOffers.ts` (`twelve-words`). It flips last |
 | Pages | `/tarot/twelve-words` → Stripe → `/offers/upsell/welcome1` and the second upsell → `/tarot/twelve-words/success` |
@@ -58,7 +58,12 @@ On list **6972552**, create the custom field `14_twelve_words_reading_url`, spel
 | `be_quartz_words_ritual` | 6972555 | `be-14-upsell1-quartz` |
 | `be_citrine_asking` | 6972556 | `be-14-upsell2-citrine` |
 
-⛔ With the placeholders left in, a buyer may get the Protection Ritual or lava bracelet email. ⚠ The text of the two bracelet emails isn't written yet.
+⛔ With the placeholders left in, a buyer may get the Protection Ritual or lava bracelet email. The bracelet email texts are written, but Joel hasn't read them yet:
+
+- Quartz: `order-emails/14-T5-quartz-confirmation.md`
+- Citrine: `order-emails/14-T6-citrine-confirmation.md`
+
+⚠ The app adds her to these lists when she pays, **before** the address form, so both emails ask her to reply if she didn't give an address. Someone must read those replies. ⚠ A second bracelet order gets the same tag as the first, so AWeber may not send the email again. Her order is still recorded.
 
 ### 2. Development site
 
@@ -75,7 +80,7 @@ On list **6972552**, create the custom field `14_twelve_words_reading_url`, spel
 4. In Settings, check the error workflow is still set. Pasting a flow can drop it, and then a failed order emails nobody.
 5. Turn it on in the n8n editor, not through the API.
 
-The test workflow, `Ypcmg6TZrl7wKdsj`, is switched off and can stay. It holds the build from before re-orders were added.
+The test workflow, `Ypcmg6TZrl7wKdsj`, is switched off and can stay. It holds the current build, with re-orders.
 
 ### 4. Stripe
 
@@ -114,7 +119,7 @@ Joel says both are in stock. Nothing extra goes in the parcel.
 |---|---|
 | Pages, upsells, thank-you page | 260 of 260 checks in a browser with fake payments. One upsell line was reworded afterwards, and its unit tests pass |
 | Reading picker, PDFs, every stop | 24 of 24 made-up orders pass on the Mac, and 17 of 17 PDFs are clean |
-| n8n and PDFShift | 18 of 18 made-up orders on the real n8n, **before re-orders were added**. The re-order build hasn't run on n8n |
+| n8n and PDFShift | 24 of 24 made-up orders on the real n8n, re-orders included (2026-12-26, runs 60359 to 60382). All 11 PDFs it made are clean |
 | App code for re-orders | Unit tests, and the lookup was run once against the live tables, read-only |
 
 **Not tested:** a real Stripe payment, AWeber, the PDF upload and link, and the real 23.5-hour wait.
@@ -123,9 +128,10 @@ Joel says both are in stock. Nothing extra goes in the parcel.
 
 ## Open questions for Joel
 
-1. The bump, The Answer, is one fixed page. Someone who buys it twice gets the same page twice. Is that all right?
+1. The bump, The Answer, is one fixed page. Someone who buys it twice gets the same page twice. Is that all right? A second page is drafted for Joel to read: `booking-page/14-C5-the-second-answer.md`. It isn't in the build.
 2. The opening of a **third** reading (`product/14-P8-again.md`, part 3) is new. Joel approved the second one only.
 3. Can 14 share offer 11's n8n logins and error email?
+4. Are the two bracelet emails right?
 
 ## Rules that must survive any edit
 

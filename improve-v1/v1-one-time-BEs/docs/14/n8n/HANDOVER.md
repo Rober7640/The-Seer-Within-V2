@@ -1,6 +1,6 @@
 # 14 · The Twelve Words: the delivery flow
 
-Written 2026-12-26. **State: the test version ran on n8n on 2026-12-26; the live version is not on n8n.** All twelve readings are in and approved-shape (`product/14-P8-reading-NN.md`). Test workflow `Ypcmg6TZrl7wKdsj`, inactive: 18 of 18 made-up orders (executions 60335 to 60352) ended as planned, and all 8 PDFs that PDFShift made pass `check-14-pdfs.py` (before re-orders were added; the current build has run on this Mac only) (copies in `runs/n8n-test/`, not in git; `make-14-pdfs.mjs` leaves that folder alone). **A buyer whose reading isn't in the build HOLDs. It never falls back to an older draft.** Don't go live until `sh scripts/all-14.sh` passes.
+Written 2026-12-26. **State: the test version ran on n8n on 2026-12-26; the live version is not on n8n.** All twelve readings are in and approved-shape (`product/14-P8-reading-NN.md`). Test workflow `Ypcmg6TZrl7wKdsj`, inactive: 24 of 24 made-up orders, re-orders included (executions 60359 to 60382), ended as planned, and all 11 PDFs that PDFShift made pass `check-14-pdfs.py` (copies in `runs/n8n-test/`, not in git; `make-14-pdfs.mjs` leaves that folder alone). **A buyer whose reading isn't in the build HOLDs. It never falls back to an older draft.** Don't go live until `sh scripts/all-14.sh` passes.
 
 ## What it does
 
