@@ -25,7 +25,7 @@ They won't use the same words. It'll be something close, said with a smile, and 
 
 That's the whole of it. Four words, twice, and nobody at the table will know.
 
-Practise it once, after you've put your reading down. Turn the radio on and wait for somebody to finish a sentence, any sentence. Breathe out. Say your four words in your head, and then say them again, slower. You'll feel silly, and that's fine. It means you'll have done it before when you need it.
+Practice it once, after you've put your reading down. Turn the radio on and wait for somebody to finish a sentence, any sentence. Breathe out. Say your four words in your head, and then say them again, slower. You'll feel silly, and that's fine. It means you'll have done it before when you need it.
 
 Don't tell the person what they've said. They don't know, and they most likely meant it fondly. There's nothing to have out with them.
 
