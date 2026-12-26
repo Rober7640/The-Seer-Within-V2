@@ -53,6 +53,68 @@ in copies, and it is avoided by hand, every time.
 
 ---
 
+## ⭐ The order that works *(rewritten 2026-12-26 after offer 14)*
+
+**Follow this order.** Phases A, B and C below hold the detail for each step. Where they disagree with
+this section, this section wins.
+
+**Why it changed.** On 14 we wrote the letter and built the pages first, and the product last. The product
+then changed shape at least four times. All twelve readings were written three times, the letter went through three
+versions, and the bump, upsells, delivery flow and tests were redone to match.
+
+| # | Step | Joel approves | Don't start the next step until |
+|---|---|---|---|
+| 1 | **Evidence and idea.** Read [`00-WHAT-WORKS`](./new-be/00-WHAT-WORKS.md), then pitch concrete claims with sample lines | The idea | One idea is picked |
+| 2 | **Customer words and the basis.** What real customers say, and the hidden logic that decides who gets what | The basis | It's settled what she types in and what that changes |
+| 3 | **One complete sample of the product**, in its final layout as a PDF | The sample | Joel has said yes to the whole sample. ⛔ Expect several rounds. Write only this one |
+| 4 | **The rest of the product**, in the approved shape. Then a second order's version | All of them | The checker passes and every one has been read |
+| 5 | **Launch letter** | The letter | Every promise in it is in the approved product |
+| 6 | **Booking page, bump, two upsells, thank-you page** (A2 to A8) | The upsells and the bump | The walk passes |
+| 7 | **Order emails** (Phase C and the table below) | The texts | Every product she can buy has its email |
+| 8 | **Delivery on the real n8n**, with made-up orders, repeat orders included | Nothing new | Every order ends as planned and every PDF is clean |
+| 9 | **More sales letters**: five drafts | Two of the five | Two are picked |
+| 10 | **Handoff and launch**: the `be-offer-launch` skill | Going live | A real purchase has been checked |
+
+### What the sample in step 3 has to pass
+
+Each of these sent 14's sample back at least once:
+
+- It reads like the Energy Clearing, not like Twin Flame.
+- Each card is one question and one plain answer, with a centerpiece she'd show somebody.
+- It opens on a real object she can see, not a vision, and says early what the object means.
+- Anything it counts, it names. "Three states" means saying which three.
+- The hidden logic stays hidden: no number, sum or method.
+- It could arrive on any day of the year: no snow, holidays or log fires in Evelyn's "tonight".
+- A promise about the words never becomes a promise about a person.
+
+### Every email an offer needs
+
+| Email | How many texts | Notes |
+|---|---|---|
+| **Launch letter** | 1 | A full letter with three free cards, about 1,900 to 2,600 words. Every send above $30 per 1,000 emailed was one. Teasers of 116 to 400 words made $6 to $26 |
+| **Follow-up letters** | 5 drafts, Joel picks 2 | Full letters too. 02's second letter made $126, against $141 for its first |
+| **Confirmation** | 1 | Goes out when she pays |
+| **Delivery** | 1 | Goes out when the reading is ready |
+| **Each physical upsell** | 1 each | Goes out **before** she types her address, so it asks her to reply if she didn't give one |
+| **Second and third orders** | 0 new texts | The same two emails, started by their own tags (`-2`, `-3`). A tag she already has may not start an email again |
+
+With two physical upsells that's **7 texts in use**, 3 sales letters and 4 order emails, and **10 to write**.
+
+**Rules for the five follow-ups**
+
+- Each stands alone. Never "as I said last time".
+- Each changes how the cards arrive (jumper, same card three times, face down) **and** the angle on the big idea. A new card on the same letter tests nothing.
+- Its own three cards. If the paid cards are all big cards, use small ones, so a free card can't turn up again in what she buys.
+- Its own story, with a name no other email uses. Search the deck first.
+- Its own link codes and campaign tag, so its sales can be counted.
+
+### Second orders
+
+7.5% of Twin Flame buyers ordered again. Decide in step 4 what a second order gets. It must differ from the
+first, and it may never suggest the first one didn't work. See [`14-REORDERS`](./14/product/14-REORDERS.md).
+
+---
+
 ## Where each offer stands
 
 | | Archetype | Money | Needs her reply? | Product | Funnel |
@@ -61,12 +123,11 @@ in copies, and it is avoided by hand, every time.
 | **03** Judgement Day | **Act** | pay-what-you-want | **yes** | written, 2,429 words | ◐ booking built, upsells not — tick sheet in [`00l`](./00l-DELIVERABLES-03.md), upsells planned in [`00k`](./00k-PLAN-03-UPSELLS.md) |
 | **04** The Turn | Reading | fixed $35 — split test $35 vs $45, decided server-side (`be_04_price_2026`; the day ladder is retired, 2026-10-11) | no | written ×3 — one reading per cup, ~3,800–3,950 words each + a one-page calendar *(2026-10-11)* | ◐ building — record in [`04/04-DELIVERABLES.md`](./04/04-DELIVERABLES.md) |
 | **05** Hex Her | — | — | — | — | ⚠ no copy at all yet |
-| **11** The Unsent Letter | Reading | $35 fixed + $12.77 bump *(proposed)* | no | not written — 12 cards + the letter | ◐ funnel built on branch `11-unsent-letter`, uncommitted, dark (A2–A8, 2026-11-02). Page only. No Stripe, real server or fulfilment yet — tick sheet in [`11/0-WORKFLOW-11.md`](./11/0-WORKFLOW-11.md) |
-| **12** Lucky Numbers | Reading | $35 fixed + $12.77 bump *(operator, 2026-11-02)*. U1 Wish Ritual $47 / $30 | no | not written — 3 numbers, 6 ticket numbers, a PIN, 12 days, 1 stop-number (code computes them) | ◐ funnel built on branch `12-lucky-numbers`, uncommitted, dark (A1–A8, 2026-11-02). Page only. No Stripe, real server or fulfilment yet — tick sheet in [`12/0-WORKFLOW-12.md`](./12/0-WORKFLOW-12.md) |
+| **11** The Unsent Letter | Reading | $35 fixed + $12.77 bump | no | written, 12 cards + the letter | ✅ selling since 2026-11-13 |
+| **12** Lucky Numbers | Reading | $35 fixed + $12.77 bump. U1 Wish Ritual $47 / $30 | no | written, worked out by code | ✅ selling since 2026-11 |
+| **14** The Twelve Words | Reading | $35 fixed + $12.77 bump. Two bracelets, $47 / $30 | no | written ×12, one PDF per buyer, repeat orders included | ◐ built and tested, payments off. [`14/HANDOFF-DEV.md`](./14/HANDOFF-DEV.md) |
 
-⚠ **"Written" means the words exist in a markdown file.** No product has been
-formatted, had its cards inserted, or been made deliverable. Phase B has never
-been run.
+⚠ The 11, 12 and 14 rows were updated on 2026-12-26. The 02 to 05 rows were not rechecked and may be out of date.
 
 ---
 
@@ -524,7 +585,10 @@ you can read the flow without sitting through it.
 
 This is what she paid for. Everything in Phase A is packaging.
 
-**The product is a PDF**, built from a Word document, with the cards inside it.
+**The product is a PDF** with the cards inside it. 11 and 14 build it from HTML through n8n and PDFShift, so
+the Word steps below (B5) are only for an offer that has no delivery flow.
+
+⛔ **B now comes before A.** See *The order that works* at the top.
 
 A product that arrives thin, late, or looking like a plain email undoes the whole
 funnel — and it is the only part she will judge you on afterwards. Refunds happen
@@ -760,10 +824,11 @@ Every box, every time:
 
 ---
 
-# Phase C — the customer list, and the two emails it sends
+# Phase C — the customer list, and the emails it sends
 
-Only two emails, and both are part of the purchase. The marketing emails — sales
-letter, abandon nudges — stay out of this workflow.
+The confirmation and the delivery email are part of every purchase, and each physical
+upsell adds one. The full list, sales letters included, is in *Every email an offer needs*
+at the top.
 
 Between them these two are the whole gap between paying and reading, and that
 gap is where refunds get requested.
@@ -1041,10 +1106,12 @@ not a padded one.
 
 ## Not in this workflow
 
-The marketing emails — the sales letter and the abandon nudges. Different job,
-different tools.
+Abandon nudges. 02 has drafts in `copy/02/02-E6-abandon-nudges.md`. The sales letters are
+now steps 5 and 9.
 
 ## Missing for every offer, not just this one
+
+*(Written 2026-08, before 11 and 12 went live. Kept for 03 to 05; check before relying on it.)*
 
 No Stripe. No tracking of its own. Nowhere to store the sent product. Full list
 at the bottom of [`00j`](./00j-WORKFLOW-UPSELLS.md).

@@ -2,9 +2,48 @@
 
 14's working copy of [the master](../0-WORKFLOW.md), made 2026-12-26. Ticks and answers live here; rules and craft live in the master. Models: 02 and [11](../11/0-WORKFLOW-11.md). Evidence: [00-WHAT-WORKS](../new-be/00-WHAT-WORKS.md).
 
-**Status 2026-12-26:** Joel picked the idea ("i like idea 1"). Everything marked *proposed* below is Claude's and not approved. No letter written, nothing built.
+**Status 2026-12-26 (rewritten):** the product, pages, order emails and delivery flow are finished. Payments are off. Pull request #202 is with the developer, and [HANDOFF-DEV](HANDOFF-DEV.md) lists what they do.
 
-**Order:** brief → sentence test → letter → A1–A8 → B → C → the `be-offer-launch` skill for going live.
+⚠ **Everything below "The brief" is the first plan, kept as a record.** Much of it changed: the reading, the sentences, the upsells and the emails. This section and the handoff are current.
+
+## Where 14 is, in the new order
+
+| # | Step | State |
+|---|---|---|
+| 1 | Evidence and idea | ☑ Picked |
+| 2 | Customer words and the basis | ☑ Numerology, hidden |
+| 3 | One complete sample | ☑ Number 5, the road map |
+| 4 | The rest of the product | ☑ All twelve approved, and the second-order opening. ☐ Third-order opening |
+| 5 | Launch letter | ☑ Approved. ☐ Its picture |
+| 6 | Pages, bump, upsells, thank-you page | ☑ Built and walked. ☐ A second bump page (optional) |
+| 7 | Order emails | ☑ Confirmation and delivery. ☐ The two bracelet emails |
+| 8 | Delivery on the real n8n | ☑ 24 of 24, repeat orders included |
+| 9 | More sales letters | ◐ Five drafted in `sales-emails/promo/`. ☐ Joel picks two |
+| 10 | Handoff and launch | ◐ With the developer |
+
+## The emails
+
+| Email | File | State |
+|---|---|---|
+| Launch letter | `sales-emails/14-E1-esl-v1.md` | Approved, not sent |
+| The card that jumped out | `sales-emails/promo/14-E2-jumper.md` | Draft |
+| The same card three times | `sales-emails/promo/14-E3-same-card-three-times.md` | Draft |
+| Finish this sentence | `sales-emails/promo/14-E4-you-know-me.md` | Draft |
+| Last card face down | `sales-emails/promo/14-E5-face-down.md` | Draft |
+| They said it about me too | `sales-emails/promo/14-E6-evelyns-own.md` | Draft |
+| Confirmation, delivery | `order-emails/14-T3`, `14-T4` | Written |
+| Quartz, citrine | `order-emails/14-T5`, `14-T6` | Waiting on Joel |
+
+## How often it changed
+
+| What | Times |
+|---|---|
+| Shape of the sample reading | At least 4 |
+| All twelve readings written out | 3 |
+| Launch letter | 3 versions, then the number taken out |
+| Test runs on the real n8n | 3 |
+
+---
 
 ## The brief *(proposed, except the big idea)*
 
