@@ -12,9 +12,9 @@ Cards in order: Fool, Temperance, High Priestess, Hierophant, Moon, Devil, Wheel
 
 I couldn't find a clean piece of paper in the house tonight. So I took an old road map out of the drawer, and I wrote your name across that.
 
-{{BIRTH_NAME}}, the whole of it, and {{DOB}} underneath. I write big. It started in one state, went straight through the next, and ended up in a third.
+{{BIRTH_NAME}}, the whole of it, and {{DOB}} underneath. I write big. It started in Missouri, went straight through Illinois, and ended up in Indiana.
 
-I'd only wanted something to write on. But I kept looking at it while I shuffled. Your name had gone over two state lines, and it hadn't slowed down for either one. By the time I'd finished with your cards, I knew what those three states were, and I'll show you.
+I'd only wanted something to write on. But I kept looking at it while I shuffled. Your name had gone over two state lines, and it hadn't slowed down for either one. By the time I'd finished with your cards, I knew why it was those three. Missouri is what you've already found out. Illinois is where you are tonight. Indiana is where you're going. I'll take you through all three at the end.
 
 First, there are twelve words that have to come out. Somebody said them when you were out of the room, and they've been in you ever since. Tonight I'm taking them out, one card at a time.
 
@@ -132,7 +132,7 @@ First days frighten most of us half to death. I think they frighten you too, and
 
 **Card 9, the Tower: What have they kept me from?**
 
-**The thing you were built to do. It's been just over the next line, and you've been looking back the way you came.**
+**The thing you were built to do. It's been over in Indiana, and you've been looking back at Missouri.**
 
 Somebody *finished* the Tower. They built it right up to the top and put a gold crown on it, and the lightning's knocked it off. It couldn't tell me where you'd been headed, though. So I went back up to the top of the sheet and read your name again, slowly, the way you'd read it if you'd never met you.
 
@@ -220,7 +220,9 @@ So it was said to keep you small, and the reason was supper. It was never about 
 
 I could have said the new ones straight off. But I wanted to be fair about it. So I got a pencil, and I went along your name with it, the way you'd follow a road.
 
-The first state was all the things you ever took up and put down. I made a dot for each one. There was the one you only started to keep a friend company. There was the one you were good at, and didn't like. There was one with nothing to show for it at all, and I stayed on that dot the longest. That was where you'd found out what you didn't want. It was the most expensive stop on the road, and you'd paid for it yourself.
+**Missouri** was all the things you ever took up and put down. They call it the Show-Me State. It used to be on the license plates. Well, that's you, with your paper plate. You never could take anybody's word for what a thing was like.
+
+I made a dot for each one. There was the one you only started to keep a friend company. There was the one you were good at, and didn't like. There was one with nothing to show for it at all, and I stayed on that dot the longest. That was where you'd found out what you didn't want. It was the most expensive stop on the road, and you'd paid for it yourself.
 
 Every one of them had something written next to it by the time I'd finished. None of it said *quit*.
 
@@ -228,13 +230,13 @@ Then I counted them up, and I was one short. I went back to the beginning and co
 
 You know the maps they put up at a rest stop, with the red arrow? *You are here.* A road map hasn't got one. I'd marked every place you'd ever left, {{FIRST_NAME}}, and I'd left out the one you're in.
 
-So I put it in, a good dark dot. That's the second state. And it wasn't way back there with the things you'd dropped. It was right up against the next line.
+So I put it in, a good dark dot. That's **Illinois**. It's a long, flat drive, and you can go for hours there and think you aren't getting anywhere. But you weren't way back with the things you'd dropped. You were nearly through it. Your dot was right up against the next line.
 
-Then I looked at the third state, and the end of your name was already in it.
+Then I looked at **Indiana**, and the end of your name was already in it.
 
-I'd written it there myself, at the start of the night, without giving it a thought. That's where you're going. Your name had gone on ahead, and it's been over there waiting for you.
+I'd written it there myself, at the start of the night, without giving it a thought. Do you know what they call Indiana? The Crossroads of America. It isn't the end of anything. It's where you get to pick any road you like. Your name had gone on ahead, and it's been over there waiting for you.
 
-And do you know what there is at a state line? There's nothing. The road doesn't stop. Nobody comes out to ask if you've finished with the last one. There's only a sign, and all it says is *Welcome*.
+And there's nothing at a state line, you know. The road doesn't stop. Nobody comes out to ask if you've finished with the last one. There's only a sign, and all it says is *Welcome*.
 
 I put my finger on that line, and I said the new ones out loud.
 

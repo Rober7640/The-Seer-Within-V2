@@ -39,7 +39,7 @@ WHAT EVELYN WRITES THE NAME ON, AND WHAT IT TURNS OUT TO MEAN
 
 4, not the clever one: the instructions that came with a shelf. One step was missing, and somebody had worked it out in pencil.
 
-5, never finished a thing: a road map. Her name crosses three states.
+5, never finished a thing: a road map. Her name runs from Missouri, the Show-Me State (what she has found out), through Illinois (where she is now), to Indiana, the Crossroads of America (where she is going).
 
 6, the strong one: the flap of a moving box. Printed on it: "Heavy. Two people to lift."
 
