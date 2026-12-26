@@ -2698,6 +2698,7 @@ Covered by the `twelveWords` test files in `client/src/lib`, `client/src/lib/ups
 - [ ] A real test-mode order: pay → intake row → order row → U1 → U2 → receipt
 - [x] U1 charges `be_quartz_words_ritual`, U2 `be_citrine_asking`, $47 / $30, each with its own photo, name, tag and address form (stubbed)
 - [x] No other offer gets `upsell2Product`, new card text or a different U2 product
+- [x] The upsells say the chain (reading takes the words out, quartz keeps them out, citrine calls in the rest); Lorraine's lines match the letter; every goodbye says the reading does its job either way; Path B never mentions the quartz or protection
 - [ ] A successful 1-click charge on U1 and U2, then the shipping form, on real Stripe test mode
 - [ ] The Stripe payment's description tells the packer which bracelet to send, on both prices
 - [ ] A card that needs Stripe's own page on U2 comes back to 14's receipt, not to U2 again

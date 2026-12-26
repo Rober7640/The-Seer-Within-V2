@@ -5,15 +5,17 @@
 // Change the spec first, then this file. twelveWords.test.ts reads both specs, and walks every
 // reachable string.
 //
-// U1: "I say your twelve new words over the quartz, so you're wearing them." Left wrist.
-// U2: "Citrine is the stone for asking, for the thing the old words kept you from." Right wrist.
+// The chain, said to her (Joel, 2026-12-26): the reading takes the old words out, the quartz (U1,
+// left wrist) keeps them out while the new ones take hold, and the citrine (U2, right wrist)
+// calls in what they were keeping from her.
 // Each is a ritual Evelyn does for her tonight, and the bracelet carries it. Both are 14's OWN
 // products (the catalog's upsell1Product / upsell2Product), so the picture below must stay the
 // picture of the bracelet that product ships.
 //
-// ⛔ Never: who said it · any hint of the old words or the new ones · that the reading is
-// incomplete or won't work without a bracelet · a slip, writing or anything personal in or on the
-// bracelet, or its capsule (Joel, 2026-12-26: the packers can't) · numbers or numerology.
+// ⛔ Never: who said it · any hint of HER old words or new ones (Lorraine's are shown, word for
+// word from the letter 14-E1-esl-v1.txt) · that the reading is incomplete or won't work without a
+// bracelet · a slip, writing or anything personal in or on the bracelet, or its capsule (Joel,
+// 2026-12-26: the packers can't) · numbers or numerology.
 // ⛔ U2's Path B never mentions the quartz.
 //
 // ⚠ Timing. She lays the cards and does both bracelets tonight. The reading REACHES the buyer in
@@ -26,14 +28,12 @@ import citrineBraceletImage from "../../assets/images/citrine-wish-bracelet.jpg"
 import type { Upsell1Copy, Upsell2Chain, Upsell2Copy } from "./types";
 import { V1_UPSELL1, V1_UPSELL2, V1_CHAIN_1, V1_CHAIN_2 } from "./v1";
 import {
-  UPSELL_LAVA_INTRO,
   UPSELL_RITUAL,
   UPSELL_DELIVERY,
   UPSELL_SUCCESS,
   detectQ1Intent,
 } from "@/lib/upsellMessages";
 import {
-  UPSELL2_RITUAL_INSTRUCTION,
   UPSELL2_PRICE,
   UPSELL2_DOWNSELL,
   UPSELL2_SUCCESS,
@@ -41,68 +41,52 @@ import {
 } from "@/lib/upsell2Messages";
 
 // ============================================================================
-// U1: the New Words Ritual + clear crackle quartz bracelet (14-U1a).
+// U1: the protection ritual + clear crackle quartz bracelet (14-U1a).
 // ============================================================================
 
 const TW_CONFIRMATION = [
   "It's done, {firstName}. I'll lay your twelve cards tonight. Your reading will be with you in about 24 hours.",
-  "You've nothing to do for that. Don't call around the family, and don't sit up trying to guess it.",
-  "Before I let you go, there's one thing I'd like to do for you myself, dear.",
+  "Here's what it does. It takes the old words out, one card at a time, one word on each. By the twelfth, they're out.",
+  "Then I give you twelve new ones to go in their place.",
 ];
 
 const TW_GAP = [
-  "Your reading is whole as it is. You'll have what was said, why it was said, and the twelve words that replace it. It needs nothing added to it.",
-  "But think how long you've had the old words, {firstName}. They've had years.",
-  "They go everywhere you go. Your new ones will be a day old.",
+  "You remember Lorraine. Her old ones were \"She's a bit much, isn't she, somebody really ought to tell her.\"",
+  "Her new ones were \"She's staying till the end, so save her a chair near us.\"",
+  "Yours will be a sentence like that. It's what should have been said about you.",
 ];
 
 const TW_RISK = [
-  "You know that open door I wrote to you about. The old words have been on the step with you every time.",
-  "The new ones haven't been there once.",
-  "So the next time a door opens, {firstName}, I'd like you to have the new ones on you.",
+  "But here's what worries me, {firstName}. The old ones have had years. The new ones will be a day old.",
+  "And I told you the old ones are about to be said again, inside five to seven days.",
+  "Lorraine heard hers the very same week.",
 ];
 
-const TW_QUESTION_1 =
-  "Have you ever wanted to say yes to something, and heard yourself say \"let me think about it\"?";
+const TW_QUESTION_1 = "Has one small remark ever spoiled a good day for you?";
 
 // ⚠ The hook reads her branch from the WORDS (detectQ1Intent), not the value. The test proves
 // each reply lands on its own branch.
 const TW_QUESTION_1_REPLIES = [
-  { text: "Yes, often", value: "yes" },
+  { text: "Yes, it has", value: "yes" },
   { text: "Sometimes", value: "maybe" },
   { text: "I'm not sure", value: "unsure" },
 ];
 
 const TW_AFTER_Q1: Record<string, string[]> = {
-  yes: [
-    "I thought so. That's the old words, getting in first.",
-    "Next time, I'd like the new ones to be right there with you.",
-  ],
-  maybe: [
-    "That's how it goes. It isn't every time. It's mostly when it's something you want.",
-    "That's when I'd like the new ones right there with you.",
-  ],
-  unsure: [
-    "That's all right, dear. It's over so fast that hardly anybody catches it.",
-    "You don't have to catch it. Let me do my part.",
-  ],
-  default: [
-    "It's a small thing when it happens, and it's over in a second.",
-    "Let me do my part, dear.",
-  ],
+  yes: ["Then you know how quick it is. One remark, and there they are again."],
+  maybe: ["It only takes the one. Somebody says it with a smile, and there they are again."],
+  unsure: ["That's all right, dear. It's usually something so small that nobody else in the room would notice."],
+  default: ["It's usually something small, dear, and it's over in a second."],
 };
 
 const TW_SOLUTION = [
-  "So here's what I'd like to do for you tonight. I call it the New Words Ritual.",
-  "I say your twelve new words over a clear quartz bracelet, out loud. Then I send it to you, so you're wearing them.",
-  "I do all the work. You only put it on.",
+  "So the reading clears the old words out. Something has to keep them out while the new ones take hold.",
+  "That's what I'd like to do for you tonight. It's a protection ritual, and I do it with clear quartz.",
 ];
 
 // LAVA_INTRO keeps its engine name but holds the quartz. The cracks: fbU2Crackle.ts's STONES.
 const TW_QUARTZ_INTRO = [
-  "For this I use clear quartz.",
-  UPSELL_LAVA_INTRO[1],
-  "Clear quartz is the stone that holds what's said to it. That's all I need it to do.",
+  "Clear quartz holds what's said to it. So I'll say your twelve new words over it, out loud, from the first to the last.",
   "You'll see fine cracks inside every bead. They're how this quartz is made, and they catch the light.",
 ];
 
@@ -111,21 +95,19 @@ const TW_RITUAL = [
   "Tonight, when the house is quiet, I'll lay your twelve cards and write out your new words.",
   UPSELL_RITUAL[2],
   "I'll pass the quartz through sage smoke, so there's nothing on it from before you.",
-  "Then I'll call you forward by your name, and I'll say your twelve new words over it. Out loud, and slowly, from the first to the last.",
+  "Then I'll call you forward by your name, and say your new words over it, slowly.",
   UPSELL_RITUAL[7],
 ];
 
 const TW_FEEL = [
-  "Some women feel it the night I work, {firstName}.",
-  "Warmth in the chest. Dreams that stay with them after they wake.",
+  "Some women feel it the night I work, {firstName}. Warmth in the chest. Dreams that stay with them after they wake.",
   "Others feel nothing at all, and the work's done just the same.",
 ];
 
-// One block for everyone. V1's own left-wrist line has a dash and capitals, so it's rewritten.
+// One block for everyone.
 const TW_WRIST_BLOCK = [
-  "Wear it on your left wrist, {firstName}. Always the left.",
-  "The left is the side that takes things in. The old words came in on that side.",
-  "So that's where I'd like your new ones.",
+  "You wear it on your left wrist. That's the side things come in on.",
+  "When the old words come back, your new ones are already there.",
 ];
 
 const TW_DELIVERY = [
@@ -134,10 +116,10 @@ const TW_DELIVERY = [
 ];
 
 const TW_OFFER = [
-  "The New Words Ritual is {upsellPrice}, {firstName}.",
+  "The protection ritual is {upsellPrice}, {firstName}.",
   "That includes your clear quartz bracelet, shipped straight to your door.",
-  "You'll have your twelve new words in your reading either way. This is so you're wearing them as well.",
-  "Shall I say them over your quartz tonight?",
+  "Your reading does its job either way, and your new words are in it. This is to keep the old ones out while the new ones take hold.",
+  "Shall I say your new words over your quartz tonight?",
 ];
 
 // Same ritual, same bracelet, lower price: nothing is taken away, as 12's U1 downsell.
@@ -165,7 +147,7 @@ const TW_U1_SHIPPING_CONFIRMED = [
 
 const TW_U1_SOFT_DECLINE = [
   "I understand, {firstName}. That's your call.",
-  "Your reading's whole without the bracelet. You'll have everything I promised you.",
+  "Your reading does its job either way. It takes the old words out, and your twelve new ones are in it.",
   "For now, watch your inbox. Your reading arrives in about 24 hours.",
   "Take care of yourself, dear. And no calling around the family.",
 ];
@@ -210,23 +192,21 @@ export const TWELVE_WORDS_UPSELL1: Upsell1Copy = {
 // ============================================================================
 
 const TW_PATH_A_OPEN = [
-  "{firstName}... both are booked. Your reading and your quartz.",
-  "Now I'm about to offer you a second bracelet, so let me tell you straight away what's different.",
-  "Your quartz is for the words you've been given. This one is for something you want.",
+  "{firstName}... both are booked. Your reading clears the old words out. Your quartz keeps them out.",
+  "Clearing is about the past. Protection is about the present. But what about what comes next?",
+  "Those words were standing in front of something. When they go, it's still on the other side of the door.",
 ];
 
 // ⛔ No quartz here, and nothing about declining: a buyer whose card needed Stripe's own page paid
 // for the quartz and still lands on Path B.
 const TW_PATH_B_OPEN = [
-  "{firstName}... your reading will be with you in about 24 hours, and it's whole just as it is.",
-  "Before I go and lay your cards, there's one thing in my letter I'd like to say a bit more about.",
-  "It's about something you want.",
+  "{firstName}... your reading takes the old words out, and it's whole on its own.",
+  "But those words were standing in front of something. When they go, it's still on the other side of the door.",
 ];
 
 const TW_U2_GAP = [
-  "There's something you used to ask for, and one day you stopped bringing it up.",
-  "Somebody close to you could still say what it was. \"You always used to talk about that,\" they'd tell you.",
-  "You didn't stop wanting it, {firstName}. The old words got in the way of the asking.",
+  "For Lorraine it was singing. A man with a dance band had asked her, and she'd said she'd think about it.",
+  "Yours is in your birth name. It'll be in your reading.",
 ];
 
 const TW_U2_QUESTION_1 = "Is there something you've wanted for a long time and don't mention any more?";
@@ -240,29 +220,27 @@ const TW_U2_QUESTION_1_REPLIES = [
 const TW_U2_AFTER_Q1: Record<string, string[]> = {
   yes: ["Then you know the thing I mean. You don't have to tell me what it is."],
   maybe: ["Whatever came to mind just now, that's likely the one. You don't have to tell me."],
-  unsure: ["That's all right, dear. You don't need to know it tonight. It's in your reading."],
-  default: ["You don't have to tell me what it is, dear. It's in your reading."],
+  unsure: ["That's all right, dear. You don't need to know it tonight. Your reading will tell you."],
+  default: ["You don't have to tell me what it is, dear. Your reading will say."],
 };
 
 const TW_INTRODUCE = [
-  "I'd like you to start asking again, and I have a bracelet for exactly that.",
-  "It's citrine. Citrine is the stone for asking.",
+  "But knowing what it is won't bring it to you, {firstName}. Somebody has to call it in.",
+  "That's what citrine is for. It's the stone for asking.",
   "Traders have carried it for centuries, and asking is what a trader does all day.",
 ];
 
 const TW_CITRINE_WORK = [
-  "Your birth name tells me what to set it to. You've already given me that, so there's nothing else I need.",
-  "Tonight I'll hold the citrine, say your birth name, and set it to the thing the old words kept you from.",
+  "Tonight I'll say your birth name over it, and set it to that one thing.",
+  "You've already given me that name, so there's nothing else I need.",
 ];
 
 const TW_RITUAL_INSTRUCTION = [
-  UPSELL2_RITUAL_INSTRUCTION[0],
-  "That's the hand you reach out with. It's the one that goes up when somebody says, \"Who'd like to?\"",
-  "The citrine won't do the asking for you. It goes with your hand when you do.",
+  "You wear it on your right wrist, the hand you reach out with.",
 ];
 
 const TW_RITUAL_PATH_A_EXTRA =
-  "So that's your quartz on the left, for what you take in. And your citrine on the right, for what you ask for.";
+  "Quartz on the left, to keep the old words out. Citrine on the right, to bring in what they were keeping from you.";
 
 const TW_WHAT_RECEIVE = [
   "I do the work tonight, and it ships to you within 48 hours. You only put it on.",
@@ -278,7 +256,7 @@ const TW_PRICE = [
 
 const TW_URGENCY = [
   "Tonight's the night to do it, because I'll have your birth name in front of me.",
-  "Your reading comes either way, and it's whole without this.",
+  "Your reading does its job either way, and it's whole without this.",
   "Shall I set your citrine tonight, dear?",
 ];
 
@@ -300,7 +278,7 @@ const TW_U2_SHIPPING_CONFIRMED = [
 
 const TW_U2_SOFT_DECLINE = [
   "I understand, {firstName}. That's your call.",
-  "Your reading has everything I promised you, and it's whole without this.",
+  "Your reading does its job either way. It takes the old words out, and it's whole without this.",
   "Watch your inbox. Your reading arrives in about 24 hours.",
   "Take care, dear. I'll go and get your cards.",
 ];

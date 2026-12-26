@@ -3,17 +3,17 @@
 | | |
 |---|---|
 | **Product sold** | the **citrine bracelet**, set to her by Evelyn (`be_citrine_asking`). $47, downsell $30 |
-| **The hook** | "Citrine is the stone for asking, for the thing the old words kept you from." |
+| **The chain** *(Joel, 2026-12-26)* | the reading takes the old words out · the quartz keeps them out · **the citrine calls in what they were keeping from her** |
 | **Who does what** | Evelyn sets it tonight, by the buyer's birth name. The buyer only puts it on, right wrist |
 | **Path A** | she took the quartz |
 | **Path B** | she said no to the quartz, or paid for it on Stripe's own page. ⛔ Never mentions the quartz, and never argues |
 | **Personal details** | `{firstName}`. Her birth name is mentioned, never shown |
 
-Joel, 2026-12-26: the eight-stone Manifestation Bracelet is gone from 14. The hook, the stone and the wrist are his.
+Joel, 2026-12-26: the eight-stone Manifestation Bracelet is gone from 14. The stone, the wrist and the chain (clear, protect, manifest) are his.
 
-**What this script must never say:** everything on 14-U1a's list, and also what the thing is that she stopped asking for (her reading tells her), that the citrine brings it to her, or anything about money, luck or winning.
+**What this script must never say:** everything on 14-U1a's list, and also what her own thing is (her reading tells her; only Lorraine's is shown), or anything about money, luck or winning. No deadline for when it comes.
 
-**The one everyday picture** is her own hand going up.
+**The one everyday picture** is the door, with the thing she wants on the other side of it.
 
 ---
 
@@ -21,27 +21,23 @@ Joel, 2026-12-26: the eight-stone Manifestation Bracelet is gone from 14. The ho
 
 **`PATH_A_OPEN`**
 
-> {firstName}... both are booked. Your reading and your quartz.
+> {firstName}... both are booked. Your reading clears the old words out. Your quartz keeps them out.
 >
-> Now I'm about to offer you a second bracelet, so let me tell you straight away what's different.
+> Clearing is about the past. Protection is about the present. But what about what comes next?
 >
-> Your quartz is for the words you've been given. This one is for something you want.
+> Those words were standing in front of something. When they go, it's still on the other side of the door.
 
 **`PATH_B_OPEN`**
 
-> {firstName}... your reading will be with you in about 24 hours, and it's whole just as it is.
+> {firstName}... your reading takes the old words out, and it's whole on its own.
 >
-> Before I go and lay your cards, there's one thing in my letter I'd like to say a bit more about.
->
-> It's about something you want.
+> But those words were standing in front of something. When they go, it's still on the other side of the door.
 
 **`GAP`**
 
-> There's something you used to ask for, and one day you stopped bringing it up.
+> For Lorraine it was singing. A man with a dance band had asked her, and she'd said she'd think about it.
 >
-> Somebody close to you could still say what it was. "You always used to talk about that," they'd tell you.
->
-> You didn't stop wanting it, {firstName}. The old words got in the way of the asking.
+> Yours is in your birth name. It'll be in your reading.
 
 **`QUESTION_1`**
 
@@ -59,37 +55,33 @@ Joel, 2026-12-26: the eight-stone Manifestation Bracelet is gone from 14. The ho
 
 **`AFTER_Q1` · `unsure`**
 
-> That's all right, dear. You don't need to know it tonight. It's in your reading.
+> That's all right, dear. You don't need to know it tonight. Your reading will tell you.
 
 **`AFTER_Q1` · `default`**
 
-> You don't have to tell me what it is, dear. It's in your reading.
+> You don't have to tell me what it is, dear. Your reading will say.
 
 **`INTRODUCE`** *(the citrine photo shows after it)*
 
-> I'd like you to start asking again, and I have a bracelet for exactly that.
+> But knowing what it is won't bring it to you, {firstName}. Somebody has to call it in.
 >
-> It's citrine. Citrine is the stone for asking.
+> That's what citrine is for. It's the stone for asking.
 >
 > Traders have carried it for centuries, and asking is what a trader does all day.
 
 **`STONES`** *(then the pause tap: `I'm listening`)*
 
-> Your birth name tells me what to set it to. You've already given me that, so there's nothing else I need.
+> Tonight I'll say your birth name over it, and set it to that one thing.
 >
-> Tonight I'll hold the citrine, say your birth name, and set it to the thing the old words kept you from.
+> You've already given me that name, so there's nothing else I need.
 
 **`RITUAL_INSTRUCTION`**
 
-> *(V1 `UPSELL2_RITUAL_INSTRUCTION[0]`: You'll wear this on your right wrist, {firstName}. Always the right.)*
->
-> That's the hand you reach out with. It's the one that goes up when somebody says, "Who'd like to?"
->
-> The citrine won't do the asking for you. It goes with your hand when you do.
+> You wear it on your right wrist, the hand you reach out with.
 
 **`RITUAL_PATH_A_EXTRA`** *(Path A only)*
 
-> So that's your quartz on the left, for what you take in. And your citrine on the right, for what you ask for.
+> Quartz on the left, to keep the old words out. Citrine on the right, to bring in what they were keeping from you.
 
 **`WHAT_RECEIVE`**
 
@@ -105,7 +97,7 @@ Joel, 2026-12-26: the eight-stone Manifestation Bracelet is gone from 14. The ho
 
 > Tonight's the night to do it, because I'll have your birth name in front of me.
 >
-> Your reading comes either way, and it's whole without this.
+> Your reading does its job either way, and it's whole without this.
 >
 > Shall I set your citrine tonight, dear?
 
@@ -168,7 +160,7 @@ Joel, 2026-12-26: the eight-stone Manifestation Bracelet is gone from 14. The ho
 
 > I understand, {firstName}. That's your call.
 >
-> Your reading has everything I promised you, and it's whole without this.
+> Your reading does its job either way. It takes the old words out, and it's whole without this.
 >
 > Watch your inbox. Your reading arrives in about 24 hours.
 >
@@ -190,7 +182,10 @@ Joel, 2026-12-26: the eight-stone Manifestation Bracelet is gone from 14. The ho
 
 - **The bracelet she sees is the one she's charged for and sent.** The catalog's `upsell2Product` names it, the server returns it, and the chat charges that key.
 - **$47 and $30 are typed**, as the engine has no price token on Upsell 2. A test holds both to the server's prices.
-- **"It's in your reading"** holds because the reading says what she has wanted all along (`product/14-P2-shape.md`).
+- **The one question** sits between "yours is in your birth name" and "knowing what it is won't bring it to you", so her own answer sets up the citrine.
+- **"The citrine won't do the asking for you" is gone.** It argued with "somebody has to call it in".
+- **Lorraine and the dance band** are the letter's, and the test checks them against it.
+- **"It'll be in your reading"** holds because the reading says what she has wanted all along (`product/14-P2-shape.md`).
 - **The guarantee** is V1's, with "Same" changed to "There's a", because 14 hasn't mentioned one before this.
 - **Left out from V1:** "I've never had anyone return one", "The stones alone cost me nearly that", the 3-minute morning guide and the social proof. All four are about the eight-stone bracelet.
 - **Path B's opening doesn't say she declined.** Somebody whose card needed Stripe's own page paid for the quartz and still lands on Path B.

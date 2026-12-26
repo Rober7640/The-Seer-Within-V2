@@ -69,7 +69,10 @@ const BANNED = [
   ['blank token', /\{[a-zA-Z_]*\}|\{\{|%[A-Z_]+%/],
   ['bad merge', /\bundefined\b|\bNaN\b|\[object Object\]/],
 ];
-const scan = (label, text) => {
+// The one "clearing" a 14 buyer reads, in the line Joel approved on 2026-12-26 (U2, Path A).
+const APPROVED_CLEARING = 'Clearing is about the past. Protection is about the present.';
+const scan = (label, raw) => {
+  const text = flat(raw).replaceAll(APPROVED_CLEARING, '');
   const hits = BANNED.filter(([, re]) => re.test(text)).map(([name]) => name);
   check(`${label}: no banned word or blank token`, hits.length === 0, hits.join(', '));
 };
@@ -433,7 +436,8 @@ async function walkConversations(browser, transcripts) {
   // U1, a card that's declined, then no twice → U2 Path B, no twice → the receipt.
   {
     const { apiLog, context, page, pageErrors, bubblesOn } = await start(1, 'cs_test_walk14_u1');
-    await page.getByText("there's one thing I'd like to do for you myself", { exact: false }).last().waitFor({ timeout: 90000 });
+    await page.getByText("save her a chair near us", { exact: false }).last().waitFor({ timeout: 90000 });
+    await page.waitForTimeout(400);
     await shot(page, 'u1-1-confirmation.png');
     await page.getByTestId('button-quick-reply-yes').waitFor({ timeout: 60000 });
     await page.waitForTimeout(500);
@@ -441,6 +445,11 @@ async function walkConversations(browser, transcripts) {
     check('U1: reached the CTA', await driveTo(page, 'button-upsell-accept'));
     await page.waitForTimeout(400);
     let text = await body(page);
+    const said = bubblesOn(1);
+    check('U1: the chain, and both of Lorraine’s sentences',
+      ['It takes the old words out', "She's a bit much, isn't she, somebody really ought to tell her.", "She's staying till the end, so save her a chair near us.",
+        'Something has to keep them out while the new ones take hold.', 'Your reading does its job either way'].every((l) => said.some((t) => t.includes(l))));
+    check('U1: no more than 37 bubbles to the price', said.length <= 37, `${said.length}`);
     check('U1: the reassurance line is 14’s', text.includes('Take your time.') && !text.includes('This is your journey'));
     check('U1: accept label is 14’s', flat(await page.getByTestId('text-accept-button').innerText()) === 'Yes, say them over my quartz');
     check('U1: the small print names the quartz', text.includes('$47 includes your clear quartz bracelet + free shipping'));
@@ -499,7 +508,9 @@ async function walkConversations(browser, transcripts) {
     await page.getByTestId('button-upsell2-downsell-decline').click();
     await page.waitForURL((u) => u.pathname === SUCCESS, { timeout: 60000 });
     check('U2·B: ends on 14’s soft decline', bubblesOn(2).at(-1) === "Take care, dear. I'll go and get your cards.", bubblesOn(2).at(-1));
-    check('U2·B: never mentions the quartz', !bubblesOn(2).some((t) => /quartz/i.test(t)));
+    check('U2·B: never mentions the quartz or protection', !bubblesOn(2).some((t) => /quartz|protect|on the left/i.test(t)));
+    check('U1/U2·B: both goodbyes say the reading does its job either way',
+      [1, 2].every((n) => bubblesOn(n).slice(-4).some((t) => t.startsWith('Your reading does its job either way.'))));
     check('U2·B → 14’s receipt with ?s=', new URL(page.url()).searchParams.get('s') === 'cs_test_walk14_u1', page.url().replace(BASE, ''));
     await page.getByTestId('card-thankyou-twelve-words').waitFor({ timeout: 30000 });
     check('The chain ends on her own receipt', flat(await page.getByTestId('text-delivery-title').innerText()) === 'Sarah — your twelve words are written out');
@@ -548,8 +559,8 @@ async function walkConversations(browser, transcripts) {
     check('U2·A: reached the CTA', await driveTo(page, 'button-upsell2-accept'));
     await page.waitForTimeout(400);
     const a = bubblesOn(2);
-    check('U2·A: opens on 14’s Path A', a.some((t) => t.includes('both are booked. Your reading and your quartz.')));
-    check('U2·A: shows the left and right line', a.some((t) => t.includes("that's your quartz on the left")));
+    check('U2·A: opens on 14’s Path A', a.some((t) => t.includes('both are booked. Your reading clears the old words out. Your quartz keeps them out.')));
+    check('U2·A: shows the left and right line', a.some((t) => t === 'Quartz on the left, to keep the old words out. Citrine on the right, to bring in what they were keeping from you.'));
     await shot(page, 'u2a-1-cta.png');
     scan('U2·A at the CTA', await body(page));
     await showPhoto(page, 'u2a-2-photo.png');
@@ -586,7 +597,7 @@ async function walkConversations(browser, transcripts) {
     await page.locator('form button[type="submit"]').last().click();
     await page.waitForURL((u) => u.pathname === SUCCESS, { timeout: 60000 });
     check('U2·B downsell: the address is saved, then her receipt', shipped(apiLog)[0]?.address?.line1 === ADDRESS.line1);
-    check('U2·B downsell: never mentions the quartz', !bubblesOn(2).some((t) => /quartz/i.test(t)));
+    check('U2·B downsell: never mentions the quartz', !bubblesOn(2).some((t) => /quartz|protect|on the left/i.test(t)));
     check('U2·B downsell: no page errors', pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));
     transcripts.u2bdown = bubblesOn(2);
     await context.close();
@@ -610,7 +621,7 @@ async function walkConversations(browser, transcripts) {
     const who = list.filter((t) => /who said|who it was|whose words/i.test(t));
     check(`${key}: never says who said it`, who.length === 0, who.slice(0, 2).join(' | '));
     const late = list.filter((t) => /24 hours/.test(t) && !/about 24 hours/.test(t));
-    const old = list.filter((t) => /lava|volcan|manifestation|eight stones|protect|wish|[—–]|\bslip\b|capsule|engrav/i.test(t));
+    const old = list.filter((t) => /lava|volcan|manifestation|eight stones|wish|[—–]|\bslip\b|capsule|engrav/i.test(t));
     check(`${key}: nothing left from the old bracelets, no dash, no slip`, old.length === 0, old.slice(0, 2).join(' | '));
     check(`${key}: the reading is always "about 24 hours"`, late.length === 0, late.slice(0, 2).join(' | '));
   }

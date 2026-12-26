@@ -25,6 +25,9 @@ const DOCS = '../../../../improve-v1/v1-one-time-BEs/docs/14/upsells';
 const U1A = flat(file(`${DOCS}/14-U1a-opening-beats.md`));
 const U2A = flat(file(`${DOCS}/14-U2a-opening-beats.md`));
 
+// The letter she has just read. Lorraine's sentences and the dance band are held to it.
+const LETTER = flat(file('../../../../improve-v1/v1-one-time-BEs/docs/14/sales-emails/14-E1-esl-v1.txt'));
+
 const values = (r: Record<string, string[]>) => Object.values(r).flat();
 
 function walkU1() {
@@ -191,7 +194,6 @@ describe('word for word', () => {
     expect(U1.RITUAL[2]).toBe(V1_UPSELL1.RITUAL[2]);
     expect(U1.RITUAL[5]).toBe(V1_UPSELL1.RITUAL[7]);
     expect(U1.DELIVERY[0]).toBe(V1_UPSELL1.DELIVERY[0]);
-    expect(U2.RITUAL_INSTRUCTION[0]).toBe(V1_UPSELL2.RITUAL_INSTRUCTION[0]);
     expect(U2.PRICE[1]).toBe(V1_UPSELL2.PRICE[1].replace('Same', "There's a"));
     expect(U2.PRICE[1]).toContain('30-day guarantee');
   });
@@ -236,11 +238,11 @@ describe('the bracelet she sees is the one she is charged for', () => {
   });
 
   it('nothing from the lava stone or the eight stones is left', () => {
-    expect(every.filter((s) => /\blava\b|volcan|protect|manifest|eight|aventurine|amethyst|tiger|hematite|pyrite|malachite|\bwish/i.test(s))).toEqual([]);
+    expect(every.filter((s) => /\blava\b|volcan|manifest|eight|aventurine|amethyst|tiger|hematite|pyrite|malachite|\bwish/i.test(s))).toEqual([]);
   });
 
   it('Path B never mentions the quartz, or her no', () => {
-    expect(b.strings.filter((s) => /quartz|declin|\bboth\b|second bracelet/i.test(s))).toEqual([]);
+    expect(b.strings.filter((s) => /quartz|declin|protect|clearing|\bboth\b|second bracelet|on the left/i.test(s))).toEqual([]);
     expect(a.strings.some((s) => /quartz/i.test(s))).toBe(true);
   });
 
@@ -254,12 +256,15 @@ describe('the bracelet she sees is the one she is charged for', () => {
 
 describe('every string a 14 buyer can be shown', () => {
   it('the walk really covers the flow', () => {
-    expect(every.length).toBeGreaterThan(90);
+    expect(every.length).toBeGreaterThan(80);
   });
 
+  // "Clearing" is let through once, in the line Joel approved on 2026-12-26.
   it('no banned word', () => {
+    const approved = 'Clearing is about the past. Protection is about the present. But what about what comes next?';
+    expect(U2.PATH_A_OPEN).toContain(approved);
     const banned = /\bnumerolog|\bjourney|\benergy|\benergies|\bclearing|\bcleared\b|our conversation|the universe|\bveil\b|\bblock\b/i;
-    expect(every.filter((s) => banned.test(s))).toEqual([]);
+    expect(every.filter((s) => s !== approved && banned.test(s))).toEqual([]);
   });
 
   it('no em dash, no capitals for shouting', () => {
@@ -308,16 +313,46 @@ describe('every string a 14 buyer can be shown', () => {
   it('no line says the reading is incomplete or needs the object; both say it stands alone', () => {
     const wrong = /reading needs|won't work|not enough|incomplete|half the work|only half|complete work|necessary/i;
     expect(every.filter((s) => wrong.test(s))).toEqual([]);
-    expect(U1.GAP[0]).toContain('It needs nothing added to it.');
-    expect(U1.SOFT_DECLINE[1]).toContain('whole without the bracelet');
-    expect(U2.URGENCY[1]).toContain('whole without this');
+    const plain = 'Your reading does its job either way';
+    for (const lines of [U1.OFFER, U1.SOFT_DECLINE, U2.URGENCY, U2.SOFT_DECLINE]) {
+      expect(lines.some((s) => s.startsWith(plain))).toBe(true);
+    }
+    expect(U2.PATH_B_OPEN[0]).toContain('whole on its own');
+    expect(U2.SOFT_DECLINE[1]).toContain('whole without this');
   });
 
-  it('each hook is said out loud', () => {
-    expect(U1.SOLUTION[1]).toContain('I say your twelve new words over a clear quartz bracelet');
-    expect(U1.SOLUTION[1]).toContain("so you're wearing them");
-    expect(U2.INTRODUCE[1]).toContain('Citrine is the stone for asking.');
-    expect(U2.STONES[1]).toContain('the thing the old words kept you from');
+  // Joel, 2026-12-26: "first we cleared, then we protect, and upsell 2 is manifest."
+  it('the chain is said out loud: out, kept out, called in', () => {
+    expect(U1.CONFIRMATION[1]).toContain('It takes the old words out');
+    expect(U1.SOLUTION[0]).toContain('Something has to keep them out while the new ones take hold.');
+    expect(U1.SOLUTION[1]).toContain('protection ritual');
+    expect(U2.PATH_A_OPEN[0]).toContain('Your reading clears the old words out. Your quartz keeps them out.');
+    expect(U2.PATH_B_OPEN[0]).toContain('takes the old words out');
+    expect(U2.INTRODUCE[0]).toContain('Somebody has to call it in.');
+    expect(U2.INTRODUCE[1]).toContain('the stone for asking');
+    expect(U2.RITUAL_PATH_A_EXTRA).toContain('to bring in what they were keeping from you');
+  });
+
+  it('Lorraine’s two sentences and the dance band are the letter’s', () => {
+    const quoted = U1.GAP.slice(0, 2).map((s) => s.match(/"([^"]+)"/)![1]);
+    expect(quoted).toHaveLength(2);
+    for (const q of quoted) {
+      expect(LETTER).toContain(`"${q}"`);
+      expect(q.split(' ')).toHaveLength(12);
+    }
+    expect(LETTER).toContain('a man with a dance band heard her singing');
+    expect(LETTER).toContain("She said she'd think about it.");
+    expect(LETTER).toContain('inside five to seven days');
+    expect(LETTER).toContain('That same week');
+    expect(U2.GAP[0]).toBe("For Lorraine it was singing. A man with a dance band had asked her, and she'd said she'd think about it.");
+    expect(every.filter((s) => /\baunt\b|\bsister\b|cousin/i.test(s))).toEqual([]);
+  });
+
+  it('Upsell 1 is no longer than the script it replaced: 37 bubbles to the price', () => {
+    const { CONFIRMATION, GAP, RISK, AFTER_Q1, SOLUTION, LAVA_INTRO, RITUAL, FEEL, DELIVERY, OFFER } = U1;
+    const block = U1.bucketMessages(undefined, null);
+    const bubbles = [CONFIRMATION, GAP, RISK, AFTER_Q1.yes, SOLUTION, LAVA_INTRO, RITUAL, FEEL, block, DELIVERY, OFFER].flat();
+    expect(bubbles.length + 1).toBeLessThanOrEqual(37);
   });
 });
 

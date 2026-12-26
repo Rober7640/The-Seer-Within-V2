@@ -59,7 +59,7 @@ Strength replaces The Star from the first pitch: 02's second letter already used
 | Price | $35 fixed + $12.77 bump, as 02 and 11 |
 | Needs her reply? | No. Birth name and date on our booking page, as 11 |
 | Promises only code can keep? | Delivery at about 24 hours |
-| What the upsells sell *(Joel, 2026-12-26)* | U1, clear crackle quartz: "I say your twelve new words over the quartz, so you're wearing them." U2, citrine: "Citrine is the stone for asking, for the thing the old words kept you from." |
+| What the upsells sell *(Joel, 2026-12-26)* | The next two steps after the reading. The reading takes the old words out; U1, clear crackle quartz, keeps them out while the new ones take hold; U2, citrine, calls in what they were keeping from her. |
 | Length and cards | About 5,000 words, 12 cards, one PDF per buyer |
 | D1, the URL | `/tarot/twelve-words` |
 | Bump | *The Answer*: one page, what to say the next time she hears it |

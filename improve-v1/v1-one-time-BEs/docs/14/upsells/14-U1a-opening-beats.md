@@ -2,26 +2,26 @@
 
 | | |
 |---|---|
-| **Product sold** | Evelyn's **New Words Ritual** and the **clear crackle quartz bracelet** she does it over (`be_quartz_words_ritual`). $47, downsell $30, both from tokens, never typed |
-| **The hook** | "I say your twelve new words over the quartz, so you're wearing them." |
+| **Product sold** | Evelyn's **protection ritual** and the **clear crackle quartz bracelet** she does it over (`be_quartz_words_ritual`, "New Words Ritual" in the back office only). $47, downsell $30, both from tokens, never typed |
+| **The chain** *(Joel, 2026-12-26)* | the reading takes the old words out · **the quartz keeps them out while the new ones take hold** · the citrine calls in what they were keeping from her |
 | **Who does what** | Evelyn does the ritual tonight. The bracelet carries it. The buyer only puts it on, left wrist |
 | **Runs** | right after payment, before she has read anything. Every line is true of every buyer |
 | **Personal details** | none beyond `{firstName}`, which falls back to "dear" |
 
-Joel, 2026-12-26: the lava stone is gone from 14. The hook, the stone and the wrist are his.
+Joel, 2026-12-26: the lava stone is gone from 14; the stone and the wrist are his. Then, same day: "first we cleared, then we protect, and upsell 2 is manifest", and "what are the 12 new words? lacking specifics." So the script says the chain out loud, and shows Lorraine's two sentences, exactly as the letter has them (`sales-emails/14-E1-esl-v1.txt`).
 
 **What this script must never say**
 
 | Never | Because |
 |---|---|
 | a slip, writing, engraving, or anything personal in or on the bracelet. No mention of the capsule | the packers can't do it (Joel) |
-| that the reading is incomplete, or works better with the bracelet | the reading is whole |
+| that the reading is incomplete, or won't work without the bracelet | the reading does its job either way. "Something has to keep them out" is about afterwards, and the price step and the goodbye both say so plainly |
 | who said the words, or anything about them | the words and the why, never the person |
-| any hint of the old words or the new ones | she reads them first in her reading |
+| any hint of **her** old words or her new ones | she reads them first in her reading. Only Lorraine's are shown |
 | numbers, sums or numerology | hidden in 14's upsells |
 | a pouch, a card, a guide, a bead count | nothing we hold says the quartz ships with them |
 
-**The one everyday picture** is the open door, and it's the letter's own.
+**The proof is Lorraine**, whom she met in the letter. There's no everyday picture on top of her.
 
 ---
 
@@ -31,71 +31,57 @@ Joel, 2026-12-26: the lava stone is gone from 14. The hook, the stone and the wr
 
 > It's done, {firstName}. I'll lay your twelve cards tonight. Your reading will be with you in about 24 hours.
 >
-> You've nothing to do for that. Don't call around the family, and don't sit up trying to guess it.
+> Here's what it does. It takes the old words out, one card at a time, one word on each. By the twelfth, they're out.
 >
-> Before I let you go, there's one thing I'd like to do for you myself, dear.
+> Then I give you twelve new ones to go in their place.
 
 **`GAP`**
 
-> Your reading is whole as it is. You'll have what was said, why it was said, and the twelve words that replace it. It needs nothing added to it.
+> You remember Lorraine. Her old ones were "She's a bit much, isn't she, somebody really ought to tell her."
 >
-> But think how long you've had the old words, {firstName}. They've had years.
+> Her new ones were "She's staying till the end, so save her a chair near us."
 >
-> They go everywhere you go. Your new ones will be a day old.
+> Yours will be a sentence like that. It's what should have been said about you.
 
 **`RISK`**
 
-> You know that open door I wrote to you about. The old words have been on the step with you every time.
+> But here's what worries me, {firstName}. The old ones have had years. The new ones will be a day old.
 >
-> The new ones haven't been there once.
+> And I told you the old ones are about to be said again, inside five to seven days.
 >
-> So the next time a door opens, {firstName}, I'd like you to have the new ones on you.
+> Lorraine heard hers the very same week.
 
 **`QUESTION_1`**
 
-> Have you ever wanted to say yes to something, and heard yourself say "let me think about it"?
+> Has one small remark ever spoiled a good day for you?
 
-**`QUESTION_1_REPLIES`:** `Yes, often` · `Sometimes` · `I'm not sure`
+**`QUESTION_1_REPLIES`:** `Yes, it has` · `Sometimes` · `I'm not sure`
 
 **`AFTER_Q1` · `yes`**
 
-> I thought so. That's the old words, getting in first.
->
-> Next time, I'd like the new ones to be right there with you.
+> Then you know how quick it is. One remark, and there they are again.
 
 **`AFTER_Q1` · `maybe`**
 
-> That's how it goes. It isn't every time. It's mostly when it's something you want.
->
-> That's when I'd like the new ones right there with you.
+> It only takes the one. Somebody says it with a smile, and there they are again.
 
 **`AFTER_Q1` · `unsure`**
 
-> That's all right, dear. It's over so fast that hardly anybody catches it.
->
-> You don't have to catch it. Let me do my part.
+> That's all right, dear. It's usually something so small that nobody else in the room would notice.
 
 **`AFTER_Q1` · `default`**
 
-> It's a small thing when it happens, and it's over in a second.
->
-> Let me do my part, dear.
+> It's usually something small, dear, and it's over in a second.
 
 **`SOLUTION`**
 
-> So here's what I'd like to do for you tonight. I call it the New Words Ritual.
+> So the reading clears the old words out. Something has to keep them out while the new ones take hold.
 >
-> I say your twelve new words over a clear quartz bracelet, out loud. Then I send it to you, so you're wearing them.
->
-> I do all the work. You only put it on.
+> That's what I'd like to do for you tonight. It's a protection ritual, and I do it with clear quartz.
 
 **`LAVA_INTRO`** *(the engine's name for the stone; the quartz photo shows after it)*
 
-> For this I use clear quartz.
->
-> *(V1 `UPSELL_LAVA_INTRO[1]`: It's not a random choice, {firstName}.)*
->
-> Clear quartz is the stone that holds what's said to it. That's all I need it to do.
+> Clear quartz holds what's said to it. So I'll say your twelve new words over it, out loud, from the first to the last.
 >
 > You'll see fine cracks inside every bead. They're how this quartz is made, and they catch the light.
 
@@ -109,25 +95,21 @@ Joel, 2026-12-26: the lava stone is gone from 14. The hook, the stone and the wr
 >
 > I'll pass the quartz through sage smoke, so there's nothing on it from before you.
 >
-> Then I'll call you forward by your name, and I'll say your twelve new words over it. Out loud, and slowly, from the first to the last.
+> Then I'll call you forward by your name, and say your new words over it, slowly.
 >
 > *(V1 `UPSELL_RITUAL[7]`: When I'm done, I'll place your stone under moonlight until dawn to lock the charge.)*
 
 **`FEEL`**
 
-> Some women feel it the night I work, {firstName}.
->
-> Warmth in the chest. Dreams that stay with them after they wake.
+> Some women feel it the night I work, {firstName}. Warmth in the chest. Dreams that stay with them after they wake.
 >
 > Others feel nothing at all, and the work's done just the same.
 
 **`BUCKET`** *(one block for everyone; then the pause tap: `Tell me`)*
 
-> Wear it on your left wrist, {firstName}. Always the left.
+> You wear it on your left wrist. That's the side things come in on.
 >
-> The left is the side that takes things in. The old words came in on that side.
->
-> So that's where I'd like your new ones.
+> When the old words come back, your new ones are already there.
 
 **`DELIVERY`**
 
@@ -137,13 +119,13 @@ Joel, 2026-12-26: the lava stone is gone from 14. The hook, the stone and the wr
 
 **`OFFER`**
 
-> The New Words Ritual is {upsellPrice}, {firstName}.
+> The protection ritual is {upsellPrice}, {firstName}.
 >
 > That includes your clear quartz bracelet, shipped straight to your door.
 >
-> You'll have your twelve new words in your reading either way. This is so you're wearing them as well.
+> Your reading does its job either way, and your new words are in it. This is to keep the old ones out while the new ones take hold.
 >
-> Shall I say them over your quartz tonight?
+> Shall I say your new words over your quartz tonight?
 
 **Buy card**
 
@@ -195,7 +177,7 @@ Joel, 2026-12-26: the lava stone is gone from 14. The hook, the stone and the wr
 
 > I understand, {firstName}. That's your call.
 >
-> Your reading's whole without the bracelet. You'll have everything I promised you.
+> Your reading does its job either way. It takes the old words out, and your twelve new ones are in it.
 >
 > For now, watch your inbox. Your reading arrives in about 24 hours.
 >
@@ -215,6 +197,9 @@ Joel, 2026-12-26: the lava stone is gone from 14. The hook, the stone and the wr
 ## Build notes
 
 - **Tonight, and about 24 hours.** She lays the cards and writes the words tonight, so she can say them over the quartz tonight. The reading still reaches the buyer in about 24 hours, and no line says it comes sooner.
+- **The chain, one line each:** `CONFIRMATION` says the reading takes them out, `SOLUTION` says something keeps them out. The citrine's part waits for Upsell 2.
+- **The question** is the moment the quartz is for: a remark that brings the old words back.
+- **Lorraine's two sentences** are checked against the letter by the test. Who said the first one is never mentioned.
 - **Kept from V1 by reference:** the opening of the ritual, the altar, the moonlight, the shipping line and the address line. V1's "between 2 and 4am", "it's necessary work", the 30-day protection and the phrase on the lava stone's card are left out: they belong to the lava stone, or say she needs it.
 - **V1 has no guarantee line on Upsell 1**, so there isn't one here. Upsell 2 carries it.
 - **"Fine cracks inside every bead"** comes from the /fb crackle quartz script (`fbU2Crackle.ts`) and the photo.
