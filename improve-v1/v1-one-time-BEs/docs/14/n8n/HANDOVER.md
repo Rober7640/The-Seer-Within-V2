@@ -1,6 +1,6 @@
 # 14 · The Twelve Words: the delivery flow
 
-Written 2026-12-26. **State: built and tested on this Mac only. Nothing has been put on n8n, and no outside service has been called.** The twelve readings are being reworked, so the texts in the build are the draft ones.
+Written 2026-12-26. **State: built and tested on this Mac only. Nothing has been put on n8n, and no outside service has been called.** The build uses the approved-shape readings, `product/14-P7-reading-NN.md`, and only the ones that pass `check-14-reading.py`. Number 5 is approved; the others are landing one by one. **A buyer whose reading isn't in the build HOLDs. It never falls back to an older draft.** Don't go live until `sh scripts/all-14.sh` passes.
 
 ## What it does
 
@@ -14,33 +14,42 @@ It is offer 11's live flow, step for step. For the diagram, the runbook and the 
 |---|---|
 | Date of birth | one of twelve readings |
 | Birth name, all letters | the first and third passages |
-| Birth name, a e i o u only | the second and fourth passages |
+| Birth name, a e i o u only (Y counts only when it has none of them, as in "Lynn Byrd") | the second and fourth passages |
 | Two of the three the same | one extra line in front of a passage |
 | The bump | The Answer, as the last page |
 
-She never sees a number. The sums are the same as `server/lib/numerologyEngine.ts`.
+She never sees a number. The sums are the same as `server/lib/numerologyEngine.ts`, except for that Y: the engine gives nothing there, and 14 does what 11 does.
 
-**Her first name:** the letter's `?fn=`, then the first name in her birth name. With neither, "Dear friend," and her name simply drops out of the sentences.
+**Her first name:** the letter's `?fn=`, then the first name in her birth name. With neither, the line with her name at the top is left out, the letter starts at its first sentence, and her name drops out of the others.
 
-**The flow stops and emails the team (HOLD)** when the birth name, date or email is missing, the date isn't real, or the name has no a, e, i, o or u ("Lynn Byrd"). 11 counts a Y in that last case. The engine doesn't, so 14 doesn't guess.
+**The flow stops and emails the team (HOLD)** when the birth name, date or email is missing, the date isn't real, the name has no a, e, i, o, u or y, or her reading isn't in the build.
+
+## The pages
+
+Cover · her name and the opening · the twelve cards · The Twelve Words (starts a page) · the cards page · Before I Put the Cards Away · The Answer (bump only).
+
+- **Each card:** a small real Rider-Waite picture, the question large, the answer bold beside a rule. The word that comes out is in a box, so she can find all twelve by leafing through.
+- **The cards page** shows the old sentence across her twelve cards, with the new one large beneath. It comes right after "The words that replace it". Any earlier and it gives away both sentences before their scenes.
 
 ## To change something
 
 | Change | Edit |
 |---|---|
 | A reading, a passage or The Answer | its file in `product/` or `booking-page/` |
-| ⭐ **How the readings are laid out** (sections, headings, cards) | **`scripts/reading-format.mjs`, and only that.** Its top comment lists what it hands on |
+| ⭐ **How the readings are laid out** (sections, headings, cards) | **`scripts/reading-format.mjs`.** Its top comment lists what it hands on. A new kind of block also needs a look in `nodes/html.js` |
 | How a page looks | `scripts/nodes/html.js` |
 | The steps, tags, ids or wait | `scripts/build-14.mjs` |
 
 ⛔ Never edit the files in `build/`. After any change, from this folder:
 
 ```
-node scripts/build-14.mjs                      # makes both flow files; stops if a text is out of shape
-npx tsx scripts/check-14.mjs                   # numbers, 85 made-up buyers, the whole chain; must say ALL PASS
-node scripts/make-14-pdfs.mjs                  # 14 PDFs into runs/ (not in git); --all makes one per buyer
-python3 scripts/check-14-pdfs.py               # looks at every page for gaps, stray headings and lone lines
+sh scripts/all-14.sh          # rebuilds and checks everything; fails unless all twelve readings are in
+sh scripts/all-14.sh --part   # the same with whichever readings are ready (never for going live)
 ```
+
+It runs four steps, which also work alone: `node scripts/build-14.mjs` (both flow files, and which readings are waiting and why), `npx tsx scripts/check-14.mjs` (sums, made-up buyers, the whole chain; must say ALL PASS), `node scripts/make-14-pdfs.mjs` (clears `runs/`, then one PDF per ready reading, plus one with The Answer, one long name and one with no first name; not in git), and `python3 scripts/check-14-pdfs.py` (every page: gaps, stray headings, lone lines, the cards page's place).
+
+If a reading is edited while it runs, the build and the check can disagree. Run it again.
 
 ## What Joel must create or supply
 

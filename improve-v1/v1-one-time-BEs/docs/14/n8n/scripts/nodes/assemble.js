@@ -7,7 +7,7 @@ const MATCH = __MATCH__;
 const { lp, ex, su } = j.numbers;
 const hold = (why) => { throw new Error(`HOLD ${j.order_id} — ${why}`); };
 const r = READINGS[lp];
-if (!r) hold(`no reading for this birth date (cleared so far ${Object.keys(READINGS).join(', ')})`);
+if (!r) hold('the reading for this birth date is not in this build yet. Finish it, rebuild the flow, then start her order again');
 if (!BANK[ex] || !BANK[su]) hold('no passages for this birth name');
 // When two of her numbers match, one line goes in front of the passage, in the same paragraph (14-P4-passages.md).
 const lineA = lp === ex ? MATCH.lp_ex + ' ' : '';
@@ -17,15 +17,14 @@ const put = { 'EXPRESSION A': lineA + BANK[ex]['EXPRESSION A'], 'SOUL URGE A': l
 const fill = (t) => {
   for (const [k, v] of Object.entries(put)) t = t.split(`⟦${k}⟧`).join(v);
   if (j.first_name) t = t.split('{{FIRST_NAME}}').join(j.first_name);
-  else t = t.split('Dear {{FIRST_NAME}},').join('Dear friend,')
-    // Every other use is ", Name" inside a sentence, so the sentence closes up over it.
-    .replace(/, \{\{FIRST_NAME\}\}, than\b/g, ' than').split(', {{FIRST_NAME}}').join('');
+  // No first name: every use inside the text is ", Name", so the sentence closes up over it. Her line at the top is left out below.
+  else t = t.replace(/, \{\{FIRST_NAME\}\}, than\b/g, ' than').split(', {{FIRST_NAME}}').join('');
   return t.split('{{BIRTH_NAME}}').join(j.birth_name).split('{{DOB}}').join(j.dob_text);
 };
-const sections = r.sections.map((s) => ({ ...s, title: fill(s.title),
-  blocks: s.blocks.map((b) => (b.items ? { ...b, items: b.items.map(fill) } : { ...b, text: fill(b.text) })) }));
+const fillAll = (b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, typeof v === 'string' ? fill(v) : Array.isArray(v) ? v.map(fill) : v]));
+const sections = r.sections.map((s) => ({ ...s, title: fill(s.title), blocks: s.blocks.filter((b) => b.kind !== 'name' || j.first_name).map(fillAll) }));
 // Last guards: nothing unfilled, no comment or tag, all four passages in, both sentences there word for word.
-const texts = sections.flatMap((s) => [s.title, ...s.blocks.flatMap((b) => b.items || [b.text])]), all = texts.join('\n');
+const texts = sections.flatMap((s) => [s.title, ...s.blocks.flatMap((b) => (b.kind === 'card' ? [b.label, b.question, b.answer] : b.items || [b.text]))]), all = texts.join('\n');
 const left = all.match(/\{\{[^}]*\}\}|⟦[^⟧]*⟧|<!--|-->|undefined/g);
 if (left) hold(`unfilled spot(s) left in the reading ${[...new Set(left)].join(' ')}`);
 if (Object.values(put).some((v) => !all.includes(j.first_name ? v.split('{{FIRST_NAME}}').join(j.first_name) : v.split(', {{FIRST_NAME}}').join('')))) hold('one of her four passages is missing from the reading');

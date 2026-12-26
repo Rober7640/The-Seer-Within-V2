@@ -1,48 +1,56 @@
 #!/usr/bin/env node
 /** Everything that can be proven about 14's delivery flow without n8n. Free, local, made-up buyers only.
- *    npx tsx scripts/check-14.mjs [--no-name]      (--no-name also prints every sentence that loses her name) */
+ *    npx tsx scripts/check-14.mjs [--no-name] [--final]
+ *  --no-name also prints every sentence that loses her name. --final fails unless all twelve readings are in. */
 import fs from 'fs';
 import path from 'path';
-import { buildLive, buildDrive, scenarios, C, CRED, TEST_WF_ID } from './build-14.mjs';
-import { DOCS, BUILD, NUMBERS, SOCKETS, LEAK, readings, rawReading, textsOf, passages, deliverySubject } from './lib-14.mjs';
+import { buildLive, buildDrive, scenarios, DOB_OF, C, CRED, TEST_WF_ID } from './build-14.mjs';
+import { DOCS, BUILD, NUMBERS, SOCKETS, LEAK, readings, rawReading, readingStatus, readyNumbers, DIGITS_OK, textsOf, passages, deliverySubject } from './lib-14.mjs';
 import { pipeline, execute, load, LIVE, DRIVE } from './run-14.mjs';
 import { buyers } from './buyers-14.mjs';
-import { calculateLifePath, calculateExpression, calculateSoulUrge } from '../../../../../../server/lib/numerologyEngine.ts';
+import { calculateLifePath, calculateExpression, calculateSoulUrge, letterSum, reduceNumber } from '../../../../../../server/lib/numerologyEngine.ts';
 let bad = 0; const need = (ok, what) => { if (!ok) bad++; console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const P = pipeline(), R = readings(), { bank, match } = passages(), live = load(LIVE), drive = load(DRIVE);
+const READY = readyNumbers(), FINAL = process.argv.includes('--final');
+// The engine's Soul Urge; only when that is 0 (no a, e, i, o or u) the Ys are added up instead, as 11 does.
+const soulUrge = (name) => calculateSoulUrge(name) || reduceNumber(letterSum(name.toLowerCase().replace(/[^y]/g, ''), 'all'));
 const by = Object.fromEntries(live.nodes.map((n) => [n.name, n]));
-const plain = (h) => h.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<title>.*?<\/title>/, '').replace(/<\/(p|h1|h2|li|div)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/[“”]/g, '"').replace(/’/g, "'");
+const plain = (h) => h.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<title>.*?<\/title>/, '').replace(/<\/(p|h1|h2|h3|li|div)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/[“”]/g, '"').replace(/’/g, "'");
 
 console.log('1. the numbers, against server/lib/numerologyEngine.ts');
 { let s = 14; const rnd = (n) => (s = (s * 1103515245 + 12345) & 0x7fffffff) % n;
   const bits = ['mary', 'ANN', "O'Brien", 'Siobhán', 'de la', 'Zoë', 'lynn', 'Byrd', 'Smith-Jones', 'JR', 'iii', 'Wyn', 'Ngô', 'Łucja', 'Q.', 'x', 'Beatrix', 'McKay', 'ELIZABETH', 'Gwyn', 'İpek', 'ß', 'Peggy', 'Ulla', 'Fitzgerald', "D’Arcy", 'Kay  ', 'Opal'];
-  let n = 0, held = 0, wrong = 0; const seen = { lp: new Set(), ex: new Set(), su: new Set() };
+  let n = 0, held = 0, wrong = 0, ys = 0; const seen = { lp: new Set(), ex: new Set(), su: new Set() };
   for (let i = 0; i < 20000; i++) {
     const name = Array.from({ length: 1 + rnd(5) }, () => (rnd(3) ? bits[rnd(bits.length)] : Array.from({ length: 1 + rnd(9) }, () => String.fromCharCode(97 + rnd(26))).join(''))).join(' ');
     const dob = new Date(Date.UTC(1920, 0, 1) + rnd(32000) * 864e5).toISOString().slice(0, 10);
-    const want = { lp: calculateLifePath(dob), ex: calculateExpression(name), su: calculateSoulUrge(name) }; n++;
+    const want = { lp: calculateLifePath(dob), ex: calculateExpression(name), su: soulUrge(name) }; n++; if (!calculateSoulUrge(name) && want.su) ys++;
     try { const got = P.details({ name, dob }).numbers; if (JSON.stringify(got) !== JSON.stringify(want)) wrong++; else for (const k in want) seen[k].add(want[k]); }
     catch (e) { held++; if (want.ex && want.su) wrong++; }
   }
-  need(!wrong, `${n} names and dates: same three numbers every time (${held} had nothing to read, and all of those HOLD)`);
+  need(!wrong, `${n} names and dates: same three numbers every time (${ys} with no a, e, i, o or u counted their Y; ${held} had nothing to read, and all of those HOLD)`);
+  need(ys > 0 && held > 0 && NUMBERS.every((k) => String(calculateLifePath(DOB_OF[k])) === k), 'both of those cases turned up, and the test orders\' twelve dates are right');
   need(Object.values(seen).every((x) => x.size === 12), 'all twelve values turned up for each of the three'); }
 
 console.log('2. made-up buyers through the flow\'s own nodes');
-const list = buyers(P.details), used = { lp: new Set(), a: new Set(), s: new Set(), m: {} };
-{ const errs = [], err = (b, w) => errs.push(`${b.id} ${b.tag} "${b.name.slice(0, 30)}": ${w}`); let bumps = 0, noName = 0;
-  for (const b of list) { let r; try { r = P.run(b); } catch (e) { err(b, e.message); continue; }
+const list = buyers(P.details, READY), used = { lp: new Set(), a: new Set(), s: new Set(), m: {} };
+{ const errs = [], err = (b, w) => errs.push(`${b.id} ${b.tag} "${b.name.slice(0, 30)}": ${w}`); let bumps = 0, noName = 0, waiting = 0, told = 0;
+  for (const b of list) {
+    // ⛔ a reading that isn't ready must HOLD, never fall back
+    if (!R[calculateLifePath(b.dob)]) { waiting++; try { P.run(b); err(b, 'its reading is not ready, but it did not HOLD'); } catch (e) { if (!/^HOLD .*not in this build yet/.test(e.message)) err(b, e.message); } continue; }
+    let r; try { r = P.run(b); } catch (e) { err(b, e.message); continue; }
     const { d, a, html } = r, { lp, ex, su } = d.numbers, text = plain(html), md = textsOf(a).join('\n');
-    if (lp !== calculateLifePath(b.dob) || ex !== calculateExpression(b.name) || su !== calculateSoulUrge(b.name)) err(b, 'numbers differ from the engine');
+    if (lp !== calculateLifePath(b.dob) || ex !== calculateExpression(b.name) || su !== soulUrge(b.name)) err(b, 'numbers differ from the engine');
     used.lp.add(lp); used.a.add(ex); used.s.add(su);
     // word for word: the approved text with only the fills changed
-    const fill = (t) => (d.first_name ? t.split('{{FIRST_NAME}}').join(d.first_name) : t.split('Dear {{FIRST_NAME}},').join('Dear friend,').split(', {{FIRST_NAME}}').join('').replace('freeze, than', 'freeze than'));
+    const fill = (t) => (d.first_name ? t.split('{{FIRST_NAME}}').join(d.first_name) : t.replace('\n{{FIRST_NAME}},\n', '\n').replace(/, \{\{FIRST_NAME\}\}, than\b/g, ' than').split(', {{FIRST_NAME}}').join(''));
     const la = lp === ex ? match.lp_ex : '', ls = lp === ex && ex === su ? match.all : lp === su ? match.lp_su : ex === su ? match.ex_su : '';
     const kind = lp === ex && ex === su ? 'all three' : lp === ex ? 'reading = A' : lp === su ? 'reading = B' : ex === su ? 'A = B' : 'none'; used.m[kind] = (used.m[kind] || 0) + 1;
     // straight from the approved file, not through reading-format.mjs, so a parsing slip shows here
     let want = rawReading(String(lp)); const pas = { 'EXPRESSION A': [la, bank[ex]], 'EXPRESSION B': ['', bank[ex]], 'SOUL URGE A': [ls, bank[su]], 'SOUL URGE B': ['', bank[su]] };
     for (const k of SOCKETS) want = want.replace(new RegExp(`<!-- ${k} -->[\\s\\S]*?<!-- /${k} -->`), () => (pas[k][0] ? pas[k][0] + ' ' : '') + pas[k][1][k]);
     want = fill(want.replace(/<!--[\s\S]*?-->/g, '')).split('{{BIRTH_NAME}}').join(d.birth_name).split('{{DOB}}').join(d.dob_text);
-    const flat = (t) => t.replace(/^\s*(#+|>|-) /gm, '').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+    const flat = (t) => t.replace(/^\s*(#+|>|-) /gm, '').replace(/(Card \d+, [^:\n]+):/g, '$1').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
     const cover = `The Twelve Words A reading for ${d.birth_name}, born ${d.dob_text}`;
     let body = html.replace(/<div class="cover">[\s\S]*?<div class="inner">/, '').replace(/<div class="spread">[\s\S]*?<p class="big">.*?<\/p><\/div>/, '').replace(/<div class="answer">[\s\S]*/, '');
     if (d.first_name === '') noName++;
@@ -52,25 +60,31 @@ const list = buyers(P.details), used = { lp: new Set(), a: new Set(), s: new Set
     if (text.includes('—')) err(b, 'em dash');
     if (/,\s*[,.?!]|\s,|(?<!\.)\.\.(?!\.)/.test(md.replace(/Jr\.\./g, ''))) err(b, `punctuation: ${md.match(/.{12}(,\s*[,.?!]|\s,).{8}/)?.[0]}`);
     let bare = text.split(d.birth_name.replace(/’/g, "'")).join('').split(d.dob_text).join(''); if (b.bump) bare = bare.split('\nThe Answer\n')[0];
-    if (/\d/.test(bare)) err(b, `a digit: ${bare.match(/.{0,20}\d.{0,10}/)[0]}`); if (LEAK.test(bare)) err(b, `a numerology word: ${bare.match(LEAK)[0]}`);
+    bare = bare.replace(DIGITS_OK, ''); if (/\d/.test(bare)) err(b, `a digit: ${bare.match(/.{0,20}\d.{0,10}/)[0]}`); if (LEAK.test(bare)) err(b, `a numerology word: ${bare.match(LEAK)[0]}`);
     if (/life.?path|expression|soul.?urge|numbers/i.test(html.replace(/base64,[^)]+/g, ''))) err(b, 'the hidden logic shows in the page source');
     const cell = [...html.matchAll(/<div class="cell">.*?tarot-rws\/([a-z-]+)\.jpg.*?<span>(.*?)<\/span>/g)];
     if (cell.map((m) => m[1]).join() !== R[lp].cards.join()) err(b, 'cards out of order');
     if (plain(cell.map((m) => m[2]).join(' ')) !== `"${R[lp].said}"`) err(b, 'the words under the cards do not read as the sentence');
     const words = [...html.matchAll(/<strong class="word">(.*?)<\/strong>/g)].map((m) => plain(m[1]).toLowerCase().replace(/[^a-z']/g, '')).join(' ');
     if (words !== R[lp].said.toLowerCase().replace(/[^a-z' ]/g, '')) err(b, 'the bold words do not read as the sentence');
-    if (text.split(`"${R[lp].said}"`).length !== 2 || !(text.split(`"${R[lp].replacement}"`).length >= 3)) err(b, 'a sentence is not exact');
+    if (text.split(`"${R[lp].said}"`).length !== 2 || text.split(`"${R[lp].replacement}"`).length < 3) err(b, 'a sentence is not exact');
+    const at = (x) => html.indexOf(x), order = [at('<h2>The Twelve Words</h2>'), at('<h3>What was said</h3>'), at('<p class="old">'), at('<h3>The words that replace it</h3>'), at('<p class="new">'), at('<div class="spread">'), at('<h2>Before I Put the Cards Away</h2>')];
+    if (order.some((x, i) => x < 0 || (i && x < order[i - 1]))) err(b, 'the cards page, or a scene, is out of order');
+    const heads = [...html.matchAll(/<div class="card"><img src="[^"]*tarot-rws\/([a-z-]+)\.jpg"[^>]*><div><p class="which">Card (\d+), [^<]+<\/p><p class="q">[^<]+\?<\/p><p class="a">[^<]+<\/p>/g)];
+    if (heads.length !== 12 || heads.map((m) => m[1]).join() !== R[lp].cards.join() || heads.some((m, i) => +m[2] !== i + 1)) err(b, 'the twelve card headings, pictures and answers are not all there in order');
+    if ((html.match(/<p class="hername">/g) || []).length !== (d.first_name ? 1 : 0)) err(b, 'her name line is wrong');
     const ans = html.split('<div class="answer">').length - 1; bumps += ans; if (ans !== (b.bump ? 1 : 0) || (b.bump && !text.trim().endsWith('buttering your toast.'))) err(b, `${ans} Answer pages`);
   }
   errs.slice(0, 15).forEach((e) => console.log('       ' + e));
-  need(!errs.length, `${list.length} buyers: text word for word, no token, comment, digit, numerology word or em dash; twelve words read as the sentence; both sentences exact`);
-  need(used.lp.size === 12 && used.a.size === 12 && used.s.size === 12, `every reading (${used.lp.size}) and every passage (A and B: ${used.a.size} of 12, ${used.s.size} of 12)`);
-  need(['none', 'reading = A', 'reading = B', 'A = B', 'all three'].every((k) => used.m[k]), `match cases: ${JSON.stringify(used.m)}`);
-  need(bumps === list.filter((b) => b.bump).length && bumps > 0 && bumps < list.length, `${bumps} bump buyers got one Answer page each, ${list.length - bumps} others got none`);
-  need(noName >= 12, `${noName} buyers with no usable first name`); }
-{ // the whole grid: 12 readings × 12 × 12, straight into node 4 and 5
+  need(!errs.length, `${list.length - waiting} buyers: text word for word, no token, comment, digit, numerology word or em dash; twelve words read as the sentence; both sentences exact`);
+  if (READY.length < 12) need(waiting > 0, `${waiting} buyers whose reading isn't ready: every one HOLDs, none falls back`);
+  need(used.lp.size === READY.length && used.a.size === 12 && used.s.size === 12, `every ready reading (${used.lp.size} of 12) and every passage (A and B: ${used.a.size} of 12, ${used.s.size} of 12)`);
+  need(['none', 'reading = A', 'reading = B', 'A = B', ...(READY.length === 12 ? ['all three'] : [])].every((k) => used.m[k]), `match cases: ${JSON.stringify(used.m)}`);
+  { const out = list.filter((b) => R[calculateLifePath(b.dob)]); need(bumps === out.filter((b) => b.bump).length && bumps > 0 && bumps < out.length, `${bumps} bump buyers got one Answer page each, ${out.length - bumps} others got none`); }
+  need(noName >= READY.length, `${noName} buyers with no usable first name`); }
+{ // the whole grid: every ready reading × 12 × 12, straight into node 4 and 5
   const fn = (p) => new Function('$input', live.nodes.find((n) => n.name.startsWith(p)).parameters.jsCode), n4 = fn('4 ·'), n5 = fn('5 ·'); let n = 0, fail = 0;
-  for (const lp of NUMBERS) for (const ex of NUMBERS) for (const su of NUMBERS) for (const first_name of ['Carol', '']) { n++;
+  for (const lp of READY) for (const ex of NUMBERS) for (const su of NUMBERS) for (const first_name of ['Carol', '']) { n++;
     try { const j = { order_id: 'x', first_name, birth_name: 'Carol Testerly', dob_text: 'March 10, 1955', bump: false, numbers: { lp: +lp, ex: +ex, su: +su } }; const h = n5({ first: () => n4({ first: () => ({ json: j }) })[0] })[0].json.html; if (/\{\{|⟦/.test(plain(h))) fail++; } catch { fail++; } }
   need(!fail, `all ${n} combinations of reading, passages and name/no name build`); }
 
@@ -125,5 +139,8 @@ console.log('5. the test drive file');
 
 if (process.argv.includes('--no-name')) { console.log('6. every sentence that loses her name');
   const show = (n, t) => { for (const m of t.matchAll(/.{0,70}, \{\{FIRST_NAME\}\}.{0,40}/g)) console.log(`  ${n}  …${m[0].replace(/, \{\{FIRST_NAME\}\}, than/g, ' than').replace(/, \{\{FIRST_NAME\}\}/g, '¦')}`); };
-  for (const n of NUMBERS) { textsOf(R[n]).forEach((t) => show(n, t)); SOCKETS.forEach((k) => show(`passage ${n}`, bank[n][k])); } }
-console.log(bad ? `\nFAILED ${bad}\n` : '\nALL PASS\n'); process.exit(bad ? 1 : 0);
+  for (const n of NUMBERS) { if (R[n]) textsOf(R[n]).forEach((t) => show(n, t)); SOCKETS.forEach((k) => show(`passage ${n}`, bank[n][k])); } }
+{ const st = readingStatus(); console.log(`readings: ${READY.length} of 12 ready (${READY.join(', ')})`); for (const n of NUMBERS) if (!st[n].ready) console.log(`  waiting for ${n}: ${st[n].why}`);
+  if (FINAL) need(READY.length === 12, 'all twelve readings are in the build'); }
+const PASS = READY.length === 12 ? 'ALL PASS' : `PASSES SO FAR, but only ${READY.length} of 12 readings are in. Don't put this live`;
+console.log(bad ? `\nFAILED ${bad}\n` : `\n${PASS}\n`); process.exit(bad ? 1 : 0);

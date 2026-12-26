@@ -9,7 +9,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { SCRIPTS, BUILD, CARD_NAMES, readings, passages, answerPage, deliverySubject, fontFaces } from './lib-14.mjs';
+import { SCRIPTS, BUILD, CARD_NAMES, readings, readingStatus, readyNumbers, NUMBERS, passages, answerPage, deliverySubject, fontFaces } from './lib-14.mjs';
 
 // ─── the contract with the app (shared/backendOffers.ts, server/lib/backendCustomerList.ts) ───
 export const C = {
@@ -95,9 +95,9 @@ export function buildLive() {
   code('2b · Check the order', -400, js('check-order.js', { __WHEN__: 'Before starting', __ASK__: '2a' }), 'Already delivered, or refunded before we started: stop quietly. Any other refusal fails the run (the team is emailed).');
   ifTrue('2c · Anything to do?', -200);
   stop('Stop — already delivered or not paid', 0);
-  code('3 · Her details', 0, js('details.js'), 'Email, bump, paid time and name come from the app. The birth date picks the reading, the birth name picks the passages. HOLDs if anything is missing or the name gives nothing.');
+  code('3 · Her details', 0, js('details.js'), 'Email, bump, paid time and name come from the app. The birth date picks the reading, the birth name picks the passages. A name with no a, e, i, o or u counts its Y. HOLDs if anything is missing or the name gives nothing.');
   const { bank, match } = passages();
-  code('4 · Assemble the reading', 200, js('assemble.js', { __READINGS__: JSON.stringify(readings()), __BANK__: JSON.stringify(bank), __MATCH__: JSON.stringify(match) }), 'No model. The fixed reading, her four passages, her name and date.');
+  code('4 · Assemble the reading', 200, js('assemble.js', { __READINGS__: JSON.stringify(readings()), __BANK__: JSON.stringify(bank), __MATCH__: JSON.stringify(match) }), `No model. The fixed reading, her four passages, her name and date.${readyNumbers().length < 12 ? ` ⛔ Only ${readyNumbers().length} of 12 readings are in this build; everyone else HOLDs.` : ''}`);
   code(HTML, 400, js('html.js', { __S3__: C.s3, __CARD_NAMES__: JSON.stringify(CARD_NAMES), __ANSWER__: JSON.stringify(answerPage()), __FONTS__: fontFaces() }), "The PDF page. A bump buyer's ends with The Answer (14-C4).");
   node('6 · PDFShift → PDF', 'httpRequest', 4.2, [600, y], { method: 'POST', url: 'https://api.pdfshift.io/v3/convert/pdf', ...auth,
     sendHeaders: true, headerParameters: { parameters: [{ name: 'Content-Type', value: 'application/json' }] }, sendBody: true, specifyBody: 'json',
@@ -146,6 +146,8 @@ export function buildLive() {
 
 // ─── the test drive: the live chain, with a stand-in for every call but PDFShift ───
 const refused = (code, body) => ({ error: { message: `${code} - ${JSON.stringify(JSON.stringify(body))}`, name: 'AxiosError', code: code < 500 ? 'ERR_BAD_REQUEST' : 'ERR_BAD_RESPONSE', status: code } });
+/** A made-up birth date for each reading, so the test orders use whichever readings are ready. */
+export const DOB_OF = { 1: '1950-07-15', 2: '1950-03-11', 3: '1950-04-29', 4: '1950-03-04', 5: '1950-04-22', 6: '1950-05-13', 7: '1950-03-25', 8: '1950-05-06', 9: '1950-03-18', 11: '1950-04-01', 22: '1950-08-26', 33: '1952-03-22' };
 /** One invented order per path. ⛔ Invented names, example.com emails, cs_test_ ids. */
 export function scenarios() {
   const order = (label, name, dob, expect, o = {}) => {
@@ -159,25 +161,30 @@ export function scenarios() {
     return { body: { type: 'checkout.session.completed', data: { object: { id: sid, payment_status: o.unpaid ? 'unpaid' : 'paid', metadata: o.noProduct ? {} : { app: 'the-seer-within', product: o.product || C.product, offer: C.offer, bump: o.bump ? '1' : '0' } } } },
       _script: { label, expect, app_start: o.start || ok, app_recheck: o.recheck || ok, aweber: { entries, total_size: entries.length } } };
   };
+  // Turn by turn through the readings that are ready.
+  const ready = readyNumbers(), waiting = NUMBERS.filter((n) => !ready.includes(n)); let turn = 0;
+  const dob = () => DOB_OF[ready[turn++ % ready.length]];
   const paid409 = refused(409, { error: 'Order is not paid', status: 'refunded' });
   return [
-    order('normal', 'Carol Mae Testerly', '1961-04-12', '^delivered', { soon: true }),
-    order('bump', 'Peggy Ann Testerly', '1958-03-03', '^delivered', { bump: true }),
-    order('no-first-name', 'J. Testerly', '1955-03-10', '^delivered', { first: null }),
-    order('long-name', "Maria-Guadalupe Concepción O'Shaughnessy de la Fuente Testerly", '1949-11-30', '^delivered', { first: 'MARIA' }),
-    order('refunded-in-wait', 'Testina Rose Testerly', '1962-11-05', "After the wait — .*isn't paid", { recheck: paid409 }),
-    order('refunded-before', 'Vicki Beth Testerly', '1961-04-12', "Before starting — .*isn't paid", { start: paid409 }),
-    order('already-delivered', 'Debra Mae Testerly', '1961-04-12', 'already delivered', { delivered: true }),
-    order('no-intake', 'Karen Mae Testerly', '1961-04-12', 'no intake row', { noIntake: true }),
-    order('no-birth-name', ' ', '1961-04-12', 'no full_birth_name', { first: 'Karen' }),
+    order('normal', 'Carol Mae Testerly', dob(), '^delivered', { soon: true }),
+    order('bump', 'Peggy Ann Testerly', dob(), '^delivered', { bump: true }),
+    order('no-first-name', 'J. Testerly', dob(), '^delivered', { first: null }),
+    order('long-name', "Maria-Guadalupe Concepción O'Shaughnessy de la Fuente Testerly", dob(), '^delivered', { first: 'MARIA' }),
+    order('refunded-in-wait', 'Testina Rose Testerly', dob(), "After the wait — .*isn't paid", { recheck: paid409 }),
+    order('refunded-before', 'Vicki Beth Testerly', dob(), "Before starting — .*isn't paid", { start: paid409 }),
+    order('already-delivered', 'Debra Mae Testerly', dob(), 'already delivered', { delivered: true }),
+    order('no-intake', 'Karen Mae Testerly', dob(), 'no intake row', { noIntake: true }),
+    order('no-birth-name', ' ', dob(), 'no full_birth_name', { first: 'Karen' }),
     order('bad-date', 'Karen Mae Testerly', '1961-02-30', 'no valid date_of_birth'),
-    order('no-vowels', 'Lynn Byrd', '1961-04-12', 'no a, e, i, o or u'),
-    order('not-on-aweber', 'Sharon Lynn Testerly', '1961-04-12', "isn't on the customer list", { aweber: null }),
-    order('unsubscribed', 'Joyce Sue Testerly', '1961-04-12', 'status is "unsubscribed"', { aweber: 'unsubscribed' }),
-    order('not-14', 'Diane Sue Testerly', '1961-04-12', '^ignored', { product: 'be_unsent_letter' }),
-    order('no-product', 'Diane Sue Testerly', '1961-04-12', '^ignored', { noProduct: true }),
-    order('unpaid', 'Diane Sue Testerly', '1961-04-12', '^ignored', { unpaid: true }),
-    order('app-down', 'Judith Mae Testerly', '1961-04-12', 'HTTP 500, it said Internal Server Error', { start: refused(500, { error: 'Internal Server Error' }) }),
+    order('y-is-the-vowel', 'Lynn Byrd', dob(), '^delivered'),
+    order('no-vowels', 'Ng Brt', dob(), 'no a, e, i, o, u or y'),
+    order('not-on-aweber', 'Sharon Lynn Testerly', dob(), "isn't on the customer list", { aweber: null }),
+    order('unsubscribed', 'Joyce Sue Testerly', dob(), 'status is "unsubscribed"', { aweber: 'unsubscribed' }),
+    order('not-14', 'Diane Sue Testerly', dob(), '^ignored', { product: 'be_unsent_letter' }),
+    order('no-product', 'Diane Sue Testerly', dob(), '^ignored', { noProduct: true }),
+    order('unpaid', 'Diane Sue Testerly', dob(), '^ignored', { unpaid: true }),
+    order('app-down', 'Judith Mae Testerly', dob(), 'HTTP 500, it said Internal Server Error', { start: refused(500, { error: 'Internal Server Error' }) }),
+    ...(waiting.length ? [order('reading-not-ready', 'Carol Mae Testerly', DOB_OF[waiting[0]], 'not in this build yet')] : []),
   ];
 }
 export const STAND_IN = {
@@ -223,5 +230,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.join(SCRIPTS, 'bui
     fs.writeFileSync(path.join(BUILD, f), JSON.stringify(wf, null, 2) + '\n');
     console.log(`  ${wf.nodes.length} nodes, inactive → build/${f}`);
   }
+  const st = readingStatus(), waiting = NUMBERS.filter((n) => !st[n].ready);
+  console.log(`  readings in this build: ${readyNumbers().join(', ') || 'none'} (${12 - waiting.length} of 12)`);
+  for (const n of waiting) console.log(`  ⛔ ${n} HOLDs: ${st[n].why}`);
   console.log(`  delivery subject (T1 = T3 = T4): ${deliverySubject()}`);
 }

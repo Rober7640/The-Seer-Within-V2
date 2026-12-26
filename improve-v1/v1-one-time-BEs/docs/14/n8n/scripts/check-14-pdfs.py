@@ -2,7 +2,8 @@
 """Look at every page of the PDFs in runs/ and say what a reader would trip over. Needs poppler and Pillow.
     python3 scripts/check-14-pdfs.py [name …]
 Checks: US Letter, under 5 MB, page 1 the cover, page numbers, no near-empty page (last mark above a quarter of the page),
-no heading in the last fifth of a page with nothing under it, one cards page with twelve pictures and both sentences,
+no page ending on a heading, a question or a card's label, twelve cards each with one picture, and one cards page
+with twelve pictures and both sentences, on the page straight after "The words that replace it",
 The Answer alone on the last page for bump buyers and nowhere for anyone else, no single line left at the top or foot."""
 import collections, glob, json, os, re, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
@@ -21,6 +22,7 @@ def lines_of(page):
         else: rows.append([w])
     return [dict(y=max(w[0] for w in r), h=max(w[1] for w in r), x=min(w[2] for w in r), right=max(w[3] for w in r),
                  t=' '.join(w[4] for w in sorted(r, key=lambda w: w[2]))) for r in rows]
+HEADS = {'How the words got in', 'Why it was said', "What they’ve stood in front of", 'How they lose their hold', 'What was said', 'The words that replace it', 'The Twelve Words', 'Before I Put the Cards Away'}
 flat = lambda s: re.sub(r'[^a-z ]', '', s.lower().replace('’', '')).split()
 for n in names:
     f = f'{RUNS}/{n}.pdf'; meta = json.load(open(f'{RUNS}/{n}.json')); probs = []
@@ -36,15 +38,15 @@ for n in names:
         rows = rows[:-1]; last = rows[-1]; fill = last['y'] / 792
         if fill < lowest[0]: lowest = (fill, f'{n} p{i}')
         if fill < .30: probs.append(f'p{i}: near-empty ({fill:.0%})')
-        spread = 'What was said' in rows[0]['t']; fills.append(fill)
-        if last['h'] > 30 and last['t'] != 'Evelyn' and not spread: probs.append(f'p{i}: ends on a heading "{last["t"]}"')
+        spread = any('The twelve that replace it' in r['t'] for r in rows); fills.append(fill)
+        if not spread and last['t'] != 'Evelyn' and (last['h'] > 26 or last['t'] in HEADS or re.match(r'Card \d+, ', last['t'])): probs.append(f'p{i}: ends on a heading "{last["t"]}"')
         # a lone line: one line of a paragraph on this page, the rest of it on the other
         before = pg[i - 2][-2] if i > 2 and len(pg[i - 2]) > 1 else None
         if before and len(rows) > 1 and rows[0]['h'] < 25 and before['right'] > 455 and rows[1]['y'] - rows[0]['y'] > 27 and not before['t'].endswith(('.', '”', '?', '!', ':')):
             probs.append(f'p{i}: a lone last line "{rows[0]["t"]}"')
         if len(rows) > 1 and last['right'] > 455 and last['y'] - rows[-2]['y'] > 27 and last['h'] < 25 and i < len(pg) and not last['t'].endswith(('.', '”', '?', '!', ':')):
             probs.append(f'p{i}: a lone first line "{last["t"]}"')
-        if 'What was said' in rows[0]['t']: spreads.append((i, rows))
+        if spread: spreads.append((i, rows))
         if any(r['t'] == 'The Answer' for r in rows): answers.append((i, rows))
     if len(spreads) != 1: probs.append(f'{len(spreads)} cards pages')
     else:
@@ -54,7 +56,12 @@ for n in names:
         imgs = [l for l in run('pdfimages', '-list', '-f', str(i), '-l', str(i), f).splitlines()[2:] if ' image ' in l]
         if len(imgs) != 12: probs.append(f'{len(imgs)} pictures on the cards page')
     total = len(run('pdfimages', '-list', f).splitlines()) - 2
-    if total != 12: probs.append(f'{total} pictures in the file')
+    if total != 24: probs.append(f'{total} pictures in the file, not 24')
+    cards = [int(m[1]) for rows in pg for r in rows if (m := re.match(r'Card (\d+), ', r['t']))]
+    if cards != list(range(1, 13)): probs.append(f'card headings: {cards}')
+    seen = [i for i, rows in enumerate(pg, 1) for r in rows if r['t'] == 'The words that replace it']
+    close = [i for i, rows in enumerate(pg, 1) if rows and rows[0]['t'] == 'Before I Put the Cards Away']
+    if not (spreads and seen and seen[0] < spreads[0][0] and close == [spreads[0][0] + 1]): probs.append(f'the cards page is out of place: scene p{seen}, cards p{[s[0] for s in spreads]}, close p{close}')
     if meta['bump'] and [a[0] for a in answers] != [pages]: probs.append(f'The Answer is on {[a[0] for a in answers]}, last page {pages}')
     if meta['bump'] and answers and answers[0][1][0]['t'] != 'The Answer': probs.append('The Answer shares its page')
     if not meta['bump'] and answers: probs.append('The Answer in a PDF that did not buy it')

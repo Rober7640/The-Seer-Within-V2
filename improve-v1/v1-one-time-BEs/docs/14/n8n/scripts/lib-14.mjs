@@ -3,6 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { spawnSync } from 'child_process';
 import { parseReading, textsOf, SOCKETS } from './reading-format.mjs';
 export { textsOf, SOCKETS };
 export const SCRIPTS = path.dirname(fileURLToPath(import.meta.url));
@@ -24,12 +25,28 @@ const cardsOf = (list, where) => { const got = list.split(/\s*[,|]\s*/).map((c) 
 /** ⛔ Words that would show the hidden numerology. Checked on every source text at build time. */
 export const LEAK = /\b(number|numbers|numerolog\w*|sums?|digits?|vowels?|consonants?|life path|expression|soul urge|destiny|master number)\b/i;
 
-export const readingFile = (n) => `14-P4-reading-${n.padStart(2, '0')}.md`;
+/** The only digits a reading may print: "Card 7," and "Within 30 days". */
+export const DIGITS_OK = /\bCard \d{1,2}(?=,)|\bWithin (?:7 days|30 days|3 months)(?=\.)/g;
+
+export const readingFile = (n) => `14-P7-reading-${n.padStart(2, '0')}.md`;
 export const rawReading = (n) => read(`product/${readingFile(n)}`);
+/** Ready = its P7 file is there and check-14-reading.py says OK. ⛔ Never falls back to an older draft: a buyer whose reading isn't ready HOLDs. */
+const status = {};
+export function readingStatus() {
+  for (const n of NUMBERS) if (!status[n]) {
+    if (!fs.existsSync(path.join(DOCS, 'product', readingFile(n)))) { status[n] = { ready: false, why: 'not written yet' }; continue; }
+    const r = spawnSync('python3', [path.join(SCRIPTS, 'check-14-reading.py'), n.padStart(2, '0')], { encoding: 'utf8' });
+    if (r.error) throw r.error;
+    status[n] = { ready: r.status === 0, why: r.status === 0 ? 'OK' : (r.stdout.trim() || r.stderr.trim().split('\n').at(-1)).slice(0, 300) };
+  }
+  return status;
+}
+export const readyNumbers = () => NUMBERS.filter((n) => readingStatus()[n].ready);
+
 export function readings() {
   const shape = read('product/14-P2-shape.md').split('## Which card falls where')[1];
   const p0 = read('product/14-P0-sentences.md');
-  return Object.fromEntries(NUMBERS.map((n) => {
+  return Object.fromEntries(readyNumbers().map((n) => {
     const f = readingFile(n), r = parseReading(rawReading(n), f, cardsOf);
     const row = cardsOf(shape.match(new RegExp(`^\\| \\*\\*${n}\\*\\* \\|(.+)\\|$`, 'm'))[1], `shape row ${n}`);
     need(r.cards.join() === row.join(), `${f}: its card list differs from 14-P2-shape.md`);
@@ -38,8 +55,8 @@ export function readings() {
     for (const s of [r.said, r.replacement]) need(s.split(' ').length === 12, `${f}: "${s}" isn't twelve words`);
     const all = textsOf(r).join('\n');
     need([...new Set(all.match(/\{\{[^}]*\}\}/g))].every((t) => ['{{FIRST_NAME}}', '{{BIRTH_NAME}}', '{{DOB}}'].includes(t)), `${f}: unknown fill-in`);
-    need(!all.replace(/, \{\{FIRST_NAME\}\}/g, '').replace('Dear {{FIRST_NAME}},', '').includes('{{FIRST_NAME}}'), `${f}: a first name that isn't ", Name" can't be left out cleanly`);
-    const plain = all.replace(/\{\{[^}]*\}\}|⟦[^⟧]*⟧/g, '');
+    need(!all.replace(/, \{\{FIRST_NAME\}\}/g, '').replace('{{FIRST_NAME}},', '').includes('{{FIRST_NAME}}'), `${f}: a first name that isn't ", Name" can't be left out cleanly`);
+    const plain = all.replace(/\{\{[^}]*\}\}|⟦[^⟧]*⟧/g, '').replace(DIGITS_OK, '');
     need(!LEAK.test(plain) && !/\d/.test(plain), `${f}: a numerology word or a digit: ${(plain.match(LEAK) || plain.match(/.{0,20}\d.{0,10}/))?.[0]}`);
     need(!plain.includes('—'), `${f}: em dash`);
     return [n, r];

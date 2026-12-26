@@ -1,4 +1,5 @@
-// Her details and her three hidden numbers. Same sums as server/lib/numerologyEngine.ts (check-14.mjs compares them).
+// Her details and her three hidden numbers. Same sums as server/lib/numerologyEngine.ts (check-14.mjs compares them),
+// except that a name with no a, e, i, o or u counts its Y ("Lynn Byrd"), as 11 does. The engine gives 0 there.
 // Everything comes from the APP's order, never the webhook body: that isn't signature-checked, so it only routes the run.
 // ⛔ Field names only in errors, never her details. ⛔ No colons in errors.
 const inp = $input.first().json;
@@ -24,10 +25,10 @@ const letters = rawName.toLowerCase().replace(/[^a-z]/g, '').split('').filter(Bo
 const sumOf = (keep) => letters.reduce((a, l) => a + (keep(l) ? LV[l] : 0), 0);
 const lp = reduce(reduce(mm) + reduce(dd) + reduce(sumDigits(yy)));
 const ex = reduce(sumOf(() => true));
-const su = reduce(sumOf((l) => 'aeiou'.includes(l)));
+const su = reduce(sumOf((l) => 'aeiou'.includes(l))) || reduce(sumOf((l) => l === 'y'));
 // The engine gives 0 when there is nothing to add up. Never guess: a person looks at it.
 if (!ex) throw new Error(`HOLD ${orderId} — her birth name has no letters from a to z, so no passages can be picked. Ask her how it is written in English letters, fix the intake row, then start her order again.`);
-if (!su) throw new Error(`HOLD ${orderId} — her birth name has no a, e, i, o or u, so the last two passages can't be picked. Ask her for her full birth name with any middle name, fix the intake row, then start her order again.`);
+if (!su) throw new Error(`HOLD ${orderId} — her birth name has no a, e, i, o, u or y, so the last two passages can't be picked. Ask her for her full birth name with any middle name, fix the intake row, then start her order again.`);
 
 // ─── how her name is printed ───
 const PARTICLES = new Set(['de','del','della','la','las','los','da','das','do','dos','di','du','van','von','der','den','ter','y','e','bin','binti','al','el','st','le']);
