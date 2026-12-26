@@ -1,0 +1,13 @@
+import sys
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+from fontTools import subset
+out=sys.argv[1]
+U=list(range(0x20,0x7f))+list(range(0xa0,0x180))+list(range(0x1e00,0x1f00))+[0x218,0x219,0x21a,0x21b,0x2013,0x2014,0x2018,0x2019,0x201c,0x201d,0x2026,0x2022,0x02bb,0x02bc]
+for src,name,op,w in [("NR","text-regular",14,400),("NI","text-italic",14,400),("NR","text-semibold",14,600),("NR","display-regular",60,400),("NI","display-italic",60,400)]:
+    f=TTFont(f"fonts-src/{src}.ttf")
+    f=instancer.instantiateVariableFont(f,{"opsz":op,"wght":w})
+    o=subset.Options(); o.flavor="woff2"; o.layout_features=["kern","liga","mark","mkmk","ccmp","locl","onum","lnum"]; o.name_IDs=[0,1,2,3,4,5,6,13,14]
+    u=U if name!="display-italic" else U
+    s=subset.Subsetter(o); s.populate(unicodes=u); s.subset(f)
+    subset.save_font(f,f"{out}/newsreader-{name}.woff2",o)

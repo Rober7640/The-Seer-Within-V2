@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Twelve Words requests</title>
+<meta name="claude:search" content="A decision board for the build of offer 14, The Twelve Words. It lists the requests waiting for an answer, each with options and a note field, then the build steps and the choices already made. Stone and brick colours, one column of requests with progress beside it. Also known as an approvals inbox or decision log.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#23201d);--ink:light-dark(#171513,#f0ece5);--soft:light-dark(#5c564e,#b3aba0);--line:light-dark(#c9c4bb,#423d37);--hot:light-dark(#b8321a,#ff8a70);--on:light-dark(#fff,#171513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:28px max(16px,4vw)}
+header{padding-bottom:0}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px}
+h2{font-size:22px;margin:0 0 12px}h3{font-size:20px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}.soft{color:var(--soft)}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:36px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+article{background:var(--panel);padding:20px;border-radius:6px;margin-bottom:16px}
+.tag{font-size:14px;font-weight:700;color:var(--hot);margin-bottom:6px}
+article.done .tag{color:var(--soft)}
+fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:700;padding:0;margin-bottom:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;cursor:pointer;min-height:44px}
+.opt:has(:checked){border-color:var(--hot);outline:1px solid var(--hot)}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--hot);flex:none}
+textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:72px;display:block;margin-top:4px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 20px;border:0;border-radius:6px;background:var(--hot);color:var(--on);cursor:pointer;margin-top:10px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.shots{display:flex;gap:16px;overflow-x:auto;align-items:flex-start;padding:8px 0}figure{margin:0;flex:0 0 min(300px,80%)}img{width:100%;height:auto;display:block;border-radius:6px}
+.say{display:inline-block;margin-left:12px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:700;min-height:32px}
+.long{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:14px;border-radius:6px;max-height:520px;overflow:auto;margin-top:8px}
+aside section{margin-bottom:32px}
+ol,ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--line);padding:10px 0}
+li b{display:block}.state{float:right;font-size:14px;margin-left:10px}.state.now,.state.wait{color:var(--hot);font-weight:700}
+</style></head><body>
+<header><h1 id="head">Loading requests</h1><p class="soft">Answer in any order. Claude reads answers each time a build step ends. To wake it sooner, leave a comment to Claude on this page.</p></header>
+<main><div><section aria-label="Open requests" id="open"></section><section id="doneWrap" hidden><h2>Answered</h2><div id="done"></div></section></div>
+<aside><section><h2>Build progress</h2><ol id="steps"></ol></section><section><h2>Choices Claude made for you</h2><p class="soft">These stand unless you object. Say so in any note.</p><ul id="calls"></ul></section></aside></main>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cards={},answers={},drafts={};let reqs=[],db=null,loaded=false;
+const states={now:'Working',done:'Done',wait:'Waiting on you',next:'Not started'};
+function build(r){
+  const a=el('article');const tag=el('div','tag');const h=el('h3',0,r.title);const why=el('p',0,r.why);a.append(tag,h,why);
+  let det=null;if(r.detail){det=el('details');det.append(el('summary',0,r.detailLabel||'Read it'),el('div','long',r.detail));a.append(det)}
+  for(const [src,lab] of [...(r.file?[[r.file,r.fileLabel||'Read it']]:[]),...(r.files||[])]){const d=el('details'),x=el('div','long','Loading');d.append(el('summary',0,lab),x);d.ontoggle=async()=>{if(!d.open||d.ok)return;try{const q=await fetch(src);if(!q.ok)throw 0;x.textContent=await q.text();d.ok=1}catch(e){x.textContent='Could not load. Close and open this again.'}};a.append(d)}
+  if(r.images?.length){const d=el('details');d.append(el('summary',0,'See the screens'));const w=el('div','shots');r.images.forEach(([src,cap])=>{const g=el('figure'),m=el('img');m.src=src;m.alt=cap;m.loading='lazy';g.append(m,el('figcaption','soft',cap));w.append(g)});d.append(w);a.append(d)}
+  const f=el('fieldset');f.append(el('legend',0,'Your answer'));
+  (r.options||[]).forEach((o,i)=>{const l=el('label','opt'),n=el('input');n.type='radio';n.name='q-'+r.id;n.id='q-'+r.id+'-'+i;n.value=o;n.onchange=()=>{(drafts[r.id]??={}).pick=o;sync(r.id)};l.append(n,el('span',0,o+(i===r.recommend?' (recommended)':'')));f.append(l)});
+  const nl=el('label',0,'Note (optional)'),t=el('textarea');t.id='note-'+r.id;t.oninput=()=>{(drafts[r.id]??={}).note=t.value;sync(r.id)};nl.append(t);
+  const b=el('button',0,'Send answer');b.type='button';const s=el('span','say soft');s.setAttribute('role','status');
+  b.onclick=async()=>{const d=drafts[r.id]||{},old=answers[r.id]||{};const v={pick:d.pick??old.pick??'',note:d.note??old.note??'',at:new Date().toISOString()};
+    b.disabled=true;s.textContent='Sending';
+    try{await db.doc('answers/'+r.id).set(v);answers[r.id]=v;delete drafts[r.id];s.textContent='Sent';place()}catch(e){s.textContent='Not saved. Try again.'}sync(r.id)};
+  a.append(f,nl,b,s);cards[r.id]={a,tag,t,b,f,h,why,sig:JSON.stringify(r)};
+}
+function sync(id){const c=cards[id];if(!c)return;const d=drafts[id]||{},v=answers[id];const pick=d.pick??v?.pick,note=d.note??v?.note??'';
+  c.f.querySelectorAll('input').forEach(n=>n.checked=n.value===pick);if(document.activeElement!==c.t&&c.t.value!==note)c.t.value=note;
+  c.b.disabled=!db||!drafts[id]||!(pick||note.trim());c.b.textContent=v?'Change answer':'Send answer';
+  const r=reqs.find(x=>x.id===id);c.tag.textContent=v?'You answered':r?.blocks?'Holds up: '+r.blocks:'Not holding anything up';c.a.classList.toggle('done',!!v)}
+function place(){
+  const live=new Set(reqs.map(r=>r.id));for(const id in cards)if(!live.has(id)){cards[id].a.remove();delete cards[id]}
+  for(const r of reqs){if(cards[r.id]&&cards[r.id].sig!==JSON.stringify(r)){cards[r.id].a.remove();delete cards[r.id]}
+    if(!cards[r.id])build(r);const box=$(answers[r.id]?'done':'open');if(cards[r.id].a.parentNode!==box)box.append(cards[r.id].a);sync(r.id)}
+  const n=reqs.filter(r=>!answers[r.id]).length;$('doneWrap').hidden=n===reqs.length;
+  if(loaded)$('head').textContent=n?n+(n===1?' request needs you':' requests need you'):'Nothing needs you right now'}
+function rows(id,docs,f){$(id).replaceChildren(...docs.map(f))}
+const list=s=>s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.order??0)-(b.order??0));
+async function start(saved){Object.assign(drafts,saved?.drafts||{});
+  db=await window.claude?.use?.('db');if(!db){$('head').textContent='Requests could not load';return}
+  const timer=setTimeout(()=>{if(!loaded)$('head').textContent='Still loading. Try reopening the page.'},10000);
+  const bad=()=>{clearTimeout(timer);if(!loaded)$('head').textContent='Requests could not load'};
+  db.collection('answers').onSnapshot(s=>{for(const k in answers)delete answers[k];s.docs.forEach(d=>answers[d.id]=d.data());place()},bad);
+  db.collection('requests').onSnapshot(s=>{loaded=true;clearTimeout(timer);reqs=list(s);place()},bad);
+  db.collection('steps').onSnapshot(s=>rows('steps',list(s),x=>{const l=el('li');l.append(el('span','state '+x.state,states[x.state]||x.state),el('b',0,x.name));if(x.note)l.append(el('span','soft',x.note));return l}),bad);
+  db.collection('calls').onSnapshot(s=>rows('calls',list(s),x=>{const l=el('li');l.append(el('b',0,x.what),el('span','soft',x.why||''));return l}),bad);
+}
+window.claude?.hot?.snapshot(()=>({drafts}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>

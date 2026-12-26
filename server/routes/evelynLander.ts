@@ -36,6 +36,7 @@ import { resolveWelcomeGrantTier } from '../lib/welcomeGrantTier';
 import { claimEvelynTyGift, EVELYN_TY_CAMPAIGN } from '../lib/evelynThankyouGift';
 import { claimUnsentLetterTyGift, UNSENT_LETTER_TY_CAMPAIGN } from '../lib/unsentLetterTyGift';
 import { claimLuckyNumbersTyGift, LUCKY_NUMBERS_TY_CAMPAIGN } from '../lib/luckyNumbersTyGift';
+import { claimTwelveWordsTyGift, TWELVE_WORDS_TY_CAMPAIGN } from '../lib/twelveWordsTyGift';
 import { generateToken, verifyToken } from '../lib/auth';
 import {
   accountDetectionLimiter,
@@ -442,6 +443,14 @@ async function resolveAndInsert(
     (resolved.segment === 'token_magic' || resolved.segment === 'v2_active')
   ) {
     await claimLuckyNumbersTyGift(resolved.resolvedUserId);
+  }
+  // Offer 14's receipt → Evelyn 15-min gift, on exactly the same terms.
+  if (
+    data.campaign === TWELVE_WORDS_TY_CAMPAIGN &&
+    resolved.resolvedUserId &&
+    (resolved.segment === 'token_magic' || resolved.segment === 'v2_active')
+  ) {
+    await claimTwelveWordsTyGift(resolved.resolvedUserId);
   }
 
   // The opener. Two sources, in order:

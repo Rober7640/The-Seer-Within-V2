@@ -7,6 +7,7 @@ import {
   TEA_READING_PRICE_ARMS,
   UNSENT_LETTER_DELIVERY_HOURS,
   LUCKY_NUMBERS_DELIVERY_HOURS,
+  TWELVE_WORDS_DELIVERY_HOURS,
   takesBirthIntake,
   backendOfferForStripeProduct,
   backendOrderDescriptor,
@@ -39,6 +40,7 @@ import { BACKEND_UPSELLS } from '../lib/backendCustomerList';
 import { paidUpsellAmountCents } from '../lib/beUpsellOrders';
 import { resolveUnsentLetterTyHandoff } from '../lib/unsentLetterTyGift';
 import { resolveLuckyNumbersTyHandoff } from '../lib/luckyNumbersTyGift';
+import { resolveTwelveWordsTyHandoff } from '../lib/twelveWordsTyGift';
 import { isStone } from '@shared/evelynVsl';
 import logger from '../lib/logger';
 // Locale plumbing — the same helpers V1's /fb checkout uses. For an English order
@@ -275,6 +277,13 @@ router.get('/upsell/user-data', async (req: Request, res: Response) => {
         ? bookedOffer.upsell1Product
         : 'be_protection_ritual';
     const u1Listing = BACKEND_UPSELLS[u1Key];
+    // U2's product, the same way: the catalog's `upsell2Product` (14's citrine), else the
+    // Manifestation Bracelet, as every offer before 14.
+    const u2Key =
+      bookedOffer?.upsell2Product && BACKEND_UPSELLS[bookedOffer.upsell2Product]
+        ? bookedOffer.upsell2Product
+        : 'be_bracelet';
+    const u2Listing = BACKEND_UPSELLS[u2Key];
     let upsellPurchased = false;
     let shipping:
       | { name: string; line1: string; line2?: string; city: string; state: string; postal: string; country: string }
@@ -361,8 +370,10 @@ router.get('/upsell/user-data', async (req: Request, res: Response) => {
       ...(u1Key !== 'be_protection_ritual'
         ? { upsell1Product: u1Key, upsell1DownsellCents: u1Listing.downsellCents ?? null }
         : {}),
-      upsell2PriceCents: BACKEND_UPSELLS.be_bracelet.priceCents,
-      upsell2DownsellCents: BACKEND_UPSELLS.be_bracelet.downsellCents,
+      // Only for an offer with its own U2 product (14). Absent ⇒ the U2 chat charges be_bracelet.
+      ...(u2Key !== 'be_bracelet' ? { upsell2Product: u2Key } : {}),
+      upsell2PriceCents: u2Listing.priceCents,
+      upsell2DownsellCents: u2Listing.downsellCents,
       // Upsell 2 (Path A): she bought U1 and has an address → reuse it, don't re-ask.
       upsellPurchased,
       hasShipping: Boolean(shipping),
@@ -588,7 +599,10 @@ router.post('/upsell/fallback-checkout', async (req: Request, res: Response) => 
     // its sibling. After U1 she flows on to U2 (welcome2); after U2 she reaches the
     // receipt. The next page reads the BOOKING session_id, exactly as the 1-click path.
     const upsellBase = catalog.upsellEntryPath.replace(/\/welcome1$/, '');
-    const isUpsell2 = productKey === 'be_bracelet';
+    // 14's U2 is its own product (`upsell2Product`), so it too must go on to the receipt.
+    const isUpsell2 =
+      productKey === 'be_bracelet' ||
+      (catalog.upsell2Product !== undefined && productKey === catalog.upsell2Product);
     // 08 Marcus's chain is bridge → welcome1 → success — there is NO welcome2, and its
     // upsellEntryPath is the bridge, so welcome1 can't be derived from upsellBase. Derive
     // the reading root from the receipt path instead; buy AND decline both land on the
@@ -896,7 +910,7 @@ router.post('/checkout', async (req: Request, res: Response) => {
     // as 08's above, plus two: the name must have two parts (11-C1's first error), and she
     // must be 18, as the terms say and as 10 refuses. Parked on be_order_intake below, NEVER on
     // Stripe metadata. Her first name is not here: it is the letter's ?fn=, with no field.
-    // 12 Lucky Numbers takes the same two fields under the same rules (takesBirthIntake).
+    // 12 Lucky Numbers and 14 The Twelve Words take the same two fields under the same rules (takesBirthIntake).
     let be11Person: { fullBirthName: string; dateOfBirth: string } | null = null;
     if (takesBirthIntake(offerKey)) {
       const trimmed = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
@@ -1322,6 +1336,23 @@ router.post('/lucky-numbers/gift-handoff', async (req: Request, res: Response) =
   }
 });
 
+// Offer 14's receipt → Evelyn's 15 free minutes (Joel 2026-12-26). 12's handoff, for a paid
+// twelve-words order only.
+router.post('/twelve-words/gift-handoff', async (req: Request, res: Response) => {
+  try {
+    const sessionId = req.body?.sessionId;
+    if (!sessionId || typeof sessionId !== 'string') {
+      return res.status(400).json({ error: 'Missing sessionId' });
+    }
+    const handoff = await resolveTwelveWordsTyHandoff(await getBeOrderBySession(sessionId));
+    if (!handoff) return res.status(404).json({ error: 'Order not found' });
+    return res.json(handoff);
+  } catch (err: any) {
+    logger.error('Twelve Words gift handoff error', { error: err?.message });
+    return res.status(500).json({ error: 'Failed to build the handoff' });
+  }
+});
+
 router.get('/order/:sessionId', async (req: Request, res: Response) => {
   try {
     const sessionId = String(req.params.sessionId || '');
@@ -1445,8 +1476,8 @@ async function publicOrder(
 
   // 12h with 08's '+ 12-hour delivery' bump, 24h without — the same rule that stamps
   // `due_at` (server/lib/beOrders.ts, prepareBe08). ⛔ 04's Double Turning is NOT a speed bump,
-  // so 04 is always TEA_READING_DELIVERY_HOURS. 11's Closing the Door and 12's The Full Year are
-  // not one either. Every
+  // so 04 is always TEA_READING_DELIVERY_HOURS. 11's Closing the Door, 12's The Full Year
+  // and 14's The Answer are not one either. Every
   // other offer keeps the rule it had.
   const deliveryHours =
     row.offer === 'tea-reading'
@@ -1455,6 +1486,8 @@ async function publicOrder(
         ? UNSENT_LETTER_DELIVERY_HOURS
         : row.offer === 'lucky-numbers'
           ? LUCKY_NUMBERS_DELIVERY_HOURS
+          : row.offer === 'twelve-words'
+          ? TWELVE_WORDS_DELIVERY_HOURS
           : row.bumpPurchased
           ? 12
           : 24;

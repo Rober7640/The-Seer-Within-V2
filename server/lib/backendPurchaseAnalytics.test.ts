@@ -190,6 +190,19 @@ describe('buildBackendPurchaseEvent', () => {
   });
 });
 
+describe("14's own upsells", () => {
+  it('land on the right funnel step', () => {
+    for (const [product, step] of [['be_quartz_words_ritual', 'upsell1'], ['be_citrine_asking', 'upsell2']]) {
+      const ev = buildBackendPurchaseEvent({
+        product, offer: 'twelve-words', amountCents: 4700, email: 'x@y.com', dedupeId: `pi_${product}`,
+      });
+      assert.equal(ev.properties.step, step);
+      assert.equal(ev.properties.funnel, 'twelvewords');
+      assert.equal(ev.properties.product, product);
+    }
+  });
+});
+
 describe('dedupeUuid', () => {
   it('produces a valid RFC-4122 UUID from a Stripe id', () => {
     assert.match(dedupeUuid('cs_live_abc123'), UUID_RE);

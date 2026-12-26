@@ -46,6 +46,8 @@ interface UserData {
     postal: string;
     country: string;
   } | null;
+  // 14's own U2 product. Absent for every other offer.
+  upsell2Product?: string;
 }
 
 export default function OffersUpsell2() {
@@ -131,6 +133,11 @@ export default function OffersUpsell2() {
     upsell2Bought,
     downsellDeclineLabel,
     downsellReassurance,
+    acceptLabel,
+    ctaHeadline,
+    ctaPriceNote,
+    downsellPriceNote,
+    shippingLabel,
     showContinue,
     continueLabel,
     handleContinue,
@@ -247,7 +254,7 @@ export default function OffersUpsell2() {
                 <div className="max-w-[70%] rounded-2xl overflow-hidden shadow-lg border border-purple-200/30">
                   <img
                     src={msg.content}
-                    alt="Manifestation bracelet"
+                    alt={shippingLabel ?? "Manifestation bracelet"}
                     className="w-full h-auto"
                   />
                 </div>
@@ -326,6 +333,10 @@ export default function OffersUpsell2() {
               onAccept={handleAccept}
               onDecline={handleDecline}
               isProcessing={isProcessing}
+              // Unset (every offer before 14) ⇒ the card's own text, as always.
+              acceptLabel={acceptLabel}
+              headline={ctaHeadline}
+              priceNote={ctaPriceNote}
             />
           </div>
         )}
@@ -338,6 +349,7 @@ export default function OffersUpsell2() {
               isProcessing={isProcessing}
               declineLabel={downsellDeclineLabel}
               reassurance={downsellReassurance}
+              priceNote={downsellPriceNote}
             />
           </div>
         )}
@@ -346,7 +358,7 @@ export default function OffersUpsell2() {
           <div className="max-w-lg mx-auto p-4">
             <ShippingForm
               defaultName={userData?.firstName || ""}
-              productLabel="manifestation bracelet"
+              productLabel={shippingLabel ?? "manifestation bracelet"}
               countries={STRIPE_CHECKOUT_SHIPPING_COUNTRIES}
               onSubmit={handleShippingSubmit}
             />

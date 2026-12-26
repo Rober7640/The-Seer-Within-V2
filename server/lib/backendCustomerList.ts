@@ -82,6 +82,12 @@ export interface BackendOfferListing {
    * is a product, not a delivery-speed upgrade.
    */
   bumpTagOnInitial?: boolean;
+  /**
+   * 14: a second or third order gets its own purchase and delivered tags (`<tag>-2`, `<tag>-3`)
+   * on the reading list, because a Campaign started by a tag she already has may not run again.
+   * ⚠ Each one needs its own AWeber Campaign. n8n adds the delivered ones (docs/14/n8n).
+   */
+  repeatOrderTags?: boolean;
 }
 
 /** One AWeber write a purchase produces: which list, which tags, and its role. */
@@ -241,7 +247,28 @@ export const BACKEND_OFFERS: Record<BackendOfferKey, BackendOfferListing> = {
     initialListId: '6972552',
     bumpListId: '6972554',
   },
+  // ⭐ 14 — The Twelve Words. REUSES 02's lists — initial 6972552, bump 6972554 — told apart only
+  // by the be-14 tags, exactly as 03/04/11/12 do. Campaign triggers (none built yet, code only):
+  // the purchase tag (T3) and the delivered tag (T4). ⭐ The bump (The Answer) is the last page of
+  // her PDF, so `be-14-bump` + the bump list are a segment only.
+  // ⛔ A Campaign on 6972554 must never trigger on `be-14-twelve-words`: the purchase tag rides
+  //    the bump-list write too, so it would send the thank-you twice.
+  'twelve-words': {
+    number: '14',
+    name: 'The Twelve Words',
+    tag: 'be-14-twelve-words',
+    bumpTag: 'be-14-bump',
+    deliveredTag: 'be-14-delivered',
+    initialListId: '6972552',
+    bumpListId: '6972554',
+    repeatOrderTags: true,
+  },
 };
+
+/** The purchase or delivered tag for her nth order of an offer: `be-14-delivered`, then `be-14-delivered-2`. */
+export function repeatOrderTag(tag: string, orderNth = 1): string {
+  return orderNth > 1 ? `${tag}-${orderNth}` : tag;
+}
 
 /** Tags to apply at the moment she pays. */
 export function purchaseTags(offer: BackendOfferKey, bumpPurchased = false): string[] {
@@ -267,13 +294,19 @@ export function purchaseListWrites(
   // today. A localized Twin Flame order routes the reading + bump writes to that
   // language's lists (ONLY the list id changes; tags/fields are untouched).
   locale?: LocaleCode,
+  // Her nth order of this offer. Only an offer with `repeatOrderTags` (14) looks at it.
+  orderNth = 1,
 ): BackendListWrite[] {
   const listing = BACKEND_OFFERS[offer];
   const englishReadingListId =
     listing.initialListId || process.env.AWEBER_BE_CUSTOMER_LIST_ID || '';
   const readingListId = localizedBackendListId(offer, 'customer', locale, englishReadingListId);
   const writes: BackendListWrite[] = [
-    { listId: readingListId, tags: [BE_CUSTOMER_TAG, listing.tag], role: 'initial' },
+    {
+      listId: readingListId,
+      tags: [BE_CUSTOMER_TAG, listing.repeatOrderTags ? repeatOrderTag(listing.tag, orderNth) : listing.tag],
+      role: 'initial',
+    },
   ];
   if (bumpPurchased && listing.bumpTag) {
     if (listing.bumpListId) {
@@ -349,6 +382,33 @@ export const BACKEND_UPSELLS: Record<string, BackendUpsellListing> = {
     listId: '6972555',
     tag: 'be-12-upsell1-wish-ritual',
     tagSuffix: 'upsell1-wish-ritual',
+    priceCents: 4700,
+    downsellCents: 3000,
+  },
+  // ⭐ 14 — The Twelve Words' own two bracelets (Joel, 2026-12-26), named by the catalog's
+  // `upsell1Product` / `upsell2Product`. $47, downsell $30 each. Physical, shipped manually from
+  // the address on the Stripe payment. The product key, name and Stripe description tell the
+  // shipper which bracelet to send.
+  // ⛔ U2 is the same citrine bracelet 12 ships, but never `be_citrine_wish_ritual`: that name and
+  // tag would send a 14 buyer 12's Wish Ritual wording.
+  // ⚠ Both listIds are PLACEHOLDERS (the Protection Ritual and Bracelet lists), as 12's is: no
+  // AWeber lists were made. The be-14 tags tell them apart. Settle the lists and their
+  // confirmation emails before 14 takes money.
+  be_quartz_words_ritual: {
+    productKey: 'be_quartz_words_ritual',
+    name: 'New Words Ritual + Clear Crackle Quartz Bracelet',
+    listId: '6972555',
+    tag: 'be-14-upsell1-quartz',
+    tagSuffix: 'upsell1-quartz',
+    priceCents: 4700,
+    downsellCents: 3000,
+  },
+  be_citrine_asking: {
+    productKey: 'be_citrine_asking',
+    name: 'Citrine Bracelet, Set by Evelyn',
+    listId: '6972556',
+    tag: 'be-14-upsell2-citrine',
+    tagSuffix: 'upsell2-citrine',
     priceCents: 4700,
     downsellCents: 3000,
   },

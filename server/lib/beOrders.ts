@@ -18,6 +18,7 @@ import { getStripe } from './stripeAccount';
 import { BE_04_BOOKING_EVENT, BE_04_PRICE_KEY, logBeBookingConversion } from './experiments';
 import logger from './logger';
 import { getBe08Edition } from './be08Editions';
+import { TWELVE_WORDS_OFFER_KEY, earlierTwelveWordsOrders } from './twelveWordsReorders';
 import { parseDateOfBirth, readBe08CustomFields, splitBirthName, type Be08CustomFields } from './be08Birth';
 import {
   BE_08_DECK,
@@ -734,10 +735,26 @@ export async function writeToCustomerList(
         ? await teaReading04ContentFields(row)
         : undefined;
 
+  // 14: a second or third order needs its own tag, or AWeber may not send her a confirmation.
+  // If the lookup fails she still goes on the list, with the first-order tag.
+  const orderNth =
+    row.offer === TWELVE_WORDS_OFFER_KEY
+      ? await earlierTwelveWordsOrders(row)
+          .then((earlier) => earlier.length + 1)
+          .catch((err) => {
+            logger.warn('be_order: could not count earlier twelve-words orders, using the first-order tag', {
+              session: row.stripeSessionId,
+              err: err instanceof Error ? err.message : String(err),
+            });
+            return 1;
+          })
+      : undefined;
+
   const result = await addBackendCustomer({
     email: row.email,
     firstName: row.firstName || undefined,
     offer: listing.key,
+    orderNth,
     // 🔴 The CHECKOUT SESSION id (cs_…), not the PaymentIntent — it is what joins back
     // to Stripe and to n8n, whose filter reads the session as `body.data.object`.
     stripeOrderId: row.stripeSessionId,

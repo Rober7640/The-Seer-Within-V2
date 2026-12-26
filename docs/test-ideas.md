@@ -2685,3 +2685,22 @@ Copy:
 - [ ] Walk `/fb/chat?opener=name` with "Someone specific": after his name Evelyn says "Yes. That's the sound I heard."
 - [ ] Walk `/fb/chat?opener=candles` with Money: "So that's why the green one wouldn't move" and the diagnosis says why the green candle stayed still
 - [ ] A restored session (reload mid-chat) keeps its opener through the diagnosis
+
+## Backend offer 14 — The Twelve Words, built 2026-12-26 (dark)
+
+Covered by the `twelveWords` test files in `client/src/lib`, `client/src/lib/upsellCopy` and `server/routes`, the 14 rows in
+`server/lib/beOrders.test.ts` and `backendCustomerList.test.ts`, and the stubbed walk `improve-v1/v1-one-time-BEs/scripts/walk-14-smoke.mjs`.
+
+- [x] The gate refuses money; birth name, date and first name never reach Stripe; $35 / $47.77; `the_answer`; be-14 tags
+- [x] No page, receipt or upsell line promises who said it; the page says nobody is named
+- [x] Price and the whole button sit on the first screen at 390×844, 390×664, 375×667, 360×740
+- [x] The delivery subject is the same on the receipt and in both emails
+- [ ] A real test-mode order: pay → intake row → order row → U1 → U2 → receipt
+- [x] U1 charges `be_quartz_words_ritual`, U2 `be_citrine_asking`, $47 / $30, each with its own photo, name, tag and address form (stubbed)
+- [x] No other offer gets `upsell2Product`, new card text or a different U2 product
+- [x] The upsells say the chain (reading takes the words out, quartz keeps them out, citrine calls in the rest); Lorraine's lines match the letter; every goodbye says the reading does its job either way; Path B never mentions the quartz or protection
+- [ ] A successful 1-click charge on U1 and U2, then the shipping form, on real Stripe test mode
+- [ ] The Stripe payment's description tells the packer which bracelet to send, on both prices
+- [ ] A card that needs Stripe's own page on U2 comes back to 14's receipt, not to U2 again
+- [ ] Stripe cancel really lands on `/tarot/twelve-words?cancelled=1`
+- [ ] The page on a real iPhone with the keyboard up

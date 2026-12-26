@@ -15,6 +15,7 @@ import { BACKEND_OFFER_CATALOG, isBackendOfferKey, type BackendOffer } from '@sh
 import { getBeOrderBySession, recordBackendOrder } from '../lib/beOrders';
 import { buildReading } from '../lib/soulmateReading';
 import { getBe08Edition } from '../lib/be08Editions';
+import { TWELVE_WORDS_OFFER_KEY, earlierTwelveWordsOrders } from '../lib/twelveWordsReorders';
 import { getStripe } from '../lib/stripeAccount';
 import { generateMarcus08Audio, isMarcusReport, type MarcusReport } from '../lib/marcus08Audio';
 import logger from '../lib/logger';
@@ -235,9 +236,15 @@ router.get('/:offer/fulfilment/:sessionId', async (req: Request, res: Response) 
       ? await getBe08Edition(order.editionId, order.editionVersion)
       : null;
 
+    // 14 only: what the same email bought before, so a second order gets a different reading.
+    // ⛔ A lookup failure is a 500 (n8n retries, then HOLDs), never an empty list: that would
+    // send her the reading she already has.
+    const earlierOrders = offer.key === TWELVE_WORDS_OFFER_KEY ? await earlierTwelveWordsOrders(order) : null;
+
     return res.json({
       offer: offer.key,
       offerNumber: offer.number,
+      ...(earlierOrders ? { earlierOrders } : {}),
       order: {
         id: order.id,
         stripeSessionId: order.stripeSessionId,

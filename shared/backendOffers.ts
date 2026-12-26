@@ -43,7 +43,8 @@ export type BackendOfferKey =
   | 'heart-cleanser'
   | 'soulmate-initials'
   | 'unsent-letter'
-  | 'lucky-numbers';
+  | 'lucky-numbers'
+  | 'twelve-words';
 
 /** Which of the two booking treatments sold it — decides where a cancel returns to. */
 export type BookingTreatment = 'page' | 'chat';
@@ -263,12 +264,31 @@ export const LUCKY_NUMBERS_BUMP_PRODUCT_KEY = 'full_year';
 /** Every 12 reading arrives within this many hours, bump or no bump. */
 export const LUCKY_NUMBERS_DELIVERY_HOURS = 24;
 
+// 14 — The Twelve Words, a twelve-card reading by Evelyn Cross. Same money as 02 and 11: $35 fixed.
+// Her birth name and date of birth are collected on OUR booking page and parked on
+// be_order_intake, never on Stripe, exactly as 11 (docs/14/0-WORKFLOW-14.md).
+export const TWELVE_WORDS_PRICE_CENTS = 3500;
+
+// 14's bump — "The Answer": a one-page practice for the next time she hears it, the last page of
+// her PDF. ⛔ NOT a speed bump: delivery is about 24 hours with or without it.
+export const TWELVE_WORDS_BUMP_CENTS = 1277;
+
+// ⛔ 14's bump key — see the note on 02's above. n8n exact-matches this string.
+export const TWELVE_WORDS_BUMP_PRODUCT_KEY = 'the_answer';
+
+/** Every 14 reading arrives in about this many hours, bump or no bump. */
+export const TWELVE_WORDS_DELIVERY_HOURS = 24;
+
 /**
- * The offers whose booking page takes her full birth name and date of birth (11 and 12). The
+ * The offers whose booking page takes her full birth name and date of birth (11, 12 and 14). The
  * server checks both fields, parks them on be_order_intake, and reads her ?fn= first name back
  * from there — never from Stripe, never from the name on the card.
  */
-export const BIRTH_INTAKE_OFFERS: readonly BackendOfferKey[] = ['unsent-letter', 'lucky-numbers'];
+export const BIRTH_INTAKE_OFFERS: readonly BackendOfferKey[] = [
+  'unsent-letter',
+  'lucky-numbers',
+  'twelve-words',
+];
 
 export function takesBirthIntake(key: unknown): boolean {
   return typeof key === 'string' && (BIRTH_INTAKE_OFFERS as readonly string[]).includes(key);
@@ -350,7 +370,7 @@ export interface BackendOfferBump {
 export interface BackendOffer {
   key: BackendOfferKey;
   /** The deck's number, as every doc cites it. */
-  number: '02' | '03' | '04' | '06' | '07' | '08' | '09' | '10' | '11' | '12';
+  number: '02' | '03' | '04' | '06' | '07' | '08' | '09' | '10' | '11' | '12' | '14';
   /** What Stripe shows her at checkout. */
   stripeName: string;
   stripeDescription: string;
@@ -385,6 +405,12 @@ export interface BackendOffer {
    * returns it (with its price and downsell price) and the U1 chat charges it by name.
    */
   upsell1Product?: string;
+  /**
+   * The `be_` product Upsell 2 sells for this offer (a key of the server's BACKEND_UPSELLS), the
+   * same way. Undefined ⇒ the Manifestation Bracelet (`be_bracelet`), as every offer before 14.
+   * ⚠ The offer's U2 copy must show and describe the same bracelet.
+   */
+  upsell2Product?: string;
   /**
    * Does everything AFTER the money exist for this offer?
    *
@@ -842,6 +868,47 @@ export const BACKEND_OFFER_CATALOG: Record<BackendOfferKey, BackendOffer> = {
     // 🔴 FALSE. Flip only when the reading exists, the fulfilment flow and delivery exist, the
     //    AWeber Campaigns on the be-12 tags exist, U1's product is settled, and a Stripe
     //    TEST-mode order has been walked end to end — delivery email included.
+    readyForMoney: false,
+  },
+
+  // ⭐ 14 — The Twelve Words. A READING by Evelyn Cross, sold by email to past buyers: what was
+  // said about her when she wasn't in the room, why it was said, and the twelve words that replace
+  // it. ⛔ Never who said it (Joel, 2026-12-26). Page treatment only, 11's shape. (13 is reserved
+  // for another idea.) Docs: improve-v1/v1-one-time-BEs/docs/14/0-WORKFLOW-14.md.
+  'twelve-words': {
+    key: 'twelve-words',
+    number: '14',
+    // ⚠ Both lines print on her card receipt, so they are plain and true. Never "buy", and
+    // nothing about her name and date.
+    stripeName: 'The Twelve Words — tarot reading by Evelyn Cross',
+    stripeDescription: 'A twelve-card reading, written for you and sent in about 24 hours.',
+    stripeProduct: 'be_twelve_words',
+    pricing: { model: 'fixed', priceCents: TWELVE_WORDS_PRICE_CENTS },
+    bump: {
+      productKey: TWELVE_WORDS_BUMP_PRODUCT_KEY,
+      cents: TWELVE_WORDS_BUMP_CENTS,
+      // 14-C3's Stripe line item. Prints on her card receipt — plain.
+      stripeName: 'The Answer',
+    },
+    // Page treatment only. Both keys point at the one booking page so a Stripe cancel always
+    // returns somewhere real — the same pattern as 11.
+    bookingPath: {
+      page: '/tarot/twelve-words',
+      chat: '/tarot/twelve-words',
+    },
+    successPath: '/tarot/twelve-words/success',
+    // The shared backend upsell engine, selling 14's OWN two products (Joel, 2026-12-26):
+    // U1 the New Words Ritual + clear crackle quartz bracelet, U2 the citrine bracelet.
+    upsellEntryPath: '/offers/upsell/welcome1',
+    upsell1Product: 'be_quartz_words_ritual',
+    upsell2Product: 'be_citrine_asking',
+    // A digital reading: email only, no mailing address.
+    collectsShipping: false,
+    // Her birth details and first name live on be_order_intake only, as 11's.
+    piiOutOfStripe: true,
+    // 🔴 FALSE. Flip only when the reading exists, the fulfilment flow and delivery exist, the
+    //    AWeber Campaigns on the be-14 tags exist, and a Stripe TEST-mode order has been walked
+    //    end to end — delivery email included.
     readyForMoney: false,
   },
 };

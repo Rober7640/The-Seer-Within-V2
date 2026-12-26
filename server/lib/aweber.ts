@@ -900,6 +900,8 @@ interface BackendCustomerParams {
    *  lists, byte-identical to today. A localized Twin Flame order lands on that
    *  language's reading + bump lists (list id only — tags/fields unchanged). */
   locale?: LocaleCode;
+  /** Her nth order of this offer (14 only): the second and third get their own purchase tag. */
+  orderNth?: number;
 }
 
 interface BackendDeliveredParams {
@@ -1036,7 +1038,7 @@ export async function addBackendCustomer(
   // A purchase can produce more than one write — the reading list always, and a
   // separate order-bump list when she took the bump. A localized order's writes go to
   // that language's lists (Twin Flame only; English/absent locale = today's lists).
-  const writes = purchaseListWrites(params.offer, params.bumpPurchased, params.locale);
+  const writes = purchaseListWrites(params.offer, params.bumpPurchased, params.locale, params.orderNth);
   let firstError: string | undefined;
   for (const write of writes) {
     const isInitial = write.role === 'initial';

@@ -80,12 +80,13 @@ function fingerprint(): string {
 }
 
 // Every Upsell 2 copy that is NOT arm B: V1 (and so arm A), the retarget copies, every
-// backend offer's.
+// backend offer's but 14's, which has its own question and its own bracelet
+// (twelveWords.test.ts proves none of that leaks).
 const OTHERS: [string, Upsell2Copy][] = [
   ["V1_UPSELL2", V1_UPSELL2],
   ["retarget love", retargetUpsell2Copy("love")],
   ["retarget money", retargetUpsell2Copy("money")],
-  ...Object.entries(BACKEND_UPSELL_PITCH).map(([k, p]) => [`backend ${k}`, p!.upsell2] as [string, Upsell2Copy]),
+  ...Object.entries(BACKEND_UPSELL_PITCH).filter(([k]) => k !== "twelve-words").map(([k, p]) => [`backend ${k}`, p!.upsell2] as [string, Upsell2Copy]),
 ];
 
 describe("arm A is today's V1_UPSELL2", () => {

@@ -235,9 +235,9 @@ describe("6 · U1 is 12's own product, and nobody else's changes", () => {
     });
     // The Protection Ritual is untouched: still no downsell.
     expect(BACKEND_UPSELLS.be_protection_ritual.downsellCents).toBeUndefined();
-    // Only 12 names an own U1 product.
+    // Only 12 and 14 name an own U1 product.
     const named = Object.values(BACKEND_OFFER_CATALOG).filter((o) => o.upsell1Product);
-    expect(named.map((o) => o.key)).toEqual(['lucky-numbers']);
+    expect(named.map((o) => o.key)).toEqual(['lucky-numbers', 'twelve-words']);
   });
 
   const paid = (product: string, offer: string) => ({

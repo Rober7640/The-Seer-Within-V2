@@ -107,6 +107,7 @@ export const PIXIU_PREFIX = "/offers/wiccan/pixiu-bracelet"; // 06 Pixiu (Wishin
 export const HEART_CLEANSER_PREFIX = "/offers/heart-cleanser"; // 09 Heart Cleanser Love Charm
 export const UNSENT_LETTER_PREFIX = "/tarot/unsent-letter"; // 11 The Unsent Letter
 export const LUCKY_NUMBERS_PREFIX = "/numerology/lucky-numbers"; // 12 Lucky Numbers
+export const TWELVE_WORDS_PREFIX = "/tarot/twelve-words"; // 14 The Twelve Words
 
 export const BACKEND_OFFER_PREFIXES = [
   TWIN_FLAME_PREFIX,
@@ -240,7 +241,8 @@ export function funnelPath(v1Path: string, pathname?: string): string {
 export type PostHogFunnel =
   | "soulmate" | "fb" | "fb2" | "gdn" | "palm" | "tarot" | "read" | "v1" | "evelyn" | "aiden"
   | "marcus" | "luna" | "nova" | "maren" | "seven-seven" | "twinflame" | "judgement" | "pixiu"
-  | "heartcleanser" | "marcusreading" | "teareading" | "unsentletter" | "luckynumbers";
+  | "heartcleanser" | "marcusreading" | "teareading" | "unsentletter" | "luckynumbers"
+  | "twelvewords";
 
 // Generalized persona landers → their PostHog funnel name. One route each.
 const PERSONA_LANDER_FUNNELS: Record<string, PostHogFunnel> = {
@@ -273,6 +275,8 @@ export function getPostHogFunnel(pathname?: string): PostHogFunnel | null {
   if (p === UNSENT_LETTER_PREFIX || p.startsWith(`${UNSENT_LETTER_PREFIX}/`)) return "unsentletter";
   // 12 Lucky Numbers — the same shape as 11. Matches the server's BACKEND_FUNNEL['lucky-numbers'].
   if (p === LUCKY_NUMBERS_PREFIX || p.startsWith(`${LUCKY_NUMBERS_PREFIX}/`)) return "luckynumbers";
+  // 14 The Twelve Words — the same shape as 11. Matches the server's BACKEND_FUNNEL['twelve-words'].
+  if (p === TWELVE_WORDS_PREFIX || p.startsWith(`${TWELVE_WORDS_PREFIX}/`)) return "twelvewords";
   // 06 Pixiu Bracelet — email → booking page + /success (page-only, no chat, no
   // welcome1/2 of its own). Registering it here is all App.tsx needs to fire
   // lander_view with the letter's utm_* attached, so a mailed Pixiu link reports
@@ -317,6 +321,7 @@ export function backendOfferFunnel(offer: string): string {
     case "soulmate-initials": return "evelynvsl";
     case "unsent-letter": return "unsentletter";
     case "lucky-numbers": return "luckynumbers";
+    case "twelve-words": return "twelvewords";
     default: return offer;
   }
 }
@@ -380,6 +385,13 @@ export function getPostHogStep(pathname?: string): string {
     case "luckynumbers": {
       // 12 is page-only, as 11: the booking root and /success.
       const sub = p.slice(LUCKY_NUMBERS_PREFIX.length); // "" at the booking root
+      if (sub === "") return "booking";
+      if (sub === "/success") return "thank_you";
+      return "unknown";
+    }
+    case "twelvewords": {
+      // 14 is page-only, as 11: the booking root and /success.
+      const sub = p.slice(TWELVE_WORDS_PREFIX.length); // "" at the booking root
       if (sub === "") return "booking";
       if (sub === "/success") return "thank_you";
       return "unknown";

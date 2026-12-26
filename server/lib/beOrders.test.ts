@@ -106,6 +106,13 @@ vi.mock('./be08Draw', async (importOriginal) => {
   };
 });
 
+// 14: how many times she has ordered before. Its query has its own test (beFulfilment.twelveWords.test.ts).
+const earlierTwelveWordsOrders = vi.fn(async (_row: unknown) => [] as unknown[]);
+vi.mock('./twelveWordsReorders', () => ({
+  TWELVE_WORDS_OFFER_KEY: 'twelve-words',
+  earlierTwelveWordsOrders: (row: unknown) => earlierTwelveWordsOrders(row),
+}));
+
 const addBackendCustomer = vi.fn(async () => ({ success: true }) as { success: boolean; error?: string });
 vi.mock('./aweber', () => ({
   addBackendCustomer: (...args: unknown[]) => addBackendCustomer(...(args as [])),
@@ -265,6 +272,26 @@ describe('the customer-list write — which IS her thank-you email', () => {
       offer: 'twin-flame',
       stripeOrderId: 'cs_test_backend_1',
     });
+  });
+
+  it('14: counts her earlier orders so a second one gets its own tag, and still writes her if the count fails', async () => {
+    const twelve = () => recordBackendOrder(session({ metadata: { product: 'be_twelve_words' } }));
+    state.row.offer = 'twelve-words';
+    earlierTwelveWordsOrders.mockResolvedValueOnce([{}]);
+    await twelve();
+    expect(addBackendCustomer.mock.calls[0][0]).toMatchObject({ offer: 'twelve-words', orderNth: 2 });
+
+    state.row.customerListWrittenAt = null;
+    earlierTwelveWordsOrders.mockRejectedValueOnce(new Error('db down'));
+    await twelve();
+    expect(addBackendCustomer.mock.calls[1][0]).toMatchObject({ offer: 'twelve-words', orderNth: 1 });
+  });
+
+  it('every other offer: never counts, never sends a count', async () => {
+    earlierTwelveWordsOrders.mockClear();
+    await recordBackendOrder(session());
+    expect(earlierTwelveWordsOrders).not.toHaveBeenCalled();
+    expect(addBackendCustomer.mock.calls[0][0].orderNth).toBeUndefined();
   });
 
   it('sends NO entry link while the Entry form does not exist', async () => {
@@ -758,6 +785,32 @@ describe('09 · the Reiki charging bump', () => {
       bumpProductKey: 'closed_purse',
       readingCents: 4900,
     });
+  });
+});
+
+describe('14 · a twelve-words order', () => {
+  const META = { product: 'be_twelve_words', offer: 'twelve-words', bump: '1', bumpProduct: 'the_answer', readingCents: '3500' };
+
+  it('records the $35, The Answer and the name from the intake, never the card', async () => {
+    state.intake = { firstName: 'Sarah', fullBirthName: 'Sarah Jane Miller' };
+    await recordBackendOrder(session({ amount_total: 4777, customer_details: { name: 'Robert Cardholder' } } as never, META));
+    expect(state.inserted).toMatchObject({
+      offer: 'twelve-words',
+      offerNumber: '14',
+      readingCents: 3500,
+      bumpPurchased: true,
+      bumpCents: 1277,
+      bumpProductKey: 'the_answer',
+      amountCents: 4777,
+      firstName: 'Sarah',
+      status: 'paid',
+    });
+  });
+
+  it('no ?fn= and no birth name: the order has no name (→ "dear")', async () => {
+    state.intake = { firstName: null };
+    await recordBackendOrder(session({ customer_details: { name: 'Robert Cardholder' } } as never, META));
+    expect(state.inserted).toMatchObject({ firstName: null });
   });
 });
 

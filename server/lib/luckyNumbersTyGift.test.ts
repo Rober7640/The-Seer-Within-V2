@@ -347,7 +347,7 @@ describe('5 · a non-12 buyer is unchanged', () => {
   });
 
   it('the tier chain: no 11 or 12 row, /fb tier as before', async () => {
-    q.selects = [[], [], [{ id: 'fb-arrival' }]];
+    q.selects = [[], [], [], [{ id: 'fb-arrival' }]]; // 11's lookup, 12's, 14's
     expect(await resolveWelcomeGrantTier('u1', 'persona-1')).toBe('evelyn-thankyou');
   });
 });
@@ -355,8 +355,9 @@ describe('5 · a non-12 buyer is unchanged', () => {
 describe('6 · the wiring', () => {
   const src = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
-  it('the chat engine asks 12’s chain (which hands on to 11’s)', () => {
-    expect(src('./chatEngine.ts')).toMatch(/import \{ thankYouBriefSection, thankYouGreetingInstruction \} from '\.\/luckyNumbersTyGift'/);
+  it('the chat engine reaches 12’s chain (which hands on to 11’s) through 14’s', () => {
+    expect(src('./chatEngine.ts')).toMatch(/import \{ thankYouBriefSection, thankYouGreetingInstruction \} from '\.\/twelveWordsTyGift'/);
+    expect(src('./twelveWordsTyGift.ts')).toContain('return luckyNumbersThankYouBriefSection(userId, personaSlug);');
   });
 
   it('the lander claims under 12’s tag, on the same terms as 11’s', () => {
