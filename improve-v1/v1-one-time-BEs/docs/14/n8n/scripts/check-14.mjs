@@ -135,7 +135,7 @@ console.log('5. the test drive file');
   for (const it of items) { let got; try { got = outcome(execute(drive, { start: '1 · Stripe webhook', seed: [it], http: ({ node }) => { if (!node.startsWith('6 ')) throw new Error(`a real call from ${node}`); return { json: {}, binary: { data: {} } }; } })); } catch (e) { got = e.message; } if (new RegExp(it.json._script.expect).test(got)) ok++; else console.log('      ', it.json._script.label, got); }
   need(ok === items.length, `${ok} of ${items.length} invented orders end where they should`);
   const d = JSON.stringify(drive); need(drive.nodes.filter((n) => n.type.endsWith('.httpRequest')).length === 1 && !d.includes('errorWorkflow') && !d.includes(CRED.aweber.id) && !d.includes(CRED.supabase.id), 'only PDFShift is called; no AWeber or Supabase login, no team email');
-  need(d.includes(TEST_WF_ID), `⛔ still needs Joel's test workflow id (${TEST_WF_ID})`); }
+  need(d.includes(TEST_WF_ID), `T2 calls the test workflow (${TEST_WF_ID})`); }
 
 if (process.argv.includes('--no-name')) { console.log('6. every sentence that loses her name');
   const show = (n, t) => { for (const m of t.matchAll(/.{0,70}, \{\{FIRST_NAME\}\}.{0,40}/g)) console.log(`  ${n}  …${m[0].replace(/, \{\{FIRST_NAME\}\}, than/g, ' than').replace(/, \{\{FIRST_NAME\}\}/g, '¦')}`); };

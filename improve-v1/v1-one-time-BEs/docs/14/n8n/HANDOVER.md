@@ -1,6 +1,6 @@
 # 14 · The Twelve Words: the delivery flow
 
-Written 2026-12-26. **State: built and tested on this Mac only. Nothing has been put on n8n, and no outside service has been called.** The build uses the approved-shape readings, `product/14-P7-reading-NN.md`, and only the ones that pass `check-14-reading.py`. Number 5 is approved; the others are landing one by one. **A buyer whose reading isn't in the build HOLDs. It never falls back to an older draft.** Don't go live until `sh scripts/all-14.sh` passes.
+Written 2026-12-26. **State: the test version ran on n8n on 2026-12-26; the live version is not on n8n.** All twelve readings are in and approved-shape (`product/14-P7-reading-NN.md`). Test workflow `Ypcmg6TZrl7wKdsj`, inactive: 18 of 18 made-up orders (executions 60312 to 60329) ended as planned, and all 8 PDFs that PDFShift made pass `check-14-pdfs.py` (copies in `runs/n8n-test/`, not in git; `make-14-pdfs.mjs` leaves that folder alone). **A buyer whose reading isn't in the build HOLDs. It never falls back to an older draft.** Don't go live until `sh scripts/all-14.sh` passes.
 
 ## What it does
 
@@ -56,14 +56,14 @@ If a reading is edited while it runs, the build and the check can disagree. Run 
 1. AWeber custom field `14_twelve_words_reading_url` on list 6972552.
 2. AWeber delivery email (14-T4), started by the tag `be-14-delivered`, linking to that field. Subject: `%FIRSTNAME% — your twelve words are written out`
 3. AWeber confirmation email (14-T3), started by the tag `be-14-twelve-words`.
-4. An empty, inactive n8n workflow for the test drive. Its id goes in `TEST_WF_ID` in `build-14.mjs`.
+4. Done: the test workflow is `Ypcmg6TZrl7wKdsj`.
 5. A Stripe webhook for `checkout.session.completed`, to the live flow's address (path `twelve-words-delivery`).
 6. A yes that 14 uses the same four n8n logins and error email as 11. Their ids are copied from 11's files and weren't checked on n8n.
 7. Offer 14 on Production, so the app can answer for it.
 
 ## Not tested, because it needs the live services
 
-n8n itself, the real 23.5-hour wait, PDFShift's own rendering, the upload and link, the AWeber update, and marking the order delivered. There is no push script for 14 yet.
+The real 23.5-hour wait (the test waited about 25 seconds), the upload and link, the AWeber update, and marking the order delivered. There is no push script: the test version went up through the signed-in n8n tab (every `/rest` call needs the `browser-id` header).
 
 ## Known limits (the same as 11)
 

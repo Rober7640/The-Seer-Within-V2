@@ -29,7 +29,7 @@ export const CRED = {
   supabase: { id: 'Xu3vjsJHaiLZ1ILQ', name: 'wealth-scriba-customer-report-generator' }, aweber: { id: 'InacwW76ep6ltnUU', name: 'Aweber for Heart Readr' },
 };
 /** ⛔ JOEL: the id of an empty, inactive n8n workflow to paste the test drive into. Only the test drive needs it. */
-export const TEST_WF_ID = 'JOEL-SUPPLY-test-workflow-id';
+export const TEST_WF_ID = 'Ypcmg6TZrl7wKdsj';
 
 const HOOK = '1 · Stripe webhook', HTML = '5 · Build the HTML';
 const H = `$('${HTML}').first().json`, SESSION = `$('${HOOK}').first().json.body.data.object.id`;
