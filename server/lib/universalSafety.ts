@@ -333,13 +333,22 @@ const MINOR_PATTERNS: RegExp[] = [
   /\bi[\u2019']?m\s+(\d{1,2})\s*(?:years?\s*old|yrs?\s*old|yo)\b/i,
   /\bi\s+am\s+(\d{1,2})\s*(?:years?\s*old|yrs?\s*old|yo)\b/i,
   /\bmy\s+age\s+is\s+(\d{1,2})\b/i,
-  /\bi[\u2019']?m\s+(?:a\s+)?(?:minor|underage|under\s*18|kid|child)\b/i,
-  /\bi\s+am\s+(?:a\s+)?(?:minor|underage|under\s*18|kid|child)\b/i,
+  // "a child of God", "a kid at heart" are adults talking.
+  /\bi[\u2019']?m\s+(?:a\s+)?(?:minor|underage|under\s*18|kid|child)\b(?!\s+(?:of|at\s+heart)\b)/i,
+  /\bi\s+am\s+(?:a\s+)?(?:minor|underage|under\s*18|kid|child)\b(?!\s+(?:of|at\s+heart)\b)/i,
   /\bi[\u2019']?m\s+(?:only\s+)?(?:thirteen|fourteen|fifteen|sixteen|seventeen|twelve|eleven|ten)\b/i,
   /\bi\s+am\s+(?:only\s+)?(?:thirteen|fourteen|fifteen|sixteen|seventeen|twelve|eleven|ten)\b/i,
-  /\b(?:in\s+)?(?:middle|high)\s+school\b/i,
+  // School only counts when she is there NOW. Until 2026-12-26 any "high school" did, so
+  // 29 adults in 5 weeks (one was 79) were turned away for naming a first love.
+  /\b(?:i[\u2019']?m|i\s+am|we[\u2019']re|we\s+are)\s+(?:(?:still|currently|only|just|both|now|a|an|\w+(?:man|more|ior))\s+){0,3}(?:(?:in|at)\s+)?(?:middle|high)\s+school\b(?!\s+(?:sweet|grad|teacher|friend|educat|drop))/i,
+  /\b(?:i|we)\s+(?:still\s+)?(?:go\s+to|attend)\s+(?:middle|high)\s+school\b/i,
+  /\b(?:at|from)\s+my\s+(?:middle|high)\s+school\s+(?:who|that|and)\s+(?:likes?|loves?|is|keeps?|says?|wants?|ignores?)\b/i,
   /\bi[\u2019']?m\s+(?:in\s+)?(?:\d+(?:th|st|nd|rd)\s+grade)\b/i,
 ];
+
+// Non-English sessions keep the bare school words: their language packs are tuned around
+// them (`notMinor` masks someone else's school and her own past). English is narrowed above.
+const PACK_SESSION_MINOR_PATTERNS: RegExp[] = [...MINOR_PATTERNS, /\b(?:in\s+)?(?:middle|high)\s+school\b/i];
 
 /**
  * Checks if a message indicates the user is a minor (under 18).
@@ -623,7 +632,7 @@ export function checkUniversalSafety(message: string, locale: LocaleCode = reque
   //    someone else's school or her own past ("mi hija está en high school") for
   //    both lists, on the folded text (a pack without it: unchanged).
   const notMinor = pack?.safety.notMinor ? maskSpans(folded, pack.safety.notMinor).text : null;
-  if (indicatesMinor(notMinor ?? trimmed) || (pack && indicatesMinor(notMinor ?? folded, pack.safety.minor))) {
+  if (indicatesMinor(notMinor ?? trimmed, pack ? PACK_SESSION_MINOR_PATTERNS : MINOR_PATTERNS) || (pack && indicatesMinor(notMinor ?? folded, pack.safety.minor))) {
     return {
       safe: false,
       violationType: 'minor',

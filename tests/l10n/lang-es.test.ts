@@ -2156,8 +2156,9 @@ describe("English session unchanged", () => {
   it("the English list's own Spanish entries still fire in English", () => {
     expect(verdict("me quiero morir de la vergüenza", "en")).toBe("crisis");
   });
-  it("the English minor list still reads 'high school' whole in English and French", () => {
-    expect(verdict("mi hija está en high school", "en")).toBe("minor");
+  it("English no longer reads 'high school' whole (2026-12-26); French still does", () => {
+    expect(verdict("My daughter is in high school", "en")).toBe("safe");
+    expect(verdict("I'm in high school", "en")).toBe("minor");
     expect(verdict("mi hija está en high school", "fr-FR")).toBe("minor");
   });
   it("French session unchanged by the Spanish pack", () => {

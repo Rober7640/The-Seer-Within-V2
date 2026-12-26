@@ -38,6 +38,7 @@ import {
 import { trackLead, trackInitiateCheckout, getTrackdeskClickId } from '@/lib/facebook'
 import { purchaseCurrency } from '@/lib/locale'
 import { currentFunnel, funnelPath, getPostHogFunnel, linkParams, skipEmail } from '@/lib/funnel'
+import { isSupportReferral } from '@shared/supportReferral'
 import { fetchAssignedFbChatFlow, fetchAssignedFbChatFlowAndOpener, fetchAssignedHomeChatFlow, fbBEarlier } from '@/lib/fbChatFlow'
 import { fbBNameLines, fbBTopicLines, fbBPersonLines } from '@/content/fbChatFlowB'
 import type { FbOpener } from '@shared/fbOpener'
@@ -262,6 +263,7 @@ export function useConversation() {
       'CRISIS_COST',      // After block source collected
       'PERMISSION_ASK',   // After commitment response collected
       'PITCH',            // Final pitch state
+      'SUPPORT_TALK',     // Pointed to outside help, talking with no offer
       'END',              // Conversation ended
       'COMPLETE',         // Upsell flow complete
     ]
@@ -2134,6 +2136,33 @@ export function useConversation() {
 
   // === MAIN INPUT HANDLER ===
 
+  // SUPPORT_TALK: she was pointed to outside help. She talks, Evelyn answers, nothing is sold.
+  const handleSupportTalk = useCallback(async (input: string, currentChat: ChatState) => {
+    if (detectIntent(input) === 'crisis_safety') {
+      await sendBotMessages(getCrisisSafetyResponse())
+      updateState({ state: 'END', inputEnabled: false })
+      return
+    }
+    const said = sanitizeInput(input)
+    const earlier = currentChat.messages
+      .filter((m) => m.type !== 'system' && typeof m.content === 'string')
+      .slice(-16)
+      .map((m) => `${m.type === 'bot' ? 'Evelyn' : 'Her'}: ${m.content}`)
+    let messages: string[] = []
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'supportTalk', userData: currentChat.userData, input: said, earlier }),
+      })
+      if (response.ok) messages = (await response.json())?.messages ?? []
+    } catch (e) {
+      console.error('supportTalk failed:', e)
+    }
+    await sendBotMessages(messages.length ? messages : [t("Your thoughts, your feelings... I'm listening.")])
+    updateState({ inputEnabled: true })
+  }, [sendBotMessages, updateState])
+
   const handleSend = useCallback(async (input: string) => {
     if (!input.trim()) return
 
@@ -2186,6 +2215,9 @@ export function useConversation() {
       case 'OBJECTION_HANDLING':
         await handlePitchResponse(input, currentChat)
         break
+      case 'SUPPORT_TALK':
+        await handleSupportTalk(input, currentChat)
+        break
       default:
         updateState({ inputEnabled: true })
     }
@@ -2205,6 +2237,7 @@ export function useConversation() {
     handleCrisisReveal,
     handleCrisisCost,
     handlePitchResponse,
+    handleSupportTalk,
   ])
 
   // === BUCKET SELECTION HANDLER ===
@@ -2334,6 +2367,17 @@ export function useConversation() {
         const shadowResult = await shadowResponse.json()
         if (Array.isArray(shadowResult?.messages) && shadowResult.messages.length) {
           await sendBotMessages(shadowResult.messages)
+          // She was just pointed to outside help (988, a counselor, a scam report), so
+          // nothing is sold to her now. handleSupportTalk takes her next message.
+          if (isSupportReferral(shadowResult.messages)) {
+            updateState({
+              state: 'SUPPORT_TALK',
+              showPurchaseCTA: false,
+              inputEnabled: true,
+              inputPlaceholder: t("Or type a message..."),
+            })
+            return
+          }
         }
       }
     } catch (e) {
@@ -2516,6 +2560,16 @@ export function useConversation() {
         const closeResult = await closeResponse.json()
         if (Array.isArray(closeResult?.messages) && closeResult.messages.length) {
           await sendBotMessages(closeResult.messages)
+          // Same rule at the last line of the close: no buy button under a referral.
+          if (isSupportReferral(closeResult.messages)) {
+            updateState({
+              state: 'SUPPORT_TALK',
+              showPurchaseCTA: false,
+              inputEnabled: true,
+              inputPlaceholder: t("Or type a message..."),
+            })
+            return
+          }
         }
       }
     } catch (e) {

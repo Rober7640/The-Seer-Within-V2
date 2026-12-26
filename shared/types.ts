@@ -131,7 +131,7 @@ export interface ShippingAddress {
 }
 
 export interface ChatRequest {
-  action: 'reading' | 'reading1' | 'reading2' | 'futureValidation' | 'crisisReveal' | 'crisisCost' | 'crisisUrgency' | 'shadowSummary' | 'valueExplain' | 'crisis' | 'objection' | 'palmOpener' | 'palmReflect' | 'tarotReflect' | 'readReflect' | 'fbB1' | 'fbB2' | 'fbB3' | 'fbBDiagnosis'
+  action: 'reading' | 'reading1' | 'reading2' | 'futureValidation' | 'crisisReveal' | 'crisisCost' | 'crisisUrgency' | 'shadowSummary' | 'supportTalk' | 'valueExplain' | 'crisis' | 'objection' | 'palmOpener' | 'palmReflect' | 'tarotReflect' | 'readReflect' | 'fbB1' | 'fbB2' | 'fbB3' | 'fbBDiagnosis'
   userData: UserData
   input: string
   objectionCount?: number

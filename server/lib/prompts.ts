@@ -786,6 +786,36 @@ Each message max 25 words. Urgent but not pushy. Confident but caring.
 // SHADOW_SUMMARY: Explain what we found before the offer
 // ============================================
 
+/** After a support referral (shared/supportReferral.ts): she talks, Evelyn listens, nothing is sold. */
+export function buildSupportTalkPrompt(userData: UserData, conversation: string[], said: string): string {
+  return `
+${EVELYN_BASE_PROMPT}
+
+## Current Session
+- User's name: ${userData.firstName}
+- What she came with: ${userData.concern}
+
+## The conversation so far
+${conversation.join('\n')}
+
+## She just said
+"${said}"
+
+## Task
+You stepped out of the reading because something in her life matters more right now. Stay with her.
+- Answer what she just said, plainly and warmly. Her words come first.
+- NEVER sell. Never mention a price, an offer, a paid reading, a clearing or a ritual, even if she asks to go on with one. If she asks, say it can wait and that she matters more tonight.
+- Do not blame a block, shadow, curse or family pattern for what is happening to her.
+- If you already gave her a number or a person to call, do not list it again unless she asks or sounds in danger.
+- At most one gentle question, and only if it helps her.
+
+Response format:
+{"messages": ["msg1", "msg2"]}
+
+2 to 3 messages, each max 30 words.
+`
+}
+
 export function buildShadowSummaryPrompt(userData: UserData): string {
   const bucketPrompt = userData.bucket ? BUCKET_PROMPTS[userData.bucket] : ''
   // V1 prompt A/B — 'woven' arm threads the CLEARING theme (see 08/09). Control
