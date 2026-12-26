@@ -14,14 +14,17 @@ import { fileURLToPath } from 'node:url';
 //   the bump does to the total and whether the page brings the button into view; a press with nothing done, every field
 //   error, the press that logs and stops, and ?cancelled=1.
 // Upsells, at 390×844, every API stubbed in the browser:
-//   U1 → decline → U2 Path B → downsell → decline → 14's receipt; U2 Path A; a buyer with no ?fn=.
+//   U1 (quartz): accept at $47 → address form; decline → $30 accept; decline twice → U2 Path B.
+//   U2 (citrine): Path A accept (her quartz address is reused), Path B downsell accept → address
+//   form, Path B decline twice; each ends on 14's receipt. Plus a declined card, and no ?fn=.
 // Receipt: each state, stubbed, with the 15-minute Evelyn gift (Joel 2026-12-26).
 //
 // Scans every rendered page for: numerology, journey, energy, clearing, our conversation, blank
 // merge tokens, "undefined", "null", NaN. Records page errors.
 //
 // ⛔ SAFETY. Refuses a non-local BASE. Every /api call is served from the stubs below or ABORTED
-// and logged — the charge, fallback-checkout and shipping included. Every other host is aborted,
+// and logged. The charge and shipping calls succeed only for the sessions in CHARGE_OK, from the
+// stub: nothing leaves the browser. Every other host is aborted,
 // except Google Fonts: the page's real fonts decide how the lines wrap, so a measurement without
 // them is a guess. BACKEND_CHECKOUT_LIVE stays false here, so the booking button logs and stops.
 //
@@ -80,6 +83,9 @@ const BASE_SESSION = {
   bucket: null,
   personName: null,
   upsell1PriceCents: 4700,
+  upsell1Product: 'be_quartz_words_ritual',
+  upsell1DownsellCents: 3000,
+  upsell2Product: 'be_citrine_asking',
   upsell2PriceCents: 4700,
   upsell2DownsellCents: 3000,
   hasSavedCard: true,
@@ -88,13 +94,20 @@ const ADDRESS = { name: 'Sarah Walk', line1: '14 Rosewood Avenue', city: 'Austin
 const SESSIONS = {
   cs_test_walk14_u1: { ...BASE_SESSION, upsellPurchased: false, hasShipping: false, shipping: null },
   cs_test_walk14_pathA: { ...BASE_SESSION, upsellPurchased: true, hasShipping: true, shipping: ADDRESS },
+  cs_test_walk14_buy: { ...BASE_SESSION, upsellPurchased: false, hasShipping: false, shipping: null },
+  cs_test_walk14_u1down: { ...BASE_SESSION, upsellPurchased: false, hasShipping: false, shipping: null },
+  cs_test_walk14_pathBbuy: { ...BASE_SESSION, upsellPurchased: false, hasShipping: false, shipping: null },
   cs_test_walk14_noname: { ...BASE_SESSION, firstName: 'Friend', upsellPurchased: false, hasShipping: false, shipping: null },
 };
+// Sessions whose card "works": the stub answers success. Every other charge is aborted.
+const CHARGE_OK = new Set(['cs_test_walk14_buy', 'cs_test_walk14_u1down', 'cs_test_walk14_pathA', 'cs_test_walk14_pathBbuy']);
 const order = (o = {}) => ({
   order: { offer: 'twelve-words', offerNumber: '14', status: 'paid', firstName: 'Sarah', bumpPurchased: false, deliveredAt: null, deliveryHours: 24, ...o },
 });
 const ORDERS = {
   cs_test_walk14_u1: [200, order()],
+  cs_test_walk14_pathA: [200, order()],
+  cs_test_walk14_pathBbuy: [200, order()],
   cs_receipt_plain: [200, order()],
   cs_receipt_bump: [200, order({ bumpPurchased: true })],
   cs_receipt_delivered: [200, order({ deliveredAt: '2026-11-02T10:00:00Z' })],
@@ -160,6 +173,14 @@ async function newContext(browser, viewport, apiLog, consoleLog, bubbleLog) {
       const [status, body] = ORDERS[sid] ?? [404, { error: 'Order not found' }];
       apiLog.push({ path: url.pathname, query: url.search });
       return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+    }
+    if (url.pathname === '/api/backend/upsell/charge' && CHARGE_OK.has(JSON.parse(req.postData() || '{}').checkoutSessionId)) {
+      apiLog.push({ method: req.method(), path: url.pathname, body: req.postData() });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true,"paymentIntentId":"pi_walk14"}' });
+    }
+    if (url.pathname === '/api/backend/upsell/shipping') {
+      apiLog.push({ method: req.method(), path: url.pathname, body: req.postData() });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true}' });
     }
     apiLog.push({ method: req.method(), path: url.pathname, body: req.postData() || null, aborted: true });
     return route.abort();
@@ -375,93 +396,199 @@ async function driveTo(page, testId, choose = () => 'yes') {
   return false;
 }
 
+const charges = (apiLog) => apiLog.filter((e) => e.path === '/api/backend/upsell/charge').map((e) => JSON.parse(e.body || '{}'));
+const shipped = (apiLog) => apiLog.filter((e) => e.path === '/api/backend/upsell/shipping').map((e) => JSON.parse(e.body || '{}'));
+/** The bracelet photo in the chat: which file, whether it loaded, and its alt text. */
+const braceletPhoto = async (page) => {
+  const img = page.locator('[data-testid^="message-image-"] img');
+  if ((await img.count()) !== 1) return { count: await img.count() };
+  return img.evaluate((el) => ({ count: 1, src: el.getAttribute('src'), loaded: el.complete && el.naturalWidth > 0, alt: el.alt }));
+};
+async function fillAddress(page) {
+  for (const [name, value] of [['line1', ADDRESS.line1], ['city', ADDRESS.city], ['state', ADDRESS.state], ['postal', ADDRESS.postal]]) {
+    await page.locator(`input[name="${name}"]`).fill(value);
+  }
+}
+
 async function walkConversations(browser, transcripts) {
-  // U1 → U2 Path B → the receipt.
-  {
+  const start = async (step, sid) => {
     const apiLog = [];
     const bubbleLog = [];
     const { context, page } = await newContext(browser, CHAT_VIEWPORT, apiLog, null, bubbleLog);
     const pageErrors = [];
     page.on('pageerror', (e) => pageErrors.push(e.message));
-    const bubblesOn = (pathname) => [...new Set(bubbleLog.filter((b) => b.path === pathname).map((b) => b.text))];
+    const bubblesOn = (n) => [...new Set(bubbleLog.filter((b) => b.path === `/offers/upsell/welcome${n}`).map((b) => b.text))];
+    await page.goto(`${BASE}/offers/upsell/welcome${step}?session_id=${sid}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.getByTestId(step === 1 ? 'page-upsell' : 'page-upsell2').waitFor({ timeout: 60000 });
+    return { apiLog, context, page, pageErrors, bubblesOn };
+  };
+  const shot = (page, name) => page.screenshot({ path: path.join(OUT, name) });
+  const showPhoto = async (page, name) => {
+    await page.locator('[data-testid^="message-image-"] img').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(700);
+    await shot(page, name);
+  };
+  const body = (page) => page.locator('body').innerText();
 
-    await page.goto(`${BASE}/offers/upsell/welcome1?session_id=cs_test_walk14_u1`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.getByTestId('page-upsell').waitFor({ timeout: 60000 });
+  // U1, a card that's declined, then no twice → U2 Path B, no twice → the receipt.
+  {
+    const { apiLog, context, page, pageErrors, bubblesOn } = await start(1, 'cs_test_walk14_u1');
     await page.getByText("there's one thing I'd like to do for you myself", { exact: false }).last().waitFor({ timeout: 90000 });
-    await page.screenshot({ path: path.join(OUT, 'u1-1-confirmation.png') });
+    await shot(page, 'u1-1-confirmation.png');
+    await page.getByTestId('button-quick-reply-yes').waitFor({ timeout: 60000 });
+    await page.waitForTimeout(500);
+    await shot(page, 'u1-2-question.png');
     check('U1: reached the CTA', await driveTo(page, 'button-upsell-accept'));
     await page.waitForTimeout(400);
-    const body = await page.locator('body').innerText();
-    check('U1: the reassurance line is 14’s', body.includes('Take your time.') && !body.includes('This is your journey'));
-    check('U1: accept label is 14’s', flat(await page.getByTestId('text-accept-button').innerText()) === "Yes, keep the old words out");
+    let text = await body(page);
+    check('U1: the reassurance line is 14’s', text.includes('Take your time.') && !text.includes('This is your journey'));
+    check('U1: accept label is 14’s', flat(await page.getByTestId('text-accept-button').innerText()) === 'Yes, say them over my quartz');
+    check('U1: the small print names the quartz', text.includes('$47 includes your clear quartz bracelet + free shipping'));
     check('U1: no sideways scroll', await noSideScroll(page));
     const u1Cta = await measure(page, 'container-upsell-cta');
     check('U1: CTA on screen', onScreen(u1Cta, CHAT_VIEWPORT.height), JSON.stringify(u1Cta));
-    await page.screenshot({ path: path.join(OUT, 'u1-2-cta.png') });
-    scan('U1 at the CTA', body);
+    const photo = await braceletPhoto(page);
+    check('U1: one photo, the crackle quartz, loaded, with its own alt text',
+      photo.count === 1 && photo.src === '/products/crackle-quartz-1.jpg' && photo.loaded && photo.alt === 'Clear Quartz Bracelet', JSON.stringify(photo));
+    await shot(page, 'u1-3-cta.png');
+    scan('U1 at the CTA', text);
 
     await page.getByTestId('button-upsell-accept').click();
     await page.getByText('Something went wrong', { exact: false }).last().waitFor({ timeout: 30000 }).catch(() => {});
-    const charge = apiLog.find((e) => e.path === '/api/backend/upsell/charge');
-    check('U1: accept reaches the backend charge, aborted by the walk', !!charge?.aborted, charge?.body ?? 'no call');
+    check('U1: accept charges the quartz ritual at full price (aborted by the walk)',
+      charges(apiLog)[0]?.product === 'be_quartz_words_ritual' && !charges(apiLog)[0]?.tier, JSON.stringify(charges(apiLog)[0]));
     await page.getByTestId('button-upsell-decline').waitFor({ state: 'visible', timeout: 30000 });
     await page.getByTestId('button-upsell-decline').click();
+    await page.getByTestId('button-upsell2-downsell-accept').waitFor({ state: 'visible', timeout: 60000 });
+    await page.waitForTimeout(400);
+    text = await body(page);
+    check('U1 downsell: 14’s button, small print and decline label',
+      flat(await page.getByTestId('text-accept-downsell').innerText()) === 'Yes, do it for $30' &&
+        text.includes('$30 includes your clear quartz bracelet + free shipping') &&
+        flat(await page.getByTestId('text-decline-downsell').innerText()) === 'No thanks, just my reading');
+    await shot(page, 'u1-4-downsell.png');
+    scan('U1 at the downsell', text);
+    await page.getByTestId('button-upsell2-downsell-decline').click();
     await page.waitForURL(/\/offers\/upsell\/welcome2\?session_id=cs_test_walk14_u1/, { timeout: 60000 });
     check('U1 → welcome2 with the same session', true);
-    check('U1: ends on 14’s soft decline', bubblesOn('/offers/upsell/welcome1').at(-1) === 'Take care of yourself, dear. And no calling around the family.', bubblesOn('/offers/upsell/welcome1').at(-1));
+    check('U1: ends on 14’s soft decline', bubblesOn(1).at(-1) === 'Take care of yourself, dear. And no calling around the family.', bubblesOn(1).at(-1));
 
     await page.getByTestId('page-upsell2').waitFor({ timeout: 60000 });
     check('U2·B: reached the CTA', await driveTo(page, 'button-upsell2-accept'));
     await page.waitForTimeout(400);
-    await page.screenshot({ path: path.join(OUT, 'u2b-1-cta.png') });
-    scan('U2·B at the CTA', await page.locator('body').innerText());
+    text = await body(page);
+    check('U2·B: the card is 14’s, not the eight stones’',
+      text.includes('Citrine, the stone for asking.') && text.includes('$47 includes your citrine bracelet + free shipping') &&
+        flat(await page.getByTestId('text-accept-upsell2').innerText()) === 'Yes, set my citrine tonight' && !/Eight stones|Manifestation|amplified/i.test(text));
+    const photoB = await braceletPhoto(page);
+    check('U2·B: one photo, the citrine, loaded, with its own alt text',
+      photoB.count === 1 && /citrine-wish-bracelet/.test(photoB.src) && photoB.loaded && photoB.alt === 'Citrine Bracelet', JSON.stringify(photoB));
     check('U2·B: no sideways scroll', await noSideScroll(page));
-    check('U2·B: did not show the lava-stone circuit line', !bubblesOn('/offers/upsell/welcome2').some((t) => t.includes('with your lava stone on your left')));
+    await shot(page, 'u2b-1-cta.png');
+    scan('U2·B at the CTA', text);
 
     await page.getByTestId('button-upsell2-decline').click();
     await page.getByTestId('button-upsell2-downsell-decline').waitFor({ state: 'visible', timeout: 60000 });
     await page.waitForTimeout(400);
-    const downsellBody = await page.locator('body').innerText();
-    check('U2·B: the downsell line is 14’s', downsellBody.includes('Same eight stones. Just prepared differently.') && !/manifestation energy/i.test(downsellBody));
-    check('U2·B: decline label is 14’s', flat(await page.getByTestId('text-decline-downsell').innerText()) === 'No thanks, just my reading');
-    await page.screenshot({ path: path.join(OUT, 'u2b-2-downsell.png') });
-    scan('U2·B at the downsell', downsellBody);
+    text = await body(page);
+    check('U2·B downsell: 14’s lines, small print and decline label',
+      text.includes("I'll do it for $30 instead.") && text.includes('$30 includes your citrine bracelet + free shipping') && !/eight stones|manifestation/i.test(text) &&
+        flat(await page.getByTestId('text-decline-downsell').innerText()) === 'No thanks, not this one');
+    await shot(page, 'u2b-2-downsell.png');
+    scan('U2·B at the downsell', text);
     await page.getByTestId('button-upsell2-downsell-decline').click();
     await page.waitForURL((u) => u.pathname === SUCCESS, { timeout: 60000 });
-    check('U2·B: ends on 14’s soft decline', bubblesOn('/offers/upsell/welcome2').at(-1) === "Take care, dear. I'll get back to your cards.", bubblesOn('/offers/upsell/welcome2').at(-1));
+    check('U2·B: ends on 14’s soft decline', bubblesOn(2).at(-1) === "Take care, dear. I'll go and get your cards.", bubblesOn(2).at(-1));
+    check('U2·B: never mentions the quartz', !bubblesOn(2).some((t) => /quartz/i.test(t)));
     check('U2·B → 14’s receipt with ?s=', new URL(page.url()).searchParams.get('s') === 'cs_test_walk14_u1', page.url().replace(BASE, ''));
     await page.getByTestId('card-thankyou-twelve-words').waitFor({ timeout: 30000 });
     check('The chain ends on her own receipt', flat(await page.getByTestId('text-delivery-title').innerText()) === 'Sarah — your twelve words are written out');
-
-    check('U1/U2·B: no Claude reading call', !apiLog.some((e) => e.path === '/api/upsell2/reading'));
+    check('U1/U2·B: only the one charge call, and no Claude reading call',
+      charges(apiLog).length === 1 && !apiLog.some((e) => e.path === '/api/upsell2/reading'));
     check('U1/U2·B: no page errors', pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));
-    transcripts.u1 = bubblesOn('/offers/upsell/welcome1');
-    transcripts.u2b = bubblesOn('/offers/upsell/welcome2');
+    transcripts.u1 = bubblesOn(1);
+    transcripts.u2b = bubblesOn(2);
     await context.close();
   }
 
-  // U2 Path A: she took the stone.
+  // U1 bought, at $47 and at $30: charge → address form → address saved → U2.
+  for (const [sid, tier, key] of [['cs_test_walk14_buy', 'full', 'u1buy'], ['cs_test_walk14_u1down', 'downsell', 'u1down']]) {
+    const { apiLog, context, page, pageErrors, bubblesOn } = await start(1, sid);
+    await driveTo(page, 'button-upsell-accept', () => (tier === 'full' ? 'maybe' : 'unsure'));
+    if (tier === 'full') {
+      await showPhoto(page, 'u1-5-photo.png');
+      await page.getByTestId('button-upsell-accept').click();
+    } else {
+      await page.getByTestId('button-upsell-decline').click();
+      await page.getByTestId('button-upsell2-downsell-accept').waitFor({ state: 'visible', timeout: 60000 });
+      await page.getByTestId('button-upsell2-downsell-accept').click();
+    }
+    await page.getByTestId('text-shipping-title').waitFor({ timeout: 60000 });
+    await page.waitForTimeout(400);
+    const c = charges(apiLog);
+    check(`U1 ${tier}: one charge, the quartz ritual, the right tier`,
+      c.length === 1 && c[0].product === 'be_quartz_words_ritual' && (c[0].tier ?? 'full') === tier, JSON.stringify(c));
+    check(`U1 ${tier}: the form asks where to send the quartz`,
+      flat(await page.getByTestId('text-shipping-title').innerText()) === 'Where should I send your Clear Quartz Bracelet?', flat(await page.getByTestId('text-shipping-title').innerText()));
+    await shot(page, `u1-6-shipping-${tier}.png`);
+    scan(`U1 ${tier} at the address form`, await body(page));
+    await fillAddress(page);
+    await page.locator('form button[type="submit"]').last().click();
+    await page.waitForURL(/welcome2/, { timeout: 60000 });
+    check(`U1 ${tier}: the address is saved on that payment`, shipped(apiLog)[0]?.paymentIntentId === 'pi_walk14' && shipped(apiLog)[0]?.address?.line1 === ADDRESS.line1);
+    check(`U1 ${tier}: ends on 14’s confirmation`, bubblesOn(1).at(-1) === "Read it when it comes, dear. Don't wait for the bracelet.", bubblesOn(1).at(-1));
+    check(`U1 ${tier}: no page errors`, pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));
+    transcripts[key] = bubblesOn(1);
+    await context.close();
+  }
+
+  // U2 Path A: she took the quartz, and takes the citrine. No second address form.
   {
-    const apiLog = [];
-    const { context, page } = await newContext(browser, CHAT_VIEWPORT, apiLog);
-    const pageErrors = [];
-    page.on('pageerror', (e) => pageErrors.push(e.message));
-    await page.goto(`${BASE}/offers/upsell/welcome2?session_id=cs_test_walk14_pathA`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.getByTestId('page-upsell2').waitFor({ timeout: 60000 });
+    const { apiLog, context, page, pageErrors, bubblesOn } = await start(2, 'cs_test_walk14_pathA');
     check('U2·A: reached the CTA', await driveTo(page, 'button-upsell2-accept'));
     await page.waitForTimeout(400);
-    const a = await texts(page);
-    check('U2·A: opens on 14’s Path A', a.some((t) => t.includes('both are booked. Your reading and your stone.')));
-    check('U2·A: shows the circuit line', a.some((t) => t.includes('with your lava stone on your left')));
-    await page.screenshot({ path: path.join(OUT, 'u2a-1-cta.png') });
-    scan('U2·A at the CTA', await page.locator('body').innerText());
+    const a = bubblesOn(2);
+    check('U2·A: opens on 14’s Path A', a.some((t) => t.includes('both are booked. Your reading and your quartz.')));
+    check('U2·A: shows the left and right line', a.some((t) => t.includes("that's your quartz on the left")));
+    await shot(page, 'u2a-1-cta.png');
+    scan('U2·A at the CTA', await body(page));
+    await showPhoto(page, 'u2a-2-photo.png');
     await page.getByTestId('button-upsell2-accept').click();
-    await page.getByText('Something went wrong', { exact: false }).last().waitFor({ timeout: 30000 }).catch(() => {});
-    const charge = apiLog.find((e) => e.path === '/api/backend/upsell/charge');
-    check('U2·A: accept reaches the bracelet charge, aborted by the walk', !!charge?.aborted && /be_bracelet/.test(charge.body || ''), charge?.body ?? 'no call');
+    await page.waitForURL((u) => u.pathname === SUCCESS, { timeout: 60000 });
+    const c = charges(apiLog);
+    check('U2·A: one charge, the citrine at full price', c.length === 1 && c[0].product === 'be_citrine_asking' && c[0].tier === 'full', JSON.stringify(c));
+    check('U2·A: her quartz address goes on the citrine payment, with no form',
+      shipped(apiLog).length === 1 && shipped(apiLog)[0].address?.line1 === ADDRESS.line1 && !bubblesOn(2).some((t) => t.includes('where to send it')));
+    check('U2·A: says it goes to the same address', bubblesOn(2).some((t) => t === 'It will ship within 48 hours, to the same address as your quartz.'));
+    check('U2·A: ends on 14’s confirmation', bubblesOn(2).at(-1) === "Read it the day it comes, dear. Don't wait for the bracelet.", bubblesOn(2).at(-1));
     check('U2·A: no Claude reading call', !apiLog.some((e) => e.path === '/api/upsell2/reading'));
     check('U2·A: no page errors', pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));
-    transcripts.u2a = a;
+    transcripts.u2a = bubblesOn(2);
+    await context.close();
+  }
+
+  // U2 Path B: no at $47, yes at $30 → the address form.
+  {
+    const { apiLog, context, page, pageErrors, bubblesOn } = await start(2, 'cs_test_walk14_pathBbuy');
+    await driveTo(page, 'button-upsell2-decline', () => 'unsure');
+    await page.getByTestId('button-upsell2-decline').click();
+    await page.getByTestId('button-upsell2-downsell-accept').waitFor({ state: 'visible', timeout: 60000 });
+    await page.getByTestId('button-upsell2-downsell-accept').click();
+    await page.getByTestId('text-shipping-title').waitFor({ timeout: 60000 });
+    await page.waitForTimeout(400);
+    const c = charges(apiLog);
+    check('U2·B downsell: one charge, the citrine at the downsell tier', c.length === 1 && c[0].product === 'be_citrine_asking' && c[0].tier === 'downsell', JSON.stringify(c));
+    check('U2·B downsell: the form asks where to send the citrine',
+      flat(await page.getByTestId('text-shipping-title').innerText()) === 'Where should I send your Citrine Bracelet?');
+    await shot(page, 'u2b-3-shipping.png');
+    scan('U2·B at the address form', await body(page));
+    await fillAddress(page);
+    await page.locator('form button[type="submit"]').last().click();
+    await page.waitForURL((u) => u.pathname === SUCCESS, { timeout: 60000 });
+    check('U2·B downsell: the address is saved, then her receipt', shipped(apiLog)[0]?.address?.line1 === ADDRESS.line1);
+    check('U2·B downsell: never mentions the quartz', !bubblesOn(2).some((t) => /quartz/i.test(t)));
+    check('U2·B downsell: no page errors', pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));
+    transcripts.u2bdown = bubblesOn(2);
     await context.close();
   }
 
@@ -483,6 +610,8 @@ async function walkConversations(browser, transcripts) {
     const who = list.filter((t) => /who said|who it was|whose words/i.test(t));
     check(`${key}: never says who said it`, who.length === 0, who.slice(0, 2).join(' | '));
     const late = list.filter((t) => /24 hours/.test(t) && !/about 24 hours/.test(t));
+    const old = list.filter((t) => /lava|volcan|manifestation|eight stones|protect|wish|[—–]|\bslip\b|capsule|engrav/i.test(t));
+    check(`${key}: nothing left from the old bracelets, no dash, no slip`, old.length === 0, old.slice(0, 2).join(' | '));
     check(`${key}: the reading is always "about 24 hours"`, late.length === 0, late.slice(0, 2).join(' | '));
   }
 }

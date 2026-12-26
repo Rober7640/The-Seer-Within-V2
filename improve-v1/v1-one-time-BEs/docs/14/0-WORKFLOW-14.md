@@ -59,7 +59,7 @@ Strength replaces The Star from the first pitch: 02's second letter already used
 | Price | $35 fixed + $12.77 bump, as 02 and 11 |
 | Needs her reply? | No. Birth name and date on our booking page, as 11 |
 | Promises only code can keep? | Delivery at about 24 hours |
-| The one sentence both upsells sell | Keep the old words out while the new ones settle |
+| What the upsells sell *(Joel, 2026-12-26)* | U1, clear crackle quartz: "I say your twelve new words over the quartz, so you're wearing them." U2, citrine: "Citrine is the stone for asking, for the thing the old words kept you from." |
 | Length and cards | About 5,000 words, 12 cards, one PDF per buyer |
 | D1, the URL | `/tarot/twelve-words` |
 | Bump | *The Answer*: one page, what to say the next time she hears it |
@@ -279,7 +279,7 @@ Query strings that change what you see:
 |---|---|---|---|
 | Booking — her two fields and the optional bump | `/tarot/twelve-words` | page | ✅ built · preview · walked at four phone sizes (`scripts/walk-14-smoke.mjs`, API stubbed) — screens in `booking-page/screens/` |
 | Booking | — | chat | ❌ not built: page only, as 11 |
-| Upsell 1 → Upsell 2 | `/offers/upsell/welcome1` → `/welcome2` *(shared engine)* | chat | ✅ built · walked with stubs, charge calls aborted. ⚠ A successful charge and the shipping form have not been walked |
+| Upsell 1 → Upsell 2 | `/offers/upsell/welcome1` → `/welcome2` *(shared engine)* | chat | ✅ built · 14's own products, `be_quartz_words_ritual` and `be_citrine_asking` · walked with stubs, charge and address form included. ⚠ No real Stripe charge yet |
 | Thank-you *(receipt, no gift)* | `/tarot/twelve-words/success?s=<session>` | page | ✅ built · preview · walked with stubs |
 
 ⛔ `readyForMoney: false`, and the button logs `[preview] would checkout {…}` and stops. Run the client

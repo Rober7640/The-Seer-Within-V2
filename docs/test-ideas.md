@@ -2696,6 +2696,10 @@ Covered by the `twelveWords` test files in `client/src/lib`, `client/src/lib/ups
 - [x] Price and the whole button sit on the first screen at 390×844, 390×664, 375×667, 360×740
 - [x] The delivery subject is the same on the receipt and in both emails
 - [ ] A real test-mode order: pay → intake row → order row → U1 → U2 → receipt
-- [ ] A successful 1-click charge on U1 and U2, then the shipping form, in a browser
+- [x] U1 charges `be_quartz_words_ritual`, U2 `be_citrine_asking`, $47 / $30, each with its own photo, name, tag and address form (stubbed)
+- [x] No other offer gets `upsell2Product`, new card text or a different U2 product
+- [ ] A successful 1-click charge on U1 and U2, then the shipping form, on real Stripe test mode
+- [ ] The Stripe payment's description tells the packer which bracelet to send, on both prices
+- [ ] A card that needs Stripe's own page on U2 comes back to 14's receipt, not to U2 again
 - [ ] Stripe cancel really lands on `/tarot/twelve-words?cancelled=1`
 - [ ] The page on a real iPhone with the keyboard up
