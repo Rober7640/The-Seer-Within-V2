@@ -97,12 +97,22 @@ The funnel name is `twelvewords` on both sides. Run the `posthog-track-funnel` s
 3. Merging to Production deploys by itself.
 4. Make one real purchase with your own card. Check both emails, the PDF link and the PostHog revenue. Then refund it and delete the test contact.
 
-### 7. Sales email
+### 7. Sales emails
 
-- Paste `sales-emails/14-E1-esl-v1.html` and its `.txt`. To change either, edit the `.md` and run `python3 scripts/build-14-email.py`.
-- Subject: `😱 {{ subscriber.first_name | capitalize }}, someone talked behind your back`. The preheader is already in the HTML.
-- Upload the picture first, from `v1-one-time-BEs`: `node scripts/host-be-asset.cjs file docs/14/sales-emails/img/hero-twelve-words.jpg evelyn/backend-14/hero-twelve-words.jpg`. Check the address opens before sending.
-- Every link already carries `c=1` to `c=5` and UTM tags. ⚠ Send a test and check AWeber fills in the first name inside the links.
+Three letters, sent in this order. Leave the days between them to Joel.
+
+| # | File in `sales-emails/` | Subject | Link numbers |
+|---|---|---|---|
+| 1 | `14-E1-esl-v1` | `😱 {{ subscriber.first_name \| capitalize }}, someone talked behind your back` | `c=1` to `c=5` |
+| 2 | `promo/14-E3-same-card-three-times` | `💔 {{ subscriber.first_name \| capitalize }}, the betrayal card came up 3 times` | `c=21` to `c=25` |
+| 3 | `promo/14-E5-face-down` | `⚠️ {{ subscriber.first_name \| capitalize }}, the gossip card came up for you` | `c=41` to `c=45` |
+
+In the merge tag, type a plain `|`. The backslash above is only for this table. The other letters in `promo/` aren't being sent.
+
+- Paste each letter's `.html` and its `.txt`. To change one, edit the `.md` and run `python3 scripts/build-14-email.py`.
+- The preheader is already in the HTML.
+- Upload the three pictures first, from `v1-one-time-BEs`: `node scripts/host-be-asset.cjs file docs/14/sales-emails/img/<name> evelyn/backend-14/<name>`, for `hero-twelve-words.jpg`, `hero-betrayal-card.jpg` and `hero-face-down.jpg`. Check each address opens before sending.
+- Every link already carries its number and UTM tags (`be14_e1`, `be14_e3`, `be14_e5`). ⚠ Send a test and check AWeber fills in the first name inside the links.
 - ⛔ Joel confirms the lists and the date. Never send it to 6972552, the customer list. Check that people who already bought are left out.
 
 ### 8. Packing

@@ -5,13 +5,15 @@ Free cards: Two of Cups, Four of Cups, Seven of Swords.
 
 ## Subject line
 
-💔 {{ subscriber.first_name | capitalize }}, why men go cold on you
+💔 {{ subscriber.first_name | capitalize }}, the betrayal card came up 3 times
 
-**Preheader:** I shuffled properly each time. It's about why the new ones turn into the old ones.
+**Preheader:** I shuffled properly each time. It isn't the betrayal you'd think.
+
+**Hero image:** `img/hero-betrayal-card.jpg`. The real Seven of Swords face up beside the deck.
 
 <!-- LETTER START -->
 
-# {{ subscriber.first_name | capitalize }}, I shuffled three times last night and got the same card three times. It's about twelve words said behind your back, and what they've done to you in love.
+# {{ subscriber.first_name | capitalize }}, I shuffled three times last night, and the betrayal card came up three times. It's about twelve words said behind your back, and what they've done to you in love.
 
 **You weren't in the room, so nobody's ever told you. But everyone who's ever loved you has ended up going by them. I drew two more cards to find out why, and it's about to happen again inside five to seven days.**
 
@@ -23,7 +25,7 @@ Somebody once said twelve words about you when you'd left the room. Every person
 
 I'll tell you how I came by that.
 
-I had your name in my mind last night, so I cut the deck for you. One card. It was the Seven of Swords, and I didn't care for it, so I put it back.
+I had your name in my mind last night, so I cut the deck for you. One card. It was the Seven of Swords. Most people call it the betrayal card. I didn't care for it, so I put it back.
 
 I shuffled again, a good long shuffle, and cut in a different place. The Seven of Swords.
 
@@ -32,6 +34,8 @@ Well, I got up. I washed my hands and I walked around the kitchen table. I shuff
 I expect you're ahead of me.
 
 A deck has seventy-eight cards in it. When the same one comes up three times running, it's got something to say and it isn't going to stop. So I left it on the table and laid two more next to it. Those two are good news, and you'll get them first.
+
+Now don't go looking sideways at anybody, dear. It isn't telling me that somebody's cheating on you. This betrayal is an old one. It's what was said about you, behind your back, when you were out of the room.
 
 ## They start out so different
 
@@ -119,7 +123,7 @@ Now the one that wouldn't leave us alone.
 
 A man is creeping away from a row of bright tents, up on his toes. He's got five swords bundled in his arms and he's looking back over his shoulder. He's left two behind, standing in the ground. Far off in the corner there's a little huddle of people, and not one of them has noticed.
 
-It's the card of something done behind your back.
+This is the betrayal card. It comes up for something done behind your back.
 
 Don't go putting a face on him. He isn't a person in your life. He's the sentence, dear. That's him leaving the room on tiptoe with an armful of what was yours, and everybody busy talking.
 

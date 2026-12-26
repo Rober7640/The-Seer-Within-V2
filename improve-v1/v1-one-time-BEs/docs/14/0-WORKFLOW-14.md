@@ -18,7 +18,7 @@
 | 6 | Pages, bump, upsells, thank-you page | ☑ Built and walked. ☐ A second bump page (optional) |
 | 7 | Order emails | ☑ Confirmation and delivery. ☐ The two bracelet emails |
 | 8 | Delivery on the real n8n | ☑ 24 of 24, repeat orders included |
-| 9 | More sales letters | ◐ Five drafted in `sales-emails/promo/`. ☐ Joel picks two |
+| 9 | More sales letters | ☑ Five drafted, Joel picked two: the betrayal card (E3) and the gossip card (E5). Both built for AWeber |
 | 10 | Handoff and launch | ◐ With the developer |
 
 ## The emails
@@ -26,11 +26,11 @@
 | Email | File | State |
 |---|---|---|
 | Launch letter | `sales-emails/14-E1-esl-v1.md` | Approved, not sent |
-| The card that jumped out | `sales-emails/promo/14-E2-jumper.md` | Draft |
-| The same card three times | `sales-emails/promo/14-E3-same-card-three-times.md` | Draft |
-| Finish this sentence | `sales-emails/promo/14-E4-you-know-me.md` | Draft |
-| Last card face down | `sales-emails/promo/14-E5-face-down.md` | Draft |
-| They said it about me too | `sales-emails/promo/14-E6-evelyns-own.md` | Draft |
+| The card that jumped out | `sales-emails/promo/14-E2-jumper.md` | Spare, not used |
+| The same card three times | `sales-emails/promo/14-E3-same-card-three-times.md` | ☑ Built, second send |
+| Finish this sentence | `sales-emails/promo/14-E4-you-know-me.md` | Dropped: Joel said it sounds self-help |
+| Last card face down | `sales-emails/promo/14-E5-face-down.md` | ☑ Built, third send |
+| They said it about me too | `sales-emails/promo/14-E6-evelyns-own.md` | Spare, not used |
 | Confirmation, delivery | `order-emails/14-T3`, `14-T4` | Written |
 | Quartz, citrine | `order-emails/14-T5`, `14-T6` | Waiting on Joel |
 

@@ -5,13 +5,15 @@ Free cards: Three of Cups, Six of Wands, Page of Swords.
 
 ## Subject line
 
-⚠️ {{ subscriber.first_name | capitalize }}, they'll say it to your face
+⚠️ {{ subscriber.first_name | capitalize }}, the gossip card came up for you
 
 **Preheader:** The first two are good news. The third one is about to open its mouth.
 
+**Hero image:** `img/hero-face-down.jpg`. The real Three of Cups and Six of Wands face up, the third card face down.
+
 <!-- LETTER START -->
 
-# {{ subscriber.first_name | capitalize }}, I left your last card face down all night. It says somebody's about to say something about you, and it's been said before.
+# {{ subscriber.first_name | capitalize }}, I left your last card face down all night. It was the gossip card. Somebody's about to say something about you, and it's been said before.
 
 **The first time, it was twelve words, and you weren't in the room. It's been in your way ever since. This time it'll be said to your face, inside five to seven days, and it'll sound like a compliment.**
 
@@ -117,7 +119,7 @@ I turned this one with my coffee.
 
 A young person stands on top of a windy hill with a sword held up in both hands. Their hair's blowing. The clouds are piling up behind them and the birds are all over the place. And they're looking back over their shoulder, as if they'd just heard something.
 
-This is the card of talk. It's the one that comes up for a thing overheard, or a thing repeated, or words that get to you before the person does.
+Readers call this one the gossip card. It comes up for a thing overheard, or a thing repeated, or words that get to you before the person does.
 
 A Page is always young or new. So it'll be somebody who hasn't known you long.
 
