@@ -33,7 +33,7 @@ This is for small things said with a smile. If somebody is being cruel to you, y
 
 If you miss it and go along with it, nothing's lost. Say your four words later, over the dishes. They work late as well.
 
-You'll know it's taken on an ordinary day. Somebody will say their little something, you'll answer it in your head, and you'll go right on buttering your toast.
+You'll know it's taken on an ordinary day. Somebody will say their little something, you'll answer it in your head, and you'll go right on stirring your coffee.
 
 ---
 
