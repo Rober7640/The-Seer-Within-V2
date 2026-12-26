@@ -220,7 +220,7 @@ So it was said to keep you small, and the reason was supper. It was never about 
 
 I could have said the new ones straight off. But I wanted to be fair about it. So I got a pencil, and I went along your name with it, the way you'd follow a road.
 
-**Missouri** was all the things you ever took up and put down. They call it the Show-Me State. It used to be on the license plates. Well, that's you, with your paper plate. You never could take anybody's word for what a thing was like.
+**Missouri** was all the things you ever took up and put down. They call it the Show-Me State. You'll have seen it on the license plates. Well, that's you, with your paper plate. You never could take anybody's word for what a thing was like.
 
 I made a dot for each one. There was the one you only started to keep a friend company. There was the one you were good at, and didn't like. There was one with nothing to show for it at all, and I stayed on that dot the longest. That was where you'd found out what you didn't want. It was the most expensive stop on the road, and you'd paid for it yourself.
 
