@@ -37,7 +37,7 @@ Joel, 2026-12-26: the lava stone is gone from 14; the stone and the wrist are hi
 
 **`GAP`**
 
-> You remember Lorraine. Her old ones were "She's a bit much, isn't she, somebody really ought to tell her."
+> You remember my private client, Lorraine (not her real name). Her old ones were "She's a bit much, isn't she, somebody really ought to tell her."
 >
 > Her new ones were "She's staying till the end, so save her a chair near us."
 >

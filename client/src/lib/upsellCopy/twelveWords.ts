@@ -51,7 +51,7 @@ const TW_CONFIRMATION = [
 ];
 
 const TW_GAP = [
-  "You remember Lorraine. Her old ones were \"She's a bit much, isn't she, somebody really ought to tell her.\"",
+  "You remember my private client, Lorraine (not her real name). Her old ones were \"She's a bit much, isn't she, somebody really ought to tell her.\"",
   "Her new ones were \"She's staying till the end, so save her a chair near us.\"",
   "Yours will be a sentence like that. It's what should have been said about you.",
 ];
