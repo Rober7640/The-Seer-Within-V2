@@ -72,15 +72,15 @@ The person who said it may not be alive now. I'm not telling you they came to me
 
 People have said all sorts of things about you when you'd left the room. They have about me. Nearly all of it slides off and is gone by supper.
 
-These didn't slide off, and I can tell you why. You were born with a number, dear. It comes from the day you arrived, and it's the thing you're strongest in. Other people see it in you long before you do. That's what they were looking at when they said it.
+These didn't slide off, and I can tell you why. There's one thing you were strongest in from the day you arrived, dear. Other people see it in you long before you do. That's what they were looking at when they said it.
 
 So the words went in right there. And that's why they're so good at stopping you, because they're standing in front of the very thing you were made for.
 
-I don't know your number. I'd need your date of birth for that. But I knew Lorraine's.
+I can't tell you what yours is yet. I'd need your date of birth for that. But I knew what Lorraine's was.
 
 ## The woman who always left by nine
 
-When Lorraine gave me her date I added it up on the back of a receipt, and she was a 3. If you've ever met a 3 you'll remember her. She's the voice in the room. She tells it with both hands, and people pull their chairs in.
+When Lorraine gave me her date I knew before I'd put the pencil down. She was born to be the voice in the room. If you've ever met one of those you'll remember her. She tells it with both hands, and people pull their chairs in.
 
 When Lorraine was twenty-two she went to her cousin's wedding. She danced with everybody, and she had a laugh you could hear from the parking lot. Halfway through the evening she went out for some air. While she was outside, her aunt leaned across to the next chair and said:
 
@@ -116,7 +116,7 @@ Your sentence isn't Lorraine's. It has its own reason, and it's been standing in
 
 A small child on a white horse, arms flung out wide. Nobody's leading the horse. There's a stone wall behind the child, with sunflowers along the top.
 
-That's you before it was said, with your number still out in the open where anyone could see it.
+That's you before it was said, with the best of you still out in the open where anyone could see it.
 
 Look where the wall is. It's behind her. She's out in front, in full daylight, still riding. The words changed how people treated you. They didn't change who was there to begin with.
 
@@ -168,11 +168,11 @@ That's the part I mind most, dear. The doors don't slam. People stop mentioning 
 
 I need two things.
 
-Your date of birth gives me your number. That tells me where the words went in, and why they were aimed there.
+Your date of birth tells me where the words went in, and why they were aimed there.
 
-Your birth name, the full one you were given, tells me the rest. The letters in it add up to what you were built to do, and that's what the words have been keeping you from. The vowels on their own add up to what you've wanted all along and stopped mentioning.
+Your birth name, the full one you were given, tells me the rest. It tells me what you were built to do, and that's what the words have been keeping you from. And it tells me what you've wanted all along and stopped mentioning.
 
-So check them both before you send them. A wrong date gives me somebody else's number.
+So check them both before you send them. A wrong date sends me to the wrong woman.
 
 **[You can give me both here]({{BOOKING_URL}}?c=3)**
 

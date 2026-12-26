@@ -12,8 +12,8 @@
 // be_order_intake, NEVER to Stripe. Her first name is the letter's ?fn=, with no field, and it
 // stays off Stripe too (`piiOutOfStripe`).
 //
-// Numerology is named openly on 14 (Joel, 2026-12-26), unlike 11: her date picks the twelve words
-// and her birth name shows what they have blocked. REASON_LINE is 14's own and must stay true.
+// ⛔ Numerology is hidden logic on 14 (Joel, 2026-12-26), as on 11: her date picks the twelve words and
+// her birth name shows what they have blocked, but no number is ever mentioned. REASON_LINE is 14's own and must stay true.
 //
 // ⚠ VOICE. Plain second person. The bump and the button are in HER voice. ⛔ Never the word "buy".
 
@@ -45,7 +45,7 @@ export const TWELVE_WORDS_PRICE_CENTS = pricing.model === 'fixed' ? pricing.pric
 
 /** Evelyn's reason for asking, at the top of the white sheet. 14's own, not 11's. */
 export const REASON_LINE = {
-  quote: 'Your date gives me your number. Your birth name tells me the rest.',
+  quote: 'Your date tells me where to look. Your birth name tells me the rest.',
   signature: 'Evelyn',
 } as const;
 

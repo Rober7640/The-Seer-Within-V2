@@ -66,11 +66,11 @@ Strength replaces The Star from the first pitch: 02's second letter already used
 
 ## The basis *(Joel, 2026-12-26: "There must be a basis to how we drive those words? May i suggest using numerology?")*
 
-Life Path picks the twelve words. Expression shows what they block. Soul Urge shows what she has wanted all along. Evidence and rules: `research/01-NUMEROLOGY.md`. Numerology is named openly in 14, unlike 11. Older wording below about name and date setting the card layout, and the popularity swap, is dead.
+Life Path picks the twelve words. Expression shows what they block. Soul Urge shows what she has wanted all along. Evidence and rules: `research/01-NUMEROLOGY.md`. Numerology is HIDDEN everywhere (Joel, 2026-12-26: "numerology is hidden logic", and "Take the number out of both" the letter and the booking page). No number, sum or vowel is mentioned to her. Older wording below about name and date setting the card layout, and the popularity swap, is dead.
 
 ## Still to do in code
 
-- Booking page quote: change to "Your date of birth gives me your number. Your birth name tells me the rest."
+- ☑ Booking page quote: "Your date tells me where to look. Your birth name tells me the rest."
 - Bump page 14-C4 says "Card twelve told you what to do". That advice is now in "What's Coming".
 - The letter has five links, c=1 to 5.
 

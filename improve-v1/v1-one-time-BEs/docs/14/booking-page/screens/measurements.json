@@ -31,18 +31,18 @@
   },
   {
     "viewport": "375x667",
-    "realButtonBottom": 646,
-    "bumpBottom": 552,
-    "totalBottom": 583,
-    "hintBottom": 671,
-    "priceBottom": 451,
+    "realButtonBottom": 628,
+    "bumpBottom": 534,
+    "totalBottom": 565,
+    "hintBottom": 653,
+    "priceBottom": 433,
     "titleLines": 1,
     "afterBump": {
-      "buttonPageBottom": 646,
+      "buttonPageBottom": 628,
       "scrolledBy": 0,
-      "onScreenBottom": 646
+      "onScreenBottom": 628
     },
-    "cancelledPriceBottom": 496
+    "cancelledPriceBottom": 479
   },
   {
     "viewport": "360x740",

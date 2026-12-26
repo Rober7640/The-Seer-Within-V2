@@ -22,7 +22,7 @@
 
 **Sub-line:** Evelyn writes out the twelve words, why they were said, and the twelve that replace them.
 
-**Reason line, top of the white sheet, signed:** *"Your date gives me your number. Your birth name tells me the rest."* — Evelyn
+**Reason line, top of the white sheet, signed:** *"Your date tells me where to look. Your birth name tells me the rest."* — Evelyn
 
 **Field 1 label:** Your first and last name on your birth certificate
 
